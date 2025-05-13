@@ -1,61 +1,126 @@
-# Red Door Run
+# Agario
 #### Caltech CS3 SP25 Game Design Document
 
+
+
 ## Section 0: Summary
-Game title: _Red Door Run_
+Name: Agario \
+Team: Zachary Pestrikov, Daniel Wareham, Samuel Xie \
+Concept Statement: A two player game where various collections of planets compete to be the biggest. They devour each other and eat pellets around the map, and have abilities to help them do so. This game is based off of [Agar.io](agar.io).
 
-Team members: Amudhan Gurumoorthy, Andrea Li, Arjun Sharma
 
-Concept statement: Experience what it’s like to make a desperate dash for quesadillas in the infinite single-player experience of _Red Door Run_. Try to keep your sprite alive as long as possible, and collect as many quesadillas as you can, while jumping to avoid the tables that spawn in your way.
 
 ## Section 1: Gameplay
-Red Door Run is a single-player game utilizing collisions, quesadilla collection, and a leaderboard. The main objective of the game is to run as long as possible, and to collect quesadillas on the way. Users can use quesadillas to upgrade their attire and add lives. After a certain time, the speed of the sprite will increase, and will continue until the sprite crashes into a table. Once they have collided with a table, and the number of lives runs out, the game ends and restarts automatically.
+### Fundamentals
+In this space themed game, each player (either a user or bot) travels across the screen, controlling the direction of a collection of planets (circular bodies). The movements of all planets are dictated by forces. Pressing the WASD keys (or diagonal combinations such as W and D) creates thrusts to all of the player's planets in the same direction. Each planet always experiences a drag proportional to its velocity. The thrusts and drags are created such that larger planets have a slower terminal velocity than smaller planets.
 
-The longest time is kept at the top of the screen along with the time of the current run. This acts like a “best time” to entice the user to play again. The player “wins” if they succeed to outrun their best time, and they “lose” if they collide and the game ends.
+When two planets of the same player overlap, they strongly repel each other with a repulsive force. When a planet collides with the wall, it experiences a strong repulsive force. Every other type of collision or overlap is allowed to happen and no repulsive forces are generated in those cases.
 
-The space bar will allow the user to jump over the tables and avoid collision. We will use sprites to design the obstacles (tables of Red Door), the background, and the player itself which will all be custom.
 
-Jumping up and falling down from the obstacles (tables) is where physics comes into play, as well as the change in velocity to increase the difficulty of the game after a certain amount of time has passed.
+### Goal
+The game is indefinite and the only goal is to maximize your score, which is the sum of the masses of its planets. Players start as one small planet and can move around on the screen. Whenever they get devoured, they get respawned as one small planet at a random place.
+
+
+### Abilities
+#### Eat
+Circular pellets are initially spawned at random across the screen and continue to spawn randomly at a set rate. When a planet collides with a pellet, it eats the pellet. This adds to the mass of the planet, which also increases its radius because the radius of each planet changes based on its mass.
+
+#### Devour
+There are no repulsive forces when planets of different players collide or overlap. When the planet of a player significantly covers the planet of another player, that other player’s planet gets eaten by this player’s planet, and all of the mass is transferred. Tactically, devouring other players is the best way to increase your score by a large amount.
+
+Additionally, viruses are stationary objects that are spawned randomly which, when devoured by a planet, split that planet into various smaller planets. Viruses can get larger if players eject pellets into them, allowing them to split bigger planets. Tactically, viruses should be avoided by all players with planets larger than them.
+
+#### Split
+A player can choose to split (the user does so by pressing the spacebar) at which point every planet gets divided into two planets of equal mass. One of each pair of the daughter planets gets shot out in the direction of movement at a certain initial velocity, but otherwise the new planets respond to controls and forces just like the old ones. Tactically, splitting can be done to gain distance on and devour a smaller player, or to increase one’s speed and eat at a faster rate.
+
+After a certain amount of time, the planets of a player recombine back into fewer larger planets.
+
+#### Eject
+A player can choose to press a key to shoot a pellet out of each of their planets in the direction of movement. This uses up some of the mass of each planet. Tactically, this can be done to lure smaller opponents or to reduce mass and thus run away from a larger opponent at a faster speed.
+
+#### Shoot
+A player can choose to press a key to shoot a rectangular bullet out of each of their planets in the direction of movement. This uses up some of the mass of each planet. However, if these bullets hit a planet of another player while still travelling at a sufficient speed, it causes that planet to eject multiple pellets in all directions, the number of which depends on the bullet speed upon impact. If the bullet speed falls to below that threshold, it essentially becomes a pellet and can be eaten by anyone. Tactically, this can be used to attack opponents from a distance.
+
+#### Suck
+Once in a while, a player can choose to press a key to activate the suck ability for a short amount of time, which creates a gravitational attraction between each planet of the player and each planet of other players within a certain range for that duration of time. An indicator on screen shows whether the ability is available at any given time. Tactically, this ability can be used by larger players to help chase down and devour smaller players.
+
+
+### Powerups
+A powerup is a circle, bigger than a pellet but smaller than the spawn size of planets, which, when eaten, gives the player a special ability.
+
+#### Speed boost
+For a few seconds, all planets of the player receive extra thrust.
+
+#### Radius boost
+For a few seconds, all planets of the player have their radius increased, allowing them to devour planets larger in mass than themselves.
+
+
+### Bots
+Dumb bots move randomly, changing direction every few seconds.\
+Smart bots have the following features:
+- Go in the direction of different objects (players/food/viruses/powerups)
+- All abilities of the user
+- The decision of each bot in frame will be computed through a probabilistic decision tree. 
+
+
+### User Interface
+At the start of the game, a start menu allows the user to, with the mouse, select single player or double player mode, and allows the user to select the number of dumb bots and smart bots. Additionally, the controls are shown, this session’s high scores are shown, various themes can be selected, and a start button can be pressed.
+
+During the game, the game can be paused, which will display a menu that includes buttons to resume, restart, or end the game. Ending the game clears all bodies in the game, updates the high score if needed, and returns the user to the start menu.
+
+### Themes
+Themes are simply skins for the backgrounds and sprites in the games. For instance, the space theme will have all players having space-based sprites (planets, black holes, moons, etc.), and a background that looks like space. All sprites will be circles.
+
+
+### Controls
+All game controls will be from the keyboard. The controls will be as follows (User 2 keys will do nothing if in singleplayer mode):
+| Control       | User 1 key   | User 2 key |
+| ------------- | ------------ | ---------- |
+| Movement      |  WASD        | Arrow Keys |
+| Split         |  Space       | Right Shift|
+| Eject         |  E           | Enter      |
+| Shoot         |  Q           | /          |
+| Suck          |  R           | .          |
+| Pause         |  Backspace   | Backspace  |
+
+
 
 ## Section 2: Feature Set
-Here are all of the individual features we will have in our game:
+### Priority 1
+Daniel: Player control, pellet generation, eat ability \
+Samuel: points, adjust planet radius with mass, leaderboard \
+Zach: Dumb bots, devour ability
 
-1. Basic Mechanics (Priority 1): Moving our character on screen by adding a forward velocity to the particle and having the character jump (increasing the y-velocity) whenever the spacebar key is pressed
-2. Obstacles (Priority 1): Randomly spawning obstacles within the screen, each with an arbitrary size and having a random amount of space between obstacles. These obstacles will currently be rectangles with a height and a random width
-3. Scrolling (Priority 1): Whenever the character moves, the background will scroll with the character, constantly moving to adjust to the character’s motion as well (keeping the character in the same part of the frame)
-4. Collision Detection/Game Over Screen (Priority 1): Determining when the player will collide with one of the obstacles, and if it does collide with an obstacle, the game will end and the game will restart
-5. Leaderboard (Priority 2): The time the player survived in each round will be tracked and displayed at the top of the screen, along with their lifetime record. 
-6. Custom Sprites (Priority 2): We will turn our obstacles and character into custom sprites that will add to the flashiness of the program
-7. Custom music (Priority 2): we will find and set up an audio file asset to play in the background while the game is in progress. It will be started at the beginning of a new attempt and stopped when the player dies.
-8. Custom sound effects (Priority 2): When the player collides with the obstacle, as well as when they jump, an audio file containing a sound will play during that moment
-9. Difficulty scaling (Priority 3): As the player progresses further and further into one particular run, the game will become harder, increasing the velocity of the player and increasing the rate of obstacles, while still making the game possible
-10. Generation and tracking of cheese quesadillas (Priority 3): Cheese quesadillas will randomly spawn at a controllable frequency in the path of the player. A player can collect quesadillas by colliding with them. The number of lifetime quesadillas collected will be tracked and displayed at the top of the screen.
-11. Shop (Priority 4): When the player dies, a shop will display, where the player can use their cheese quesadillas to buy new sprites and backgrounds that they can add to the game.
-12. Revival powerup (Priority 4): Before a game, players will be able to buy a powerup using their quesadillas that will allow them to revive after their first collision in the next game.
+### Priority 2
+Daniel: split and recombine abilities, smarter collision logic \
+Samuel: Smart bots \
+Zach: Multiplayer: 2 players on same keyboard (WASD, arrows)
 
-## Section 3: Timeline
+### Priority 3
+Daniel: Eject ability, Viruses \
+Samuel: Skins/Themes \
+Zach: Start menu, pause menu, high score 
 
-**Week 1:**
-1. (Arjun) Basic mechanics
-2. (Amudhan) Obstacles
-3. (Arjun) Scrolling
-4. (Andrea) Collision detection/Game Over Screen
+### Priority 4
+Daniel: Powerups \
+Samuel: Suck ability \
+Zach: Shoot ability
 
-**Week 2:**
-1. (Arjun) Leaderboard
-2. (Andrea) Custom sprites
-3. (Amudhan) Custom music
-4. (Andrea) Custom sound effect
-5. (Amudhan) Difficulty scaler
 
-**Week 3:**
-1. (Arjun) Generation and tracking of cheese quesadillas in game
-2. (Andrea) Shop
-3. (Amudhan) Number of lives powerup
+
+## Section 3: Three week timeline
+Week 1 - Priority 1 & Priority 2 features \
+Week 2 - Priority 3 features \
+Week 3 - Priority 4 features
+
+
 
 ## Section 4: Disaster Recovery
-Amudhan: If I fall behind, I will set a stronger priority for this CS game over my other classes, fully focusing my effort on making sure I am caught up and taking any extensions that I am able to in other classes. I will also communicate with my teammates about any problems I have or whether I am falling behind, so everyone will be on the same page. Then, if I feel like I am really falling behind on one particular problem, and my teammates do not know how to fix it, I will go to office hours and ask for any help that I need. This will help me continue my flow of work and start working on the next steps of my project.
+### Daniel:
+I will go to office hours and ask for the help of TAs. If needed, I will reduce my amount of sleep, socialising, or exercise in order to be able to increase the amount of time spent on this project.
 
-Andrea: I will first communicate with my teammates to let them know the situation and also our current status of the game. It would be necessary to discuss what happens next, like perhaps pushing back our schedule and adjusting our timeline. I should keep track of my own assignments and the next steps I should take to get myself caught up. This may mean asking for extensions of other classes to prioritize this project. I want to make sure that I am completely transparent with my groupmates and that I am actively making sure that I do get caught up, like setting alarms, setting to-do lists, and going to OH to keep myself accountable.
+### Zach:
+I will go to office hours and ask for the help of TAs, specifically my idol and frankly favorite TA: Maximus Chen. I will also consider consulting the great Jedi of CS3. And will NOT HESITATE to speak directly with the ILLUSTRIOUS and FANTASTIC Professor Blank. Even if it requires me to LIVE IN ANNENBERG, I will do WHAT IS NECESSARY to FINISH THIS PROJECT!!!!!!
 
-Arjun: Throughout the project, I will try my best to be in frequent communication with my teammates, keeping them up to date with the number and scale of any significant issues I might face. I will try to be well-prepared when asking for help in office hours to make sure I am maximally efficient in debugging issues as they come up, to try to avoid being bogged down by individual bugs. If I fall behind, I will try my best to take out a large dedicated time block to catch up, asking for help from my teammates if they are available. If necessary, I should be able to make use of my extensions for my other classes, all of which I still have available as of week 7. I expect this class to be my primary time commitment for the remainder of the term and will structure my schedule accordingly.
+### Samuel:
+This project means alot to me and the shame I'll feel by letting down my groupmates will deeply sadden me and spiral me into a disaster state. This state will entail a necessary stop at the TA office where I will draft an outline of how I'll allocate a more significant portion of my schedule to completing my part of the project.
