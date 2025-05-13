@@ -3,8 +3,10 @@
 
 ## Section 0: Summary
 Game title: _Red Door Run_
+
 Team members: Amudhan Gurumoorthy, Andrea Li, Arjun Sharma
-Concept statement: Experience what it’s like to make a desperate dash for quesadillas in the infinite single-player experience of Red Door Run. Try to keep your sprite alive as long as possible, and collect as many quesadillas as you can, while jumping to avoid the tables that spawn in your way.
+
+Concept statement: Experience what it’s like to make a desperate dash for quesadillas in the infinite single-player experience of _Red Door Run_. Try to keep your sprite alive as long as possible, and collect as many quesadillas as you can, while jumping to avoid the tables that spawn in your way.
 
 ## Section 1: Gameplay
 Red Door Run is a single-player game utilizing collisions, quesadilla collection, and a leaderboard. The main objective of the game is to run as long as possible, and to collect quesadillas on the way. Users can use quesadillas to upgrade their attire and add lives. After a certain time, the speed of the sprite will increase, and will continue until the sprite crashes into a table. Once they have collided with a table, and the number of lives runs out, the game ends and restarts automatically.
