@@ -40,16 +40,16 @@ Here are all of the individual features we will have in our game:
 4. (Andrea) Collision detection/Game Over Screen
 
 **Week 2:**
-5. (Arjun) Leaderboard
-6. (Andrea) Custom sprites
-7. (Amudhan) Custom music
-8. (Andrea) Custom sound effect
-9. (Amudhan) Difficulty scaler
+1. (Arjun) Leaderboard
+2. (Andrea) Custom sprites
+3. (Amudhan) Custom music
+4. (Andrea) Custom sound effect
+5. (Amudhan) Difficulty scaler
 
 **Week 3:**
-(Arjun) Generation and tracking of cheese quesadillas in game
-(Andrea) Shop
-(Amudhan) Number of lives powerup
+1. (Arjun) Generation and tracking of cheese quesadillas in game
+2. (Andrea) Shop
+3. (Amudhan) Number of lives powerup
 
 ## Section 4: Disaster Recovery
 Amudhan: If I fall behind, I will set a stronger priority for this CS game over my other classes, fully focusing my effort on making sure I am caught up and taking any extensions that I am able to in other classes. I will also communicate with my teammates about any problems I have or whether I am falling behind, so everyone will be on the same page. Then, if I feel like I am really falling behind on one particular problem, and my teammates do not know how to fix it, I will go to office hours and ask for any help that I need. This will help me continue my flow of work and start working on the next steps of my project.
