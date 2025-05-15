@@ -123,4 +123,4 @@ I will go to office hours and ask for the help of TAs. If needed, I will reduce 
 I will go to office hours and ask for the help of TAs, specifically my idol and frankly favorite TA: Maximus Chen. I will also consider consulting the great Jedi of CS3. And will NOT HESITATE to speak directly with the ILLUSTRIOUS and FANTASTIC Professor Blank. Even if it requires me to LIVE IN ANNENBERG, I will do WHAT IS NECESSARY to FINISH THIS PROJECT!!!!!!
 
 ### Samuel:
-This project means alot to me and the shame I'll feel by letting down my groupmates will deeply sadden me and spiral me into a disaster state. This state will entail a necessary stop at the TA office where I will draft an outline of how I'll allocate a more significant portion of my schedule to completing my part of the project.
+This project is very meaningful to me and the shame I'll feel by letting down my groupmates will deeply sadden me and spiral me into a disaster state. This state will entail a necessary stop at the TA office where I will draft an outline of how I'll allocate a more significant portion of my schedule to completing my part of the project.
