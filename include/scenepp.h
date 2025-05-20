@@ -81,8 +81,9 @@ void scenepp_remove_body(scenepp_t *scenepp, size_t index);
  * However, the scenepp *does* take ownership of the list_t `bodies`.
  * @param freer the function to free the aux object if it is not NULL
  */
-void scenepp_add_force_creator(scenepp_t *scenepp, force_creator_t force_creator,
-                             void *aux, list_t *bodies, free_func_t freer);
+void scenepp_add_force_creator(scenepp_t *scenepp,
+                               force_creator_t force_creator, void *aux,
+                               list_t *bodies, free_func_t freer);
 
 /**
  * Executes a tick of a given scenepp over a small time interval.
