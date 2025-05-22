@@ -66,5 +66,81 @@ These handler functions are called by the detection function. They appropriately
 - Skins/Themes
 
 
+## Example Handler function outline
+The below is not supposed to be fully rigourous code, but just an example
+```c
+/** 
+ * Handles the splitting of every body (planet) within a player. For each sufficiently large
+ * body in the player, performs splitting by halving the mass of the body and creating
+ * a copy that has a large initial velocity in the direction of the body's current velocity
+ * 
+ * @param scenepp the scenepp containing everything in the game
+ * @param player the player which needs to split
+ */
+void split_handler(scenepp_t *scenepp, player_t *player) {
+    list_t *planet_list = player->planet_list
+    // cache this now so that splitting doesn't happen to any of the new bodies that
+    // get added to the end of the list of bodies within the player
+    size_t num_bodies_at_start = player->num_bodies; 
 
+    // Loop through all planets and split
+    for (size_t i = 0; i < num_bodies_at_start; i++) {
+        body_t *current_planet = list_get(planet_list, i);
+        if (current_planet->info.radius >= MIN_SPLIT_RADIUS) {
+            // First, halve the current body's mass
+
+            // The below function edits the `mass` field of the body struct, edits the `radius` field
+            // within struct at the `info` field of the body struct, and also edits the     !!!!!!!! Problem (would I have to have to make copy 
+                                                                                                //  and delete old body?)
+            // vector list of the body struct to reflect the changed radius
+            planet_set_mass(current_planet, current_planet->mass / 2);
+            current_planet->recombination_timer = RECOMBINATION_TIME // a timer that counts down
+
+            // Then, perform the general procedure of creating and adding a new body
+
+            // First, create the body_t
+            body_t *daughter_planet = body_copy(current_planet); 
+            
+            // Then, set the appropriate position and velocity
+            vector_t current_velocity = body_get_velocity(current_planet);
+            vector_t current_direction = vec_normalize(current_velocity);
+            body_set_velocity(daughter_planet, vec_multiply(SPLIT_SPEED, current_direction));
+            // need a displacement, otherwise there would be instant recombination (actually, make recombination not happen unless recombination_timer is 0?)
+            body_set_centroid(daughter_planet, vec_multiply(SPLIT_DISPLACEMENT, current_direction)); 
+            
+            // Finally, add it to the scenepp
+            scenepp_add_body(scenepp, daughter_planet);
+            // scenepp_add_body does at least the following
+                // add the body to the appropriate player inside the scenepp's player_list based on the body's info's player_ID
+                // assign the appropriate collision region index(?) in the info of the bdoy based on the body's centroid
+                // add the body to the appropriate collision region inside the scenepp's collision region list based on the body's centroid
+                // add a repulsive force creator between this body and all others within the player
+                // (?) add a force creator between this body and the wall
+        }
+    }
+}
+
+```
+
+
+
+## Questions
+- How to change the radius of a circular body? Is there anything better than just editting the list of vectors within the body?
+    - Nevermind, editting the list of vectors is not even possible
+- How to remove body upon devouring?
+    - The devouer handler takes as argument just the scenepp and the two planets (bodies).
+    - Tell the scenepp to remove the devoured body just by passing in the body?
+        - body_remove(planet) is sufficient to remove it from the scene
+        - However, an O(n) search will be required through the planet_list within the player_t and through the collision_region.
+            - The centroid vector probably sufficiently acts as a unique identifyer for bodies
+- File organisation?
+    - file for the scenepp functions
+    - file for the three detection functions
+    - file for the various handler functions
+    - file for the bots
+    - separate files for player_t (used by scenepp) and info_t (used by bodies)?
+    - what about a function like planet_set_mass(body_t planet, double new_mass);
+- How to do repulsion between planets and wall?
+    - How come scene.h has "typedef void (*force_creator_t)(void *aux, list_t *bodies);", but forces.h has creaters like "void create_newtonian_gravity(scene_t *scene, double G, body_t *body1, body_t *body2);"? I can't imagine C automatically treates body1 and body2 as a list_t *bodies.
+    
 
