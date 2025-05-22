@@ -46,8 +46,12 @@ These handler functions are called by the detection function. They appropriately
 - Viruses (triggered by time)
     - (creates and destroys bodies)
 
-### Note on eject and virus
+### Note on generalisations
+#### eject and virus
 The eject and virus handlers can be generalised by using a common void eject_from_planet(scenepp_t *scenepp, body_t *planet) which ejects one pellet from just one body. The eject handler calls eject_from_planet on all of the player's planets (ejecting the pellets in the current travel direction) while the virus handler, after destroying the virus, calls eject_from_planet multiple times on the same planet (ejecting various pellets in various directions).
+
+#### eat, devour, recombine, and virus
+All three of those involve deleting one body and making another bigger. Can call a common void consume(scenepp_t *scenepp, body_t *consumer, body_t *consumed)
 
 ### smarter collision logic 
 - The basics collision logic is just to, for each planet, loop through evey other body in the scene and detect collisions.
@@ -173,6 +177,7 @@ typedef struct info {
     body_type_t type;
     // Add some sort of indication of collision region here
         // either index to the correct region or maybe some sort of pointer?
+        // Actually, that's not necessary. Its less error prone to quickly recompute it every frame rather than trusting a stored number.
     double radius
 } info_t;
 
@@ -190,22 +195,30 @@ typedef struct planet_info {
 This list is by no means complete yet:
 - body_copy
     - and thus: info_copy
+- planet_spawn(scenepp, player_ID)
+    - calls scenepp_add_body and makes a new minium size body at a random location
+- respawn_players_if_needed(scenepp)
+    - loops through all players in the scenepp and, if they have no planets left, 
 
 
 ## Questions
-- Is it possible to have both the list within the scene and a planet_list (within a player_t within the player_list) to point to the same body?
-    - How do we correctly remove a body from the scene and detach the two additional pointers coming from the two lists (simply list_remove)?
-    - If the scene is supposed to own and free the body, how do we correclty free planet_list?
-        - I guess we simply do nothing with the pointer returned by list_remove?
-- How to change the radius of a circular body? Is there anything better than just editting the list of vectors within the body?
+- (Answered) How to change the radius of a circular body? Is there anything better than just editting the list of vectors within the body?
     - Nevermind, editting the list of vectors is not even possible
     - Maybe make each planet have flag called is_mass_changed in its info and, at the end of scenepp_tick, go through all planets and actually remake those bodies with the correct radius?
-- How to remove body upon devouring?
+    - Actually that's less efficient then just calling an update radius function whenever the mass is changed
+    - Efficiency is not too important with this function, because mass changes only happen rarely per frame.
+    - Answer: yes, just delete the body and make a new one every time.
+- (Answered) How to remove body upon devouring?
     - The devour handler takes as argument just the scenepp and the two planets (bodies).
     - Tell the scenepp to remove the devoured body just by passing in the body?
         - body_remove(planet) is sufficient to remove it from the scene (scene_tick will look at all bodies and remove if flag is set)
-        - However, an O(n) search will be required through the planet_list within the player_t and through the collision_region.
+        - An O(n) search will be required through the planet_list within the player_t and through the collision_region.
             - The centroid vector probably sufficiently acts as a unique identifyer for bodies
+            - No, the scenepp_remove_body function is given a pointer to the body, and you can simply compare that pointer to the pointers in the planet_list or collision_region_list
+- (Answered) Is it possible to have both the list within the scene and a planet_list (within a player_t within the player_list) to point to the same body?
+    - How do we correctly remove a body from the scene and detach the two additional pointers coming from the two lists (simply list_remove)?
+    - If the scene is supposed to own and free the body, how do we correclty free planet_list?
+        - I guess we simply do nothing with the pointer returned by list_remove
 - File organisation?
     - file for the scenepp functions
     - file for the three detection functions
@@ -213,7 +226,9 @@ This list is by no means complete yet:
     - file for the bots
     - separate files for player_t (used by scenepp) and info_t (used by bodies)?
     - what about a function like planet_set_mass(body_t planet, double new_mass);
-- How to do repulsion between planets and wall?
+- (Answered) How to do repulsion between planets and wall?
     - How come scene.h has "typedef void (*force_creator_t)(void *aux, list_t *bodies);", but forces.h has creaters like "void create_newtonian_gravity(scene_t *scene, double G, body_t *body1, body_t *body2);"? I can't imagine C automatically treates body1 and body2 as a list_t *bodies.
+    - create_newtonian_gravity internally puts the two bodies into a list and then calls scene_add_force_creator.
+    - This means that force creators on one body are possible, and we can use those for the wall repulsion and the drag force.s
     
 
