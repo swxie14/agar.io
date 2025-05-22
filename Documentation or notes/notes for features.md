@@ -41,6 +41,7 @@ These handler functions are called by the detection function. They appropriately
 - Devour ability (triggered by collision)
 - Recombine ability (triggered by collision)
     - Implemet this as some sort of recombination countdown. Initially, just after splitting, the planets of a player strongly repel each other. Over time, as the timer counts down, the repulsion gets weaker. Eventually, the planets overlap, and the exact same code that handles devouring can be used to handle recombination (one planet of a playe simply devours the other)
+    - Actually though, to avoid instant recombination upon splitting, impliment the recombine_handler (or perhaps the general cover handler) to do nothing unless the recombination_timer of both bodies are 0
 - Viruses (triggered by time)
     - (creates and destroys bodies)
 
@@ -122,15 +123,82 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
 
 ```
 
+## Potential complete definitions of custom structs
+```c
+// Our extension of scene. Basically all actions should be achieveable with just scenepp_add_body, scenepp_remove_body, and scenepp_tick.
+// I believe all the fields in this struct can be private.
+typedef struct scenepp {
+    scene_t *scene;         // Internally stores and owns all bodies in the game. scene_free will free them all at the end
+    list_t *player_list;    // a list of player_t
+    size_t num_players;     // this doesn't change throughout the game
+    list_t *collision_list; // some sort of way to store which region of the screen each body is in
+                            // Each element of this list is a list of body_t
+                            // Make into a 2D array?
+} scenepp_t;
+```
+
+```c
+// A struct holding a list of pointers to all the planets belonging to a player, along with other relevant information
+typedef struct player {
+    size_t player_ID;       // This should equal the index of this player's position within the player_list
+    list_t *planet_list;    // a list of *body_t. These pointers point to but do not own (and thus do not have to free) all the
+                            // planets (bodies) in the game beloinging to the player
+    color_t player_color;   // The color to which all new planets of this player should be assigned
+} player_t;
+```
+
+```c
+// For smarter collision logic. Some way of storing which region of the screen each body belongs to.
+// scenepp_tick moves the bodies, which might cause them to cross a region boundary. scenepp_tick must
+// therefore also reassign each body to its appropriate region boundary
+typedef struct collision? {
+    ?
+} collision_t;
+```
+
+```c
+// The possible type of each body
+typedef enum {
+    PELLET,
+    PLANET,
+    VIRUS
+} body_type_t;
+
+// Additional information. Assigned to the `info` field of each body
+typedef struct info {
+    body_type_t type;
+    // Add some sort of indication of collision region here
+        // either index to the correct region or maybe some sort of pointer?
+    double radius
+} info_t;
+
+// Extra information specific to planets. Inherits from info_t
+typedef struct planet_info {
+    info_t base;
+    size_t player_ID;    // This should equal the index of this planet's player's position within the player_list
+    double recombination_timer;     // A timer that counts down. Recombination only allowed when timer is 0
+} planet_info_t;
+```
+
+
+
+## custom funcitons to write
+This list is by no means complete yet:
+- body_copy
+    - and thus: info_copy
 
 
 ## Questions
+- Is it possible to have both the list within the scene and a planet_list (within a player_t within the player_list) to point to the same body?
+    - How do we correctly remove a body from the scene and detach the two additional pointers coming from the two lists (simply list_remove)?
+    - If the scene is supposed to own and free the body, how do we correclty free planet_list?
+        - I guess we simply do nothing with the pointer returned by list_remove?
 - How to change the radius of a circular body? Is there anything better than just editting the list of vectors within the body?
     - Nevermind, editting the list of vectors is not even possible
 - How to remove body upon devouring?
-    - The devouer handler takes as argument just the scenepp and the two planets (bodies).
+    - The devour handler takes as argument just the scenepp and the two planets (bodies).
     - Tell the scenepp to remove the devoured body just by passing in the body?
-        - body_remove(planet) is sufficient to remove it from the scene
+        - body_remove(planet) is sufficient to remove it from the scene (scene_tick will look at all bodies and remove if flag is set)
         - However, an O(n) search will be required through the planet_list within the player_t and through the collision_region.
             - The centroid vector probably sufficiently acts as a unique identifyer for bodies
 - File organisation?
