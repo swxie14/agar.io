@@ -18,14 +18,15 @@ These detection function are run every frame. When an event is detected, they ca
 
 ### Various handler functions
 These handler functions are called by the detection function. They appropriately call scenepp function to execute the required actions
-- new_pellet_handler()
-- split_handler(player_t player)
-- eject_handler(player_t player)
+- void new_pellet_handler(scenepp_t *scenepp)
+- void split_handler(scenepp_t *scenepp, player_t *player)
+- void eject_handler(scenepp_t *scenepp, player_t *player)
 - The following three are basically the same
-    - eat_handler(body_t planet, body_t pellet)
-    - devour_handler(body_t bigger_planet, body_t smaller_planet)
-    - recombine_handler(body_t bigger_planet, body_t smaller_planet)
-- viruse_handler(body_t planet, body_t virus)
+    - void eat_handler(scenepp_t *scenepp, body_t *planet, body_t *pellet)
+    - void devour_handler(scenepp_t *scenepp, body_t *bigger_planet, body_t *smaller_planet)
+    - void recombine_handler(scenepp_t *scenepp, body_t *bigger_planet, body_t *smaller_planet)
+- void virus_handler(scenepp_t *scenepp, body_t *planet, body_t *virus)
+- void respawn_handler(scenepp_t *scenepp, player_t *player)
 
 ## Features
 ### Features that create new bodies
@@ -44,6 +45,9 @@ These handler functions are called by the detection function. They appropriately
     - Actually though, to avoid instant recombination upon splitting, impliment the recombine_handler (or perhaps the general cover handler) to do nothing unless the recombination_timer of both bodies are 0
 - Viruses (triggered by time)
     - (creates and destroys bodies)
+
+### Note on eject and virus
+The eject and virus handlers can be generalised by using a common void eject_from_planet(scenepp_t *scenepp, body_t *planet) which ejects one pellet from just one body. The eject handler calls eject_from_planet on all of the player's planets (ejecting the pellets in the current travel direction) while the virus handler, after destroying the virus, calls eject_from_planet multiple times on the same planet (ejecting various pellets in various directions).
 
 ### smarter collision logic 
 - The basics collision logic is just to, for each planet, loop through evey other body in the scene and detect collisions.
@@ -195,6 +199,7 @@ This list is by no means complete yet:
         - I guess we simply do nothing with the pointer returned by list_remove?
 - How to change the radius of a circular body? Is there anything better than just editting the list of vectors within the body?
     - Nevermind, editting the list of vectors is not even possible
+    - Maybe make each planet have flag called is_mass_changed in its info and, at the end of scenepp_tick, go through all planets and actually remake those bodies with the correct radius?
 - How to remove body upon devouring?
     - The devour handler takes as argument just the scenepp and the two planets (bodies).
     - Tell the scenepp to remove the devoured body just by passing in the body?
