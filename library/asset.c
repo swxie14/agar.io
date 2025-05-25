@@ -96,6 +96,7 @@ void asset_remove_body(body_t *body) {
   for (size_t i = 0; i < size; i++) {
     asset_t *asset = list_get(list, i);
     if (asset->type == ASSET_IMAGE && ((image_asset_t *)asset)->body == body) {
+      list_remove(list, i);
       asset_destroy(asset);
     }
   }
