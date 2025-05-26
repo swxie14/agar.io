@@ -3,13 +3,16 @@
 
 #include "body.h"
 #include "list.h"
+#include "scene.h"
 
-/**
- * A collection of bodies and force creators.
- * The scenepp automatically resizes to store
- * arbitrarily many bodies and force creators.
- */
-typedef struct scenepp scenepp_t;
+typedef struct scenepp {
+    scene_t *scene;         // Internally stores and owns all bodies in the game. scene_free will free them all at the end
+    list_t *player_list;    // a list of player_t; number of players doesn't change throughout the game
+    list_t *collision_list; // some sort of way to store which region of the screen each body is in
+                            // Each element of this list is a list of body_t
+                            // Make into a 2D array?
+} scenepp_t;
+
 
 /**
  * A function which adds some forces or impulses to bodies,

@@ -1,0 +1,13 @@
+{
+    "files.associations": {
+        "math.h": "c",
+        "vector.h": "c",
+        "asset_cache.h": "c",
+        "body.h": "c",
+        "scenepp.h": "c",
+        "consts.h": "c",
+        "state.h": "c",
+        "stdio.h": "c",
+        "list.h": "c"
+    }
+}

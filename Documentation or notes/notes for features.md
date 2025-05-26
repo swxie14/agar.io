@@ -19,6 +19,7 @@ These detection function are run every frame. When an event is detected, they ca
 ### Various handler functions
 These handler functions are called by the detection function. They appropriately call scenepp function to execute the required actions
 - void new_pellet_handler(scenepp_t *scenepp)
+- void new_virus_handler(scenepp_t *scenepp)
 - void split_handler(scenepp_t *scenepp, player_t *player)
 - void eject_handler(scenepp_t *scenepp, player_t *player)
 - The following three are basically the same
@@ -26,7 +27,7 @@ These handler functions are called by the detection function. They appropriately
     - void devour_handler(scenepp_t *scenepp, body_t *bigger_planet, body_t *smaller_planet)
     - void recombine_handler(scenepp_t *scenepp, body_t *bigger_planet, body_t *smaller_planet)
 - void virus_handler(scenepp_t *scenepp, body_t *planet, body_t *virus)
-- void respawn_handler(scenepp_t *scenepp, player_t *player)
+- void spawn_handler(scenepp_t *scenepp, player_t *player)
 
 ## Features
 ### Features that create new bodies
@@ -111,17 +112,17 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
             body_t *daughter_planet = body_copy(current_planet); 
             
             // Then, set the appropriate position and velocity
+            vector_t current_position = body_get_centroid(current_planet);
             vector_t current_velocity = body_get_velocity(current_planet);
             vector_t current_direction = vec_normalize(current_velocity);
             body_set_velocity(daughter_planet, vec_multiply(SPLIT_SPEED, current_direction));
             // need a displacement, otherwise there would be instant recombination (actually, make recombination not happen unless recombination_timer is 0?)
-            body_set_centroid(daughter_planet, vec_multiply(SPLIT_DISPLACEMENT, current_direction)); 
+            body_set_centroid(daughter_planet, vec_add(current_position, vec_multiply(SPLIT_DISPLACEMENT, current_direction))); 
             
             // Finally, add it to the scenepp
             scenepp_add_body(scenepp, daughter_planet);
             // scenepp_add_body does at least the following
                 // add the body to the appropriate player inside the scenepp's player_list based on the body's info's player_ID
-                // assign the appropriate collision region index(?) in the info of the bdoy based on the body's centroid
                 // add the body to the appropriate collision region inside the scenepp's collision region list based on the body's centroid
                 // add a repulsive force creator between this body and all others within the player
                 // (?) add a force creator between this body and the wall
@@ -133,12 +134,19 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
 
 ## Potential complete definitions of custom structs
 ```c
+typedef struct state {
+    scenepp_t *scenepp;
+    // movement key register
+    // pellet and virus spawn timer
+} state_t;
+```
+
+```c
 // Our extension of scene. Basically all actions should be achieveable with just scenepp_add_body, scenepp_remove_body, and scenepp_tick.
 // I believe all the fields in this struct can be private.
 typedef struct scenepp {
     scene_t *scene;         // Internally stores and owns all bodies in the game. scene_free will free them all at the end
-    list_t *player_list;    // a list of player_t
-    size_t num_players;     // this doesn't change throughout the game
+    list_t *player_list;    // a list of player_t; number of players doesn't change throughout the game
     list_t *collision_list; // some sort of way to store which region of the screen each body is in
                             // Each element of this list is a list of body_t
                             // Make into a 2D array?
@@ -197,8 +205,8 @@ This list is by no means complete yet:
     - and thus: info_copy
 - planet_spawn(scenepp, player_ID)
     - calls scenepp_add_body and makes a new minium size body at a random location
-- respawn_players_if_needed(scenepp)
-    - loops through all players in the scenepp and, if they have no planets left, 
+- respawn_dead_players(scenepp)
+    - loops through all players in the scenepp and, if they have no planets left, calls spawn_handler
 
 
 ## Questions
@@ -221,7 +229,6 @@ This list is by no means complete yet:
         - I guess we simply do nothing with the pointer returned by list_remove
 - File organisation?
     - file for the scenepp functions
-    - file for the three detection functions
     - file for the various handler functions
     - file for the bots
     - separate files for player_t (used by scenepp) and info_t (used by bodies)?
@@ -232,3 +239,58 @@ This list is by no means complete yet:
     - This means that force creators on one body are possible, and we can use those for the wall repulsion and the drag force.s
     
 
+## Emscripten outlines outline
+
+### emscripten_init
+```c
+void emscripten_init(state_t *state) {
+    scenepp_t *scenepp = state->scenepp;
+
+    // timer event detector
+    timer_event_detector(state_t *state);
+        // generates new pellet or virus if needed
+    
+    // movement key detector
+    movement_key_detector()
+        // applies thrusts to the planets based on movement_key_register
+
+    scenepp_tick(scenepp_t *scenepp)
+        scene_tick
+        collision_region_update
+        detect coverings, calling any detection functions if needed
+    
+    respawn_dead_players(scenepp_t *scenepp)
+        loops through the player list and respawns any 
+        spawn_handler
+}
+```
+
+### emscripten_main
+```c
+void emscripten_main(state_t *state) {
+    scenepp_t *scenepp = state->scenepp;
+
+    // timer event detector
+    timer_event_detector(state_t *state);
+        // generates new pellet or virus if needed
+    
+    // movement key detector
+    movement_key_detector()
+        // applies thrusts to the planets based on movement_key_register
+
+    scenepp_tick(scenepp_t *scenepp)
+        scene_tick
+        collision_region_update
+        detect coverings, calling any detection functions if needed
+    
+    respawn_dead_players(scenepp_t *scenepp)
+        loops through the player list and respawns any 
+        spawn_handler
+}
+```
+
+
+## new questions
+- how to delete assets without breaking make
+- how to change window size (have to change both MIN, MAX and separate constants in sdl_wrapper.c?)
+- how to correctly use constants in multiple files
