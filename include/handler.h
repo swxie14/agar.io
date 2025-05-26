@@ -1,14 +1,14 @@
 #ifndef __HANDLER_H__
 #define __HANDLER_H__
 
-#include "state.h"
 #include "scene.h"
-#include <stdlib.h>
+#include "state.h"
 #include <stdio.h>
+#include <stdlib.h>
 
 /**
  * @brief Handles timer-based events in the game system
- * 
+ *
  * Processes time-dependent events including the generation of pellets
  * and viruses at appropriate intervals.
  *
@@ -19,7 +19,7 @@ void timer_event_detector(scenepp_t *scenepp, double *time);
 
 /**
  * @brief Creates a circle-shaped body object
- * 
+ *
  * Generates a circular body with the specified properties that can be
  * added to the game scene.
  *
@@ -29,12 +29,11 @@ void timer_event_detector(scenepp_t *scenepp, double *time);
  * @param color The visual color of the circle
  * @return Pointer to the newly created body object
  */
-body_t *make_circle(vector_t center, double radius, double mass,
-                    color_t color);
+body_t *make_circle(vector_t center, double radius, double mass, color_t color);
 
 /**
  * @brief Creates and adds a new pellet to the game scene
- * 
+ *
  * Generates a pellet at a random location within the game boundaries
  * and adds it to the provided scene.
  *

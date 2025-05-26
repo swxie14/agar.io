@@ -1,11 +1,10 @@
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 
-#include "vector.h"
+#include "config.h"
 #include "math.h"
 #include "scenepp.h"
-#include "config.h"
-
+#include "vector.h"
 
 /** Make a circle-shaped body object.
  *
@@ -30,21 +29,18 @@ body_t *make_circle(vector_t center, double radius, double mass,
   return body_init(c, mass, color);
 }
 
-
 // Generate a single pellet at a random location
 void new_pellet_handler(scenepp_t *scenepp) {
-    printf("CALL\n");
-    vector_t pellet_pos = {
-        rand() % (int)(MAX.x - 2 * PELLET_RADIUS) + PELLET_RADIUS,
-        rand() % (int)(MAX.y - 2 * PELLET_RADIUS) + PELLET_RADIUS
-        };
-    printf("pellet pos generated\n");
-    body_t *pellet =
-        make_circle(pellet_pos, PELLET_RADIUS, PELLET_MASS, (color_t){1, 0, 0});
-    printf("body generated\n");
-    scenepp_add_body(scenepp, pellet);
+  printf("CALL\n");
+  vector_t pellet_pos = {
+      rand() % (int)(MAX.x - 2 * PELLET_RADIUS) + PELLET_RADIUS,
+      rand() % (int)(MAX.y - 2 * PELLET_RADIUS) + PELLET_RADIUS};
+  printf("pellet pos generated\n");
+  body_t *pellet =
+      make_circle(pellet_pos, PELLET_RADIUS, PELLET_MASS, (color_t){1, 0, 0});
+  printf("body generated\n");
+  scenepp_add_body(scenepp, pellet);
 }
-
 
 // void split_handler(scenepp_t *scenepp, player_t *player){
 //     return;
