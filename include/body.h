@@ -37,8 +37,8 @@ typedef struct body_info {
  */
 typedef struct planet_info {
   body_info_t base;
-  size_t player_ID; // This equals the index of this planet's player's
-                    // position within the scenepp's player_list
+  size_t player_ID;           // This equals the index of this planet's player's
+                              // position within the scenepp's player_list
   double recombination_timer; // A timer that counts down. Recombination is only
                               // allowed when timer is 0
 } planet_info_t;

@@ -7,7 +7,7 @@
 #include "sdl_wrapper.h"
 #include "vector.h"
 
-/** 
+/**
  * Helper to make a list of vectors for a circle shape.
  */
 list_t *make_circle(vector_t center, double radius) {
@@ -31,7 +31,7 @@ double rand_double(double low, double high) {
   return (high - low) * rand() / RAND_MAX + low;
 }
 
-/** 
+/**
  * The definition of how mass should be converted to radius for all bodies
  * in this game. Whenever a body is spawned or its mass changes, this function
  * is needed to calculate its new radius. Result is scaled by the RADIUS_SCALE
