@@ -6,14 +6,19 @@
 
 // Visualization constants
 extern const size_t CIRC_NPOINTS; // Number of points to draw circle
+extern const vector_t MIN;
 extern const vector_t MAX;        // Maximum vector for the scene
 
 // Pellet constants
 extern const size_t PELLET_RADIUS;
 extern const double PELLET_MASS;
 
+// Planet constants
+extern const double INITIAL_RECOMBINATION_TIMER;
+
 // Player constants
-extern const color_t PLAYER_1_COLOR;
+extern const size_t NUM_PLAYERS;
+extern const color_t PLAYER_0_COLOR;
 extern const size_t INITIAL_PLAYER_RADIUS;
 extern const double INITIAL_PLAYER_MASS;
 

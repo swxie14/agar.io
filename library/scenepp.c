@@ -26,7 +26,8 @@ scenepp_t *scenepp_init() {
   scenepp->player_list =
       list_init(INITIAL_LIST_CAPACITY, (free_func_t)player_free);
 
-  player_t *player = player_init(0, PLAYER_1_COLOR);
+  // TODO: generate not just 1 player, but NUM_PLAYERS number of players
+  player_t *player = player_init(0, PLAYER_0_COLOR);
   list_add(scenepp->player_list, player);
 
   return scenepp;

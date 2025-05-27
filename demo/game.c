@@ -22,8 +22,9 @@
 
 // Visualization constants
 const size_t CIRC_NPOINTS = 20;   // Number of points to draw circle
-const vector_t MAX = {1000, 500}; // Maximum vector for the scene
-const vector_t MIN = {0, 0};      // Minimum vector for the scene
+const vector_t MIN = {0, 0};      // Bottom left corner of the scene
+const vector_t MAX = {1000, 500}; // Top right corner of the scene
+
 
 // Pellet constants
 const size_t PELLET_RADIUS = 5;
@@ -31,9 +32,13 @@ const double PELLET_MASS = 1;
 const size_t INITIAL_PELLET_NUM = 10; // Initial number of pellets
 const double PELLET_RATE = 1;
 
+// Planet constants
+const double INITIAL_RECOMBINATION_TIMER = 0;
+
 // Player constants
-const color_t PLAYER_1_COLOR = {.red = 0.5, .green = 0.5, .blue = 0.5};
-const size_t INITIAL_PLAYER_RADIUS = 10;
+const size_t NUM_PLAYERS = 1;
+const color_t PLAYER_0_COLOR = {.red = 0.5, .green = 0.5, .blue = 0.5};
+const size_t INITIAL_PLAYER_RADIUS = 20;
 const double INITIAL_PLAYER_MASS = 100;
 
 // control constants
@@ -69,11 +74,12 @@ state_t *emscripten_init() {
   }
 
   // Spawn players
-  for (size_t i = 0; i < 1; i++) {
+  for (size_t i = 0; i < NUM_PLAYERS; i++) {
     player_t *player = (player_t *)list_get(state->scenepp->player_list, i);
     player_spawn(state->scenepp, player, (vector_t){.x = 500, .y = 250});
   }
-
+  
+  printf("emscripten_init complete\n");
   return state;
 }
 

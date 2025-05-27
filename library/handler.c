@@ -7,7 +7,7 @@
 #include "sdl_wrapper.h"
 #include "vector.h"
 
-/** Make a list of vectors for a circle shape.
+/** Helper to make a list of vectors for a circle shape.
  *
  * @param center a vector representing the center of the list.
  * @param radius the radius of the circle
@@ -27,23 +27,31 @@ list_t *make_circle(vector_t center, double radius) {
   return c;
 }
 
+/**
+ * Helper to make a random double between @param low and @param high.
+ */
+double rand_double(double low, double high) {
+  return (high - low) * rand() / RAND_MAX + low;
+}
+
 // Generate a single pellet at a random location
 void new_pellet_handler(scenepp_t *scenepp) {
   vector_t pellet_pos = {
-      rand() % (int)(MAX.x - 2 * PELLET_RADIUS) + PELLET_RADIUS,
-      rand() % (int)(MAX.y - 2 * PELLET_RADIUS) + PELLET_RADIUS};
+    rand_double(MIN.x + PELLET_RADIUS, MAX.x - PELLET_RADIUS),
+    rand_double(MIN.y + PELLET_RADIUS, MAX.y - PELLET_RADIUS)};
   list_t *circle_shape = make_circle(pellet_pos, PELLET_RADIUS);
 
   body_info_t *info = malloc(sizeof(body_info_t));
   info->type = PELLET;
   info->radius = PELLET_RADIUS;
-  double red = rand() % RAND_MAX / 255.0;
-  double green = rand() % RAND_MAX / 255.0;
-  double blue = rand() % RAND_MAX / 255.0;
+  double red = rand_double(0, 1);
+  double green = rand_double(0, 1);
+  double blue = rand_double(0, 1);
   color_t color = {.red = red, .green = green, .blue = blue};
 
   body_t *pellet =
       body_init_with_info(circle_shape, PELLET_MASS, color, info, free);
+      
   scenepp_add_body(scenepp, pellet);
 }
 
