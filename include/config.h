@@ -7,7 +7,7 @@
 // Visualization constants
 extern const size_t CIRC_NPOINTS; // Number of points to draw circle
 extern const vector_t MIN;
-extern const vector_t MAX;        // Maximum vector for the scene
+extern const vector_t MAX; // Maximum vector for the scene
 
 // Pellet constants
 extern const size_t PELLET_RADIUS;

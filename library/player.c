@@ -23,7 +23,7 @@ void player_spawn(scenepp_t *scenepp, player_t *player, vector_t position) {
   // make the circular shape
   // (the list_t of vector are centered around {0,0}, but once they're put
   // into a body we will use body_set_centroid to move the whole body around);
-  list_t *circle_shape = make_circle((vector_t){0,0}, INITIAL_PLAYER_RADIUS);
+  list_t *circle_shape = make_circle((vector_t){0, 0}, INITIAL_PLAYER_RADIUS);
 
   // make the info
   body_info_t base_info = {.type = PLANET, .radius = INITIAL_PLAYER_RADIUS};
@@ -36,7 +36,7 @@ void player_spawn(scenepp_t *scenepp, player_t *player, vector_t position) {
 
   // make the body
   body_t *planet = body_init_with_info(circle_shape, INITIAL_PLAYER_MASS,
-                                      player->player_color, planet_info, free);
+                                       player->player_color, planet_info, free);
   body_set_centroid(planet, position);
   body_set_velocity(planet, VEC_ZERO);
 

@@ -25,7 +25,6 @@ const size_t CIRC_NPOINTS = 20;   // Number of points to draw circle
 const vector_t MIN = {0, 0};      // Bottom left corner of the scene
 const vector_t MAX = {1000, 500}; // Top right corner of the scene
 
-
 // Pellet constants
 const size_t PELLET_RADIUS = 5;
 const double PELLET_MASS = 1;
@@ -78,7 +77,7 @@ state_t *emscripten_init() {
     player_t *player = (player_t *)list_get(state->scenepp->player_list, i);
     player_spawn(state->scenepp, player, (vector_t){.x = 500, .y = 250});
   }
-  
+
   printf("emscripten_init complete\n");
   return state;
 }

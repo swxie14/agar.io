@@ -37,8 +37,8 @@ double rand_double(double low, double high) {
 // Generate a single pellet at a random location
 void new_pellet_handler(scenepp_t *scenepp) {
   vector_t pellet_pos = {
-    rand_double(MIN.x + PELLET_RADIUS, MAX.x - PELLET_RADIUS),
-    rand_double(MIN.y + PELLET_RADIUS, MAX.y - PELLET_RADIUS)};
+      rand_double(MIN.x + PELLET_RADIUS, MAX.x - PELLET_RADIUS),
+      rand_double(MIN.y + PELLET_RADIUS, MAX.y - PELLET_RADIUS)};
   list_t *circle_shape = make_circle(pellet_pos, PELLET_RADIUS);
 
   body_info_t *info = malloc(sizeof(body_info_t));
@@ -51,7 +51,7 @@ void new_pellet_handler(scenepp_t *scenepp) {
 
   body_t *pellet =
       body_init_with_info(circle_shape, PELLET_MASS, color, info, free);
-      
+
   scenepp_add_body(scenepp, pellet);
 }
 
