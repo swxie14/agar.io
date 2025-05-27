@@ -4,8 +4,8 @@
 #include "config.h"
 #include "math.h"
 #include "scenepp.h"
-#include "vector.h"
 #include "sdl_wrapper.h"
+#include "vector.h"
 
 /** Make a list of vectors for a circle shape.
  *
@@ -33,7 +33,7 @@ void new_pellet_handler(scenepp_t *scenepp) {
       rand() % (int)(MAX.x - 2 * PELLET_RADIUS) + PELLET_RADIUS,
       rand() % (int)(MAX.y - 2 * PELLET_RADIUS) + PELLET_RADIUS};
   list_t *circle_shape = make_circle(pellet_pos, PELLET_RADIUS);
-  
+
   body_info_t *info = malloc(sizeof(body_info_t));
   info->type = PELLET;
   info->radius = PELLET_RADIUS;
@@ -42,8 +42,8 @@ void new_pellet_handler(scenepp_t *scenepp) {
   double blue = rand() % RAND_MAX / 255.0;
   color_t color = {.red = red, .green = green, .blue = blue};
 
-  body_t *pellet = body_init_with_info(
-      circle_shape, PELLET_MASS, color, info, free);
+  body_t *pellet =
+      body_init_with_info(circle_shape, PELLET_MASS, color, info, free);
   scenepp_add_body(scenepp, pellet);
 }
 
@@ -51,9 +51,7 @@ void new_pellet_handler(scenepp_t *scenepp) {
 //     return;
 // }
 
-double mass_to_radius(double mass) {
-  return sqrt(mass);
-}
+double mass_to_radius(double mass) { return sqrt(mass); }
 
 /**
  * Sets the mass of a planet.
@@ -77,7 +75,8 @@ double mass_to_radius(double mass) {
 // }
 
 // // to be called on any key press
-// void on_key(char key, key_event_type_t type, double held_time, state_t *state) {
+// void on_key(char key, key_event_type_t type, double held_time, state_t
+// *state) {
 //   state->movement_key_register
 //   if (key < NUM_MOVEMENT_KEYS) {
 //     state->movement_key_register[key] = type==KEY_PRESSED;

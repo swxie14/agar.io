@@ -1,8 +1,8 @@
 #ifndef CONFIG_H
 #define CONFIG_H
+#include "color.h"
 #include "vector.h"
 #include <stddef.h>
-#include "color.h"
 
 // Visualization constants
 extern const size_t CIRC_NPOINTS; // Number of points to draw circle

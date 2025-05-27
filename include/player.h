@@ -1,8 +1,8 @@
 #ifndef __PLAYER_H__
 #define __PLAYER_H__
 
-#include "list.h"
 #include "color.h"
+#include "list.h"
 #include "scenepp.h"
 
 typedef struct player {

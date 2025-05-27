@@ -33,7 +33,6 @@ typedef enum {
   PERIOD,
 } arrow_key_t;
 
-
 /**
  * The possible types of key events.
  * Enum types in C are much more primitive than in Java; this is equivalent to:
