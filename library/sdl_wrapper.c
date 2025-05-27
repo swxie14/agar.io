@@ -89,17 +89,42 @@ vector_t get_window_position(vector_t scene_pos, vector_t window_center) {
  * and arrow keys are given special character codes.
  */
 char get_keycode(SDL_Keycode key) {
+  // found additional key codes from https://www.libsdl.org/release/SDL-1.2.15/docs/html/sdlkey.html
   switch (key) {
-  case SDLK_LEFT:
-    return LEFT_ARROW;
+  case SDLK_w:
+    return W;
+  case SDLK_a:
+    return A;
+  case SDLK_s:
+    return S;
+  case SDLK_d:
+    return D;
   case SDLK_UP:
     return UP_ARROW;
-  case SDLK_RIGHT:
-    return RIGHT_ARROW;
+  case SDLK_LEFT:
+    return LEFT_ARROW;
   case SDLK_DOWN:
     return DOWN_ARROW;
+  case SDLK_RIGHT:
+    return RIGHT_ARROW;
+  
   case SDLK_SPACE:
     return SPACE_BAR;
+  case SDLK_e:
+    return E;
+  case SDLK_q:
+    return Q;
+  case SDLK_r:
+    return R;
+  case SDLK_RSHIFT:
+    return RIGHT_SHIFT;
+  case SDLK_RETURN:
+    return RETURN;
+  case SDLK_SLASH:
+    return SLASH;
+  case SDLK_PERIOD:
+    return PERIOD;
+
   default:
     // Only process 7-bit ASCII characters
     return key == (SDL_Keycode)(char)key ? key : '\0';

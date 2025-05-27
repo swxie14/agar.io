@@ -1,6 +1,10 @@
 #ifndef __PLAYER_H__
 #define __PLAYER_H__
 
+#include "list.h"
+#include "color.h"
+#include "scenepp.h"
+
 typedef struct player {
   size_t player_ID;     // This should equal the index of this player's position
                         // within the player_list
@@ -13,6 +17,8 @@ typedef struct player {
 
 player_t *player_init(size_t player_ID, color_t player_color);
 
-void player_free();
+void player_spawn(scenepp_t *scenepp, player_t *player, vector_t position);
+
+void player_free(player_t *player);
 
 #endif // #ifndef __PLAYER_H__

@@ -12,12 +12,27 @@
 
 // Values passed to a key handler when the given arrow key is pressed
 typedef enum {
-  LEFT_ARROW = 1,
-  UP_ARROW = 2,
-  RIGHT_ARROW = 3,
-  DOWN_ARROW = 4,
-  SPACE_BAR = 5,
+  // movement controls
+  W,
+  A,
+  S,
+  D,
+  UP_ARROW,
+  LEFT_ARROW,
+  DOWN_ARROW,
+  RIGHT_ARROW,
+
+  // ability controls
+  SPACE_BAR,
+  E,
+  Q,
+  R,
+  RIGHT_SHIFT,
+  RETURN,
+  SLASH,
+  PERIOD,
 } arrow_key_t;
+
 
 /**
  * The possible types of key events.

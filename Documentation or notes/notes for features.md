@@ -181,17 +181,17 @@ typedef enum {
 } body_type_t;
 
 // Additional information. Assigned to the `info` field of each body
-typedef struct info {
+typedef struct body_info {
     body_type_t type;
     // Add some sort of indication of collision region here
         // either index to the correct region or maybe some sort of pointer?
         // Actually, that's not necessary. Its less error prone to quickly recompute it every frame rather than trusting a stored number.
     double radius
-} info_t;
+} body_info_t;
 
-// Extra information specific to planets. Inherits from info_t
+// Extra information specific to planets. Inherits from body_info_t
 typedef struct planet_info {
-    info_t base;
+    body_info_t base;
     size_t player_ID;    // This should equal the index of this planet's player's position within the player_list
     double recombination_timer;     // A timer that counts down. Recombination only allowed when timer is 0
 } planet_info_t;
@@ -201,9 +201,15 @@ typedef struct planet_info {
 
 ## custom funcitons to write
 This list is by no means complete yet:
+- planet_set_mass(body_t *planet, double new_mass)
+    - calculates the new_radius based on new_mass
+    - creates a new list_t of vectors with the appropriate radius
+    - creates a new body with all the updated parameters
+    - does *planet = *new_planet (overwriting the previous planet)
+    - frees new_planet
 - body_copy
     - and thus: info_copy
-- planet_spawn(scenepp, player_ID)
+- player_spawn(scenepp, player_ID)
     - calls scenepp_add_body and makes a new minium size body at a random location
 - respawn_dead_players(scenepp)
     - loops through all players in the scenepp and, if they have no planets left, calls spawn_handler
@@ -231,7 +237,7 @@ This list is by no means complete yet:
     - file for the scenepp functions
     - file for the various handler functions
     - file for the bots
-    - separate files for player_t (used by scenepp) and info_t (used by bodies)?
+    - separate files for player_t (used by scenepp)
     - what about a function like planet_set_mass(body_t planet, double new_mass);
 - (Answered) How to do repulsion between planets and wall?
     - How come scene.h has "typedef void (*force_creator_t)(void *aux, list_t *bodies);", but forces.h has creaters like "void create_newtonian_gravity(scene_t *scene, double G, body_t *body1, body_t *body2);"? I can't imagine C automatically treates body1 and body2 as a list_t *bodies.
@@ -284,7 +290,7 @@ void emscripten_main(state_t *state) {
         detect coverings, calling any detection functions if needed
     
     respawn_dead_players(scenepp_t *scenepp)
-        loops through the player list and respawns any 
+        loops through the player list and respawns any with no bodies
         spawn_handler
 }
 ```

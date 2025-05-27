@@ -2,10 +2,25 @@
 #define CONFIG_H
 #include "vector.h"
 #include <stddef.h>
+#include "color.h"
 
+// Visualization constants
 extern const size_t CIRC_NPOINTS; // Number of points to draw circle
 extern const vector_t MAX;        // Maximum vector for the scene
+
+// Pellet constants
 extern const size_t PELLET_RADIUS;
 extern const double PELLET_MASS;
+
+// Player constants
+extern const color_t PLAYER_1_COLOR;
+extern const size_t INITIAL_PLAYER_RADIUS;
+extern const double INITIAL_PLAYER_MASS;
+
+// control constants
+extern const size_t NUM_MOVEMENT_KEYS;
+
+// Additional constants
+extern const double INITIAL_LIST_CAPACITY; // Initial capacity for lists
 
 #endif // CONFIG_H

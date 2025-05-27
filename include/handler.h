@@ -3,19 +3,9 @@
 
 #include "scene.h"
 #include "state.h"
+#include "scenepp.h"
 #include <stdio.h>
 #include <stdlib.h>
-
-/**
- * @brief Handles timer-based events in the game system
- *
- * Processes time-dependent events including the generation of pellets
- * and viruses at appropriate intervals.
- *
- * @param scenepp Pointer to the scene++ object managing game elements
- * @param time Pointer to the elapsed time value to track intervals
- */
-void timer_event_detector(scenepp_t *scenepp, double *time);
 
 /**
  * @brief Creates a circle-shaped body object
@@ -29,7 +19,7 @@ void timer_event_detector(scenepp_t *scenepp, double *time);
  * @param color The visual color of the circle
  * @return Pointer to the newly created body object
  */
-body_t *make_circle(vector_t center, double radius, double mass, color_t color);
+list_t *make_circle(vector_t center, double radius);
 
 /**
  * @brief Creates and adds a new pellet to the game scene

@@ -8,6 +8,9 @@
         "consts.h": "c",
         "state.h": "c",
         "stdio.h": "c",
-        "list.h": "c"
+        "list.h": "c",
+        "scene.h": "c",
+        "color.h": "c",
+        "config.h": "c"
     }
 }

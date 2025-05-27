@@ -15,31 +15,41 @@
 #include "scenepp.h"
 #include "sdl_wrapper.h"
 #include "state.h"
+#include "player.h"
+
+
+// Visualization constants
+const size_t CIRC_NPOINTS = 20; // Number of points to draw circle
+const vector_t MAX = {1000, 500};        // Maximum vector for the scene
+const vector_t MIN = {0, 0}; // Minimum vector for the scene
+
+// Pellet constants
+const size_t PELLET_RADIUS = 5;
+const double PELLET_MASS = 1;
+const size_t INITIAL_PELLET_NUM = 10; // Initial number of pellets
+const double PELLET_RATE = 1;
+
+
+// Player constants
+const color_t PLAYER_1_COLOR = {.red = 0.5, .green = 0.5, .blue = 0.5};
+const size_t INITIAL_PLAYER_RADIUS = 10;
+const double INITIAL_PLAYER_MASS = 100;
+
+// control constants
+const size_t NUM_MOVEMENT_KEYS = 8;
+
+// Additional constants
+const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for lists
+
 
 typedef struct state {
   scenepp_t *scenepp;
   double time; // Time since last pellet was generated
+  bool movement_key_register[8]; // this array can be indexed by the arrow_key_t enum
+                                                 // because the first 8 keys in that enum correspond
+                                                 // to movement keys
 } state_t;
 
-// Window Constants
-const vector_t MIN = {0, 0};
-const vector_t MAX = {1000, 500};
-
-// PELLET constants
-const size_t PELLET_RADIUS = 5;
-const double PELLET_MASS = 1;
-const double PELLET_RATE = 1.0;
-const size_t INITIAL_PELLET_NUM = 30;
-const size_t CIRC_NPOINTS = 20; // points to draw circle
-
-// Math Constants
-const double TWO_PI = 2 * M_PI;
-
-// List Intializer
-// size_t INITIAL_CAPACITY = 5;
-
-// Player_1 Constants
-const color_t PLAYER_1_COLOR = {.red = 0.5, .green = 0.5, .blue = 0.5};
 
 state_t *emscripten_init() {
   // asset_cache_init();
@@ -49,14 +59,21 @@ state_t *emscripten_init() {
   scenepp_t *scenepp = scenepp_init();
   state->scenepp = scenepp;
   state->time = 0;
-
+  for (size_t i = 0; i < NUM_MOVEMENT_KEYS; i++) {
+    state->movement_key_register[i] = false;
+  }
+  
   // Generate many random pellets
   for (size_t i = 0; i < INITIAL_PELLET_NUM; i++) {
     new_pellet_handler(state->scenepp);
   }
 
-  // Spawn player
-  // spawn_handler(scenepp, )
+  // Spawn players
+  for(size_t i = 0; i < 1; i++){
+    player_t *player = (player_t *) list_get(state->scenepp->player_list, i);
+    player_spawn(state->scenepp, player, (vector_t){.x = 500, .y = 250});
+  }
+  
   return state;
 }
 
@@ -70,9 +87,6 @@ bool emscripten_main(state_t *state) {
     state->time = 0; // Reset time after generating a pellet
   }
 
-  // scene_tick -- handles collisions
-  // timer_event_detector(state);
-  // render all bodies in the scene
   // scenepp_tick(scenepp, time_since_last_tick());
   sdl_render_scene(scenepp->scene);
   return false;
@@ -93,28 +107,3 @@ void emscripten_free(state_t *state) {
 //   reset_user(body1);
 // }
 
-// void on_key(char key, key_event_type_t type, double held_time, state_t
-// *state) {
-//   body_t *froggy = scene_get_body(state->scene, 0);
-//   vector_t translation = (vector_t){0, 0};
-//   if (type == KEY_PRESSED && type != KEY_RELEASED) {
-//     switch (key) {
-//     case LEFT_ARROW:
-//       translation.x = -H_STEP;
-//       break;
-//     case RIGHT_ARROW:
-//       translation.x = H_STEP;
-//       break;
-//     case UP_ARROW:
-//       translation.y = V_STEP;
-//       break;
-//     case DOWN_ARROW:
-//       if (body_get_centroid(froggy).y > START_POS.y) {
-//         translation.y = -V_STEP;
-//       }
-//       break;
-//     }
-//     vector_t new_centroid = vec_add(body_get_centroid(froggy), translation);
-//     body_set_centroid(froggy, new_centroid);
-//   }
-// }

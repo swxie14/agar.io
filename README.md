@@ -62,13 +62,12 @@ All game controls will be from the keyboard. The controls will be as follows (Us
 | Eject         |  E           | Enter      |
 | Shoot         |  Q           | /          |
 | Suck          |  R           | .          |
-| Pause         |  Backspace   | Backspace  |
 
 
 
 ## Section 2: Feature Set
 ### Priority 1
-Daniel: Player control, pellet generation \
+Daniel: Player control, pellet generation (DONE) \
 Samuel: Points, adjust planet radius with mass, leaderboard \
 Zach:  Dumb bots
 
