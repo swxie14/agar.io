@@ -4,10 +4,13 @@
 #include "vector.h"
 #include <stddef.h>
 
+// This file exists to allow constants to be accessed by various files
+// See game.c for values and meanings
+
 // Visualization constants
-extern const size_t CIRC_NPOINTS; // Number of points to draw circle
+extern const size_t CIRC_NPOINTS;
 extern const vector_t MIN;
-extern const vector_t MAX; // Maximum vector for the scene
+extern const vector_t MAX;
 
 // Pellet constants
 extern const size_t PELLET_RADIUS;
@@ -26,7 +29,7 @@ extern const double INITIAL_PLAYER_MASS;
 extern const size_t NUM_MOVEMENT_KEYS;
 
 // Additional constants
-extern const double INITIAL_LIST_CAPACITY; // Initial capacity for lists
-extern const double RADIUS_SCALE; // The coefficient in radius calculation
+extern const double INITIAL_LIST_CAPACITY;
+extern const double RADIUS_SCALE;
 
 #endif // CONFIG_H

@@ -11,34 +11,35 @@
  * @brief Enumeration of body types in the game world
  *
  * Identifies the role and behavior of different bodies within the simulation.
- * Different types may have different physics properties and visual
+ * Different types may have different physics properties, info types, and visual
  * representations.
  */
 typedef enum {
-  PELLET, ///< Small consumable object that provides growth/points
-  PLANET, ///< Larger body with gravitational or gameplay effects
-  VIRUS   ///< Special entity that affects player bodies on contact
+  PELLET, // Small consumable object that provides mass/points
+  PLANET, // The bodies that make up a player
+  VIRUS   // Special entity that affects planets upon covering
 } body_type_t;
 
 /**
- * @brief Additional information associated with a body
+ * @brief Additional information associated with all bodies
  *
- * Contains type classification and physical properties that define
- * the body's behavior and interactions within the game world.
+ * Contains type classification and physical properties. Is inherited
+ * by planet_info.
  */
 typedef struct body_info {
   body_type_t type; ///< The categorical type of this body
   double radius;    ///< The radius of this body in game units
 } body_info_t;
 
-/*
- * @brief
+/**
+ * @brief Inherits from body_info_t and includes additional information
+ * specific to planets (the bodies that maek up players)
  */
 typedef struct planet_info {
   body_info_t base;
-  size_t player_ID; // This should equal the index of this planet's player's
-                    // position within the player_list
-  double recombination_timer; // A timer that counts down. Recombination only
+  size_t player_ID; // This equals the index of this planet's player's
+                    // position within the scenepp's player_list
+  double recombination_timer; // A timer that counts down. Recombination is only
                               // allowed when timer is 0
 } planet_info_t;
 

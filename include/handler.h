@@ -8,26 +8,18 @@
 #include <stdlib.h>
 
 /**
- * @brief Creates a circle-shaped body object
- *
- * Generates a circular body with the specified properties that can be
- * added to the game scene.
+ * @brief Creates a circle-shaped list_t of vectors
  *
  * @param center Vector representing the center position of the circle
- * @param radius The radius of the circle in game units
- * @param mass The mass of the body (affects physics interactions)
- * @param color The visual color of the circle
- * @return Pointer to the newly created body object
+ * @param radius The radius of the circle
  */
 list_t *make_circle(vector_t center, double radius);
 
 /**
- * @brief Creates and adds a new pellet to the game scene
+ * @brief Creates and adds a new pellet to the scenepp
  *
  * Generates a pellet at a random location within the game boundaries
- * and adds it to the provided scene.
- *
- * @param scenepp Pointer to the scene++ object to add the pellet to
+ * and adds it to the provided scenepp.
  */
 void new_pellet_handler(scenepp_t *scenepp);
 
