@@ -41,7 +41,7 @@ const size_t NUM_MOVEMENT_KEYS = 8;
 
 // Additional constants
 const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for lists
-const double RADIUS_SCALE = 1; 
+const double RADIUS_SCALE = 1;
 
 typedef struct state {
   scenepp_t *scenepp;

@@ -11,19 +11,21 @@
 // typedef struct scenepp {
 //   scene_t *scene;      // Internally stores and owns all bodies in the game.
 //                        // scene_free will free them all at the end
-//   list_t *player_list; // a list of player_t; number of players doesn't change
+//   list_t *player_list; // a list of player_t; number of players doesn't
+//   change
 //                        // throughout the game
 //   list_t *collision_list; // some sort of way to store which region of the
-//                           // screen each body is in Each element of this list is
+//                           // screen each body is in Each element of this list
+//                           is
 //                           // a list of body_t Make into a 2D array?
 // } scenepp_t;
 
 scenepp_t *scenepp_init() {
   scenepp_t *scenepp = malloc(sizeof(scenepp_t));
   scenepp->scene = scene_init();
-  scenepp->player_list = list_init(INITIAL_LIST_CAPACITY,
-                          (free_func_t)player_free);
-  
+  scenepp->player_list =
+      list_init(INITIAL_LIST_CAPACITY, (free_func_t)player_free);
+
   player_t *player = player_init(0, PLAYER_1_COLOR);
   list_add(scenepp->player_list, player);
 

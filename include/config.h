@@ -22,6 +22,6 @@ extern const size_t NUM_MOVEMENT_KEYS;
 
 // Additional constants
 extern const double INITIAL_LIST_CAPACITY; // Initial capacity for lists
-extern const double RADIUS_SCALE;   // The coefficient in radius calculation
+extern const double RADIUS_SCALE; // The coefficient in radius calculation
 
 #endif // CONFIG_H
