@@ -51,7 +51,7 @@ void new_pellet_handler(scenepp_t *scenepp) {
 //     return;
 // }
 
-double mass_to_radius(double mass) { return sqrt(mass); }
+double mass_to_radius(double mass) { return RADIUS_SCALE * sqrt(mass); }
 
 /**
  * Sets the mass of a planet.

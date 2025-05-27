@@ -17,6 +17,9 @@
 #include "sdl_wrapper.h"
 #include "state.h"
 
+// All constants in the whole project are defined here, and config.h is used
+// to allow any file which includes it to access theses constants
+
 // Visualization constants
 const size_t CIRC_NPOINTS = 20;   // Number of points to draw circle
 const vector_t MAX = {1000, 500}; // Maximum vector for the scene
@@ -38,6 +41,7 @@ const size_t NUM_MOVEMENT_KEYS = 8;
 
 // Additional constants
 const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for lists
+const double RADIUS_SCALE = 1; 
 
 typedef struct state {
   scenepp_t *scenepp;
