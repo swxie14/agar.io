@@ -26,10 +26,9 @@ const vector_t MIN = {0, 0};      // Bottom left corner of the scene
 const vector_t MAX = {1000, 500}; // Top right corner of the scene
 
 // Pellet constants
-const size_t PELLET_RADIUS = 5;       // The fixed pellet radius
 const double PELLET_MASS = 1;         // The fixed pellet mass
-const size_t INITIAL_PELLET_NUM = 10; // Initial number of pellets
-const double PELLET_RATE = 1; // Rate of pellet spawning in seconds/pellet
+const size_t INITIAL_PELLET_NUM = 100; // Initial number of pellets
+const double PELLET_RATE = 0.3; // Rate of pellet spawning in seconds/pellet
 
 // Planet constants
 const double INITIAL_RECOMBINATION_TIMER = 0;
@@ -37,16 +36,15 @@ const double INITIAL_RECOMBINATION_TIMER = 0;
 // Player constants
 const size_t NUM_PLAYERS = 1; // The fixed number of players
 const color_t PLAYER_0_COLOR = {.red = 0.8, .green = 0.0, .blue = 0.0};
-const size_t INITIAL_PLAYER_RADIUS = 20; // TODO: delete and only have mass
 const double INITIAL_PLAYER_MASS =
-    100; // The initial mass of the singular planet when a player spawns
+    10; // The initial mass of the singular planet when a player spawns
 
 // control constants
 const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users
 
 // Additional constants
 const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for all lists
-const double RADIUS_SCALE = 1;           // coefficient used in mass_to_radius
+const double RADIUS_SCALE = 3;           // coefficient used in mass_to_radius
 
 typedef struct state {
   scenepp_t *scenepp;            // see scenepp.h for explanation
@@ -83,7 +81,7 @@ state_t *emscripten_init() {
   // Spawn players
   for (size_t i = 0; i < NUM_PLAYERS; i++) {
     player_t *player = (player_t *)list_get(state->scenepp->player_list, i);
-    player_spawn(state->scenepp, player, (vector_t){.x = 500, .y = 250});
+    player_spawn(state->scenepp, player);
   }
 
   printf("emscripten_init complete\n");

@@ -4,9 +4,14 @@
 #include "math.h"
 #include "util.h"
 
-/**
- * Helper to make a list of vectors for a circle shape.
- */
+double rand_double(double low, double high) {
+  return (high - low) * rand() / RAND_MAX + low;
+}
+
+double mass_to_radius(double mass) {
+  return RADIUS_SCALE * sqrt(mass);
+}
+
 list_t *make_circle(vector_t center, double radius) {
   list_t *c = list_init(CIRC_NPOINTS, free);
 
@@ -21,9 +26,3 @@ list_t *make_circle(vector_t center, double radius) {
   return c;
 }
 
-/**
- * Helper to return a random double between `low` and `high`.
- */
-double rand_double(double low, double high) {
-  return (high - low) * rand() / RAND_MAX + low;
-}

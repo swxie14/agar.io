@@ -7,23 +7,16 @@
 #include "util.h"
 #include "vector.h"
 
-/**
- * The definition of how mass should be converted to radius for all bodies
- * in this game. Whenever a body is spawned or its mass changes, this function
- * is needed to calculate its new radius. Result is scaled by the RADIUS_SCALE
- * constant.
- */
-double mass_to_radius(double mass) { return RADIUS_SCALE * sqrt(mass); }
-
 // Generate a single pellet at a random location and adds it to the scenepp.
 void new_pellet_handler(scenepp_t *scenepp) {
   // make circle of correct radius
-  list_t *circle_shape = make_circle((vector_t){0, 0}, PELLET_RADIUS);
+  double radius = mass_to_radius(PELLET_MASS);
+  list_t *circle_shape = make_circle(VEC_ZERO, radius);
 
   // make appropriate info and color for the pellet
   body_info_t *info = malloc(sizeof(body_info_t));
   info->type = PELLET;
-  info->radius = PELLET_RADIUS;
+  info->radius = radius;
   double red = rand_double(0, 1);
   double green = rand_double(0, 1);
   double blue = rand_double(0, 1);
@@ -34,8 +27,8 @@ void new_pellet_handler(scenepp_t *scenepp) {
       body_init_with_info(circle_shape, PELLET_MASS, color, info, free);
 
   vector_t pellet_pos = {
-      rand_double(MIN.x + PELLET_RADIUS, MAX.x - PELLET_RADIUS),
-      rand_double(MIN.y + PELLET_RADIUS, MAX.y - PELLET_RADIUS)};
+      rand_double(MIN.x + radius, MAX.x - radius),
+      rand_double(MIN.y + radius, MAX.y - radius)};
   body_set_centroid(pellet, pellet_pos);
 
   // add to scenep

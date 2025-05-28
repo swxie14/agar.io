@@ -34,8 +34,15 @@ typedef struct player {
  */
 player_t *player_init(size_t player_ID, color_t player_color);
 
-// TODO
-void player_spawn(scenepp_t *scenepp, player_t *player, vector_t position);
+/**
+ * @brief Adds a new planet to the scenepp at a random location with a 
+ * player_ID matching that of the passed in `player`.
+ * 
+ * This function should be called during initialization to spawn one planet for
+ * each player and whenever the number of planets of a player goes to 0 (so that
+ * the player respawns).
+ */
+void player_spawn(scenepp_t *scenepp, player_t *player);
 
 /**
  * @brief frees the provided player_t without freeing the bodies which its
