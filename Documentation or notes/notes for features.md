@@ -296,7 +296,7 @@ void emscripten_main(state_t *state) {
 ```
 
 
-## new questions
-- how to delete assets without breaking make
+## Questions v2
 - how to change window size (have to change both MIN, MAX and separate constants in sdl_wrapper.c?)
-- how to correctly use constants in multiple files
+- how to delete assets.h/.c without breaking make
+- delete force_creator_t in scenepp.h?

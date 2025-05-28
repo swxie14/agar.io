@@ -26,35 +26,41 @@ const vector_t MIN = {0, 0};      // Bottom left corner of the scene
 const vector_t MAX = {1000, 500}; // Top right corner of the scene
 
 // Pellet constants
-const size_t PELLET_RADIUS = 5;
-const double PELLET_MASS = 1;
-const size_t INITIAL_PELLET_NUM = 10; // Initial number of pellets
-const double PELLET_RATE = 1;
+const double PELLET_MASS = 1;          // The fixed pellet mass
+const size_t INITIAL_PELLET_NUM = 100; // Initial number of pellets
+const double PELLET_RATE = 0.3; // Rate of pellet spawning in seconds/pellet
 
 // Planet constants
 const double INITIAL_RECOMBINATION_TIMER = 0;
 
 // Player constants
-const size_t NUM_PLAYERS = 1;
-const color_t PLAYER_0_COLOR = {.red = 0.5, .green = 0.5, .blue = 0.5};
-const size_t INITIAL_PLAYER_RADIUS = 20;
-const double INITIAL_PLAYER_MASS = 100;
+const size_t NUM_PLAYERS = 1; // The fixed number of players
+const color_t PLAYER_0_COLOR = {.red = 0.8, .green = 0.0, .blue = 0.0};
+const double INITIAL_PLAYER_MASS =
+    10; // The initial mass of the singular planet when a player spawns
 
 // control constants
-const size_t NUM_MOVEMENT_KEYS = 8;
+const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users
 
 // Additional constants
-const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for lists
-const double RADIUS_SCALE = 1;
+const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for all lists
+const double RADIUS_SCALE = 3;           // coefficient used in mass_to_radius
 
 typedef struct state {
-  scenepp_t *scenepp;
+  scenepp_t *scenepp;            // see scenepp.h for explanation
   double time;                   // Time since last pellet was generated
   bool movement_key_register[8]; // this array can be indexed by the arrow_key_t
                                  // enum because the first 8 keys in that enum
                                  // correspond to movement keys
 } state_t;
 
+/**
+ * Initialises the game of agario, storing all objects in the returned state_t.
+ * Performs, in order: sdl_init, scenepp_init, state->time init,
+ * state->movement_key_register init, pellets init (makes various pellets
+ * at random locations), player spawn (makes one planet per player at a random
+ * location).
+ */
 state_t *emscripten_init() {
   // asset_cache_init();
   sdl_init(MIN, MAX);
@@ -75,7 +81,7 @@ state_t *emscripten_init() {
   // Spawn players
   for (size_t i = 0; i < NUM_PLAYERS; i++) {
     player_t *player = (player_t *)list_get(state->scenepp->player_list, i);
-    player_spawn(state->scenepp, player, (vector_t){.x = 500, .y = 250});
+    player_spawn(state->scenepp, player);
   }
 
   printf("emscripten_init complete\n");

@@ -4,62 +4,35 @@
 #include "config.h"
 #include "math.h"
 #include "scenepp.h"
-#include "sdl_wrapper.h"
+#include "util.h"
 #include "vector.h"
 
-/** Helper to make a list of vectors for a circle shape.
- *
- * @param center a vector representing the center of the list.
- * @param radius the radius of the circle
- * @return pointer to the list of vectors representing the circle shape.
- */
-list_t *make_circle(vector_t center, double radius) {
-  list_t *c = list_init(CIRC_NPOINTS, free);
-
-  for (size_t i = 0; i < CIRC_NPOINTS; i++) {
-    double angle = 2 * M_PI * i / CIRC_NPOINTS;
-    vector_t *v = malloc(sizeof(*v));
-    vector_t unit = {cos(angle), sin(angle)};
-    *v = vec_add(vec_multiply(radius, unit), center);
-    list_add(c, v);
-  }
-
-  return c;
-}
-
-/**
- * Helper to make a random double between @param low and @param high.
- */
-double rand_double(double low, double high) {
-  return (high - low) * rand() / RAND_MAX + low;
-}
-
-// Generate a single pellet at a random location
+// Generate a single pellet at a random location and adds it to the scenepp.
 void new_pellet_handler(scenepp_t *scenepp) {
-  vector_t pellet_pos = {
-      rand_double(MIN.x + PELLET_RADIUS, MAX.x - PELLET_RADIUS),
-      rand_double(MIN.y + PELLET_RADIUS, MAX.y - PELLET_RADIUS)};
-  list_t *circle_shape = make_circle(pellet_pos, PELLET_RADIUS);
+  // make circle of correct radius
+  double radius = mass_to_radius(PELLET_MASS);
+  list_t *circle_shape = make_circle(VEC_ZERO, radius);
 
+  // make appropriate info and color for the pellet
   body_info_t *info = malloc(sizeof(body_info_t));
   info->type = PELLET;
-  info->radius = PELLET_RADIUS;
+  info->radius = radius;
   double red = rand_double(0, 1);
   double green = rand_double(0, 1);
   double blue = rand_double(0, 1);
   color_t color = {.red = red, .green = green, .blue = blue};
 
+  // create the pellet body and set it to a random location
   body_t *pellet =
       body_init_with_info(circle_shape, PELLET_MASS, color, info, free);
 
+  vector_t pellet_pos = {rand_double(MIN.x + radius, MAX.x - radius),
+                         rand_double(MIN.y + radius, MAX.y - radius)};
+  body_set_centroid(pellet, pellet_pos);
+
+  // add to scenep
   scenepp_add_body(scenepp, pellet);
 }
-
-// void split_handler(scenepp_t *scenepp, player_t *player){
-//     return;
-// }
-
-double mass_to_radius(double mass) { return RADIUS_SCALE * sqrt(mass); }
 
 /**
  * Sets the mass of a planet.

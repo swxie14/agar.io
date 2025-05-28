@@ -34,10 +34,12 @@ scenepp_t *scenepp_init() {
 }
 
 size_t scenepp_bodies(scenepp_t *scenepp) {
+  // pure wrapper
   return scene_bodies(scenepp->scene);
 }
 
 body_t *scenepp_get_body(scenepp_t *scenepp, size_t index) {
+  // pure wrapper
   return scene_get_body(scenepp->scene, index);
 }
 
@@ -51,11 +53,14 @@ void scenepp_add_body(scenepp_t *scenepp, body_t *body) {
   scene_add_body(scenepp->scene, body);
 }
 
-void scenepp_remove_body(scenepp_t *scenepp, size_t index) {
-  body_t *body = scene_get_body(scenepp->scene, index);
-  body_info_t *info = (body_info_t *)body_get_info(body);
+void scenepp_remove_body(scenepp_t *scenepp, body_t *body) {
+  // First, regardless of type, label for removal from scene
+  body_remove(body);
 
+  // if a planet, additional scenepp operations need to be done
+  body_info_t *info = (body_info_t *)body_get_info(body);
   if (info->type == PLANET) {
+    // remove pointer from appropriate player's planet_list
     size_t player_idx = ((planet_info_t *)info)->player_ID;
     player_t *player = (player_t *)list_get(scenepp->player_list, player_idx);
     size_t num_planets = list_size(player->planet_list);
@@ -68,14 +73,12 @@ void scenepp_remove_body(scenepp_t *scenepp, size_t index) {
       }
     }
   }
-
-  scene_remove_body(scenepp->scene, index);
 }
 
 void scenepp_add_force_creator(scenepp_t *scenepp,
                                force_creator_t force_creator, void *aux,
                                list_t *bodies, free_func_t freer) {
-
+  // pure wrapper
   scene_add_force_creator(scenepp->scene, force_creator, aux, bodies, freer);
 }
 
@@ -84,6 +87,7 @@ void scenepp_tick(scenepp_t *scenepp, double dt) {
 }
 
 void scenepp_free(scenepp_t *scenepp) {
+  // pure wrapper
   scene_free(scenepp->scene);
   free(scenepp);
 }
