@@ -4,7 +4,6 @@
 #include "list.h"
 #include "vector.h"
 
-
 // This file contains helper methods that are used in various files
 
 /**
