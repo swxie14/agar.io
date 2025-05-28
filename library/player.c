@@ -10,7 +10,10 @@
 
 player_t *player_init(size_t player_ID, color_t player_color) {
   player_t *player = malloc(sizeof(player_t));
-  player->planet_list = list_init(INITIAL_LIST_CAPACITY, NULL); // planet_list does not own the bodies to which it points, and thus should not free them
+  player->planet_list =
+      list_init(INITIAL_LIST_CAPACITY,
+                NULL); // planet_list does not own the bodies to which it
+                       // points, and thus should not free them
   player->player_color = player_color;
   player->player_ID = player_ID;
   return player;
