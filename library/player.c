@@ -7,6 +7,7 @@
 #include "list.h"
 #include "player.h"
 #include "scenepp.h"
+#include "util.h"
 
 player_t *player_init(size_t player_ID, color_t player_color) {
   player_t *player = malloc(sizeof(player_t));
