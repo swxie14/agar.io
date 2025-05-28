@@ -9,7 +9,7 @@
 // Used to make operations involving players simpler.
 // A player can either be user controlled (user) or computer controlled (bot)
 typedef struct player {
-  size_t player_ID;     // Unique ID for each player. 
+  size_t player_ID;     // Unique ID for each player.
                         // This should equal the index of this player's position
                         // within the player_list of the scenepp
   list_t *planet_list;  // a list of *body_t. These pointers point to but do not
@@ -20,10 +20,10 @@ typedef struct player {
 } player_t;
 
 /**
- * @brief Allocates memory for and returns an empty player_t. 
- * 
+ * @brief Allocates memory for and returns an empty player_t.
+ *
  * Since the scenepp's player_list has a fixed number of players, the only place
- * where this function should be called is scenepp_init. It is scenepp_init's 
+ * where this function should be called is scenepp_init. It is scenepp_init's
  * responsibility to ensure that the provided `player_ID`s are unique and match
  * the index within the player_list. It is also scenepp_init's responsibility
  * to call player_spawn to spawn the initial planet for each player.
@@ -40,7 +40,7 @@ void player_spawn(scenepp_t *scenepp, player_t *player, vector_t position);
 /**
  * @brief frees the provided player_t without freeing the bodies which its
  * planet_list points to.
- * 
+ *
  * The planet_list of the player_t is freed by calling list_free on it, which
  * in turn calls the freer passed in during list_init on every element of the
  * planet_list. However, since player_init passed in NULL as the freer during
