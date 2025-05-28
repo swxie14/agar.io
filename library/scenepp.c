@@ -34,10 +34,12 @@ scenepp_t *scenepp_init() {
 }
 
 size_t scenepp_bodies(scenepp_t *scenepp) {
+  // pure wrapper
   return scene_bodies(scenepp->scene);
 }
 
 body_t *scenepp_get_body(scenepp_t *scenepp, size_t index) {
+  // pure wrapper
   return scene_get_body(scenepp->scene, index);
 }
 
@@ -75,7 +77,7 @@ void scenepp_remove_body(scenepp_t *scenepp, size_t index) {
 void scenepp_add_force_creator(scenepp_t *scenepp,
                                force_creator_t force_creator, void *aux,
                                list_t *bodies, free_func_t freer) {
-
+  // pure wrapper
   scene_add_force_creator(scenepp->scene, force_creator, aux, bodies, freer);
 }
 
@@ -84,6 +86,7 @@ void scenepp_tick(scenepp_t *scenepp, double dt) {
 }
 
 void scenepp_free(scenepp_t *scenepp) {
+  // pure wrapper
   scene_free(scenepp->scene);
   free(scenepp);
 }

@@ -8,6 +8,7 @@
 #include <stdlib.h>
 
 /**
+ * TODO: separate into a util.h/.c file and include that in handler.c and player.c
  * @brief Creates a circle-shaped list_t of vectors
  *
  * @param center Vector representing the center position of the circle
