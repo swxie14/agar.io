@@ -9,8 +9,6 @@
 #include "scenepp.h"
 #include "state.h"
 
-
-
 // This file contains helper methods that are used in various files
 
 /**
@@ -21,12 +19,9 @@
  */
 list_t *make_circle(vector_t center, double radius);
 
-
 /**
  * Returns a random double between `low` and `high`.
  */
 double rand_double(double low, double high);
-
-
 
 #endif // #ifndef __UTIL_H__

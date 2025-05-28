@@ -1,6 +1,5 @@
 #include "util.h"
 
-
 /**
  * Helper to make a list of vectors for a circle shape.
  */

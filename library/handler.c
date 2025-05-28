@@ -5,9 +5,8 @@
 #include "math.h"
 #include "scenepp.h"
 #include "sdl_wrapper.h"
-#include "vector.h"
 #include "util.h"
-
+#include "vector.h"
 
 /**
  * The definition of how mass should be converted to radius for all bodies

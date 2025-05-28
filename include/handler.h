@@ -7,7 +7,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-
 /**
  * @brief Creates and adds a new pellet to the scenepp
  *
