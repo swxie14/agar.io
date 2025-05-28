@@ -112,10 +112,9 @@ void scenepp_add_body(scenepp_t *scenepp, body_t *body);
  *   remove the pointer of the body from the collision region list
  *
  * @param scenepp a pointer to a scenepp returned from scenepp_init()
- * TODO: change function signature from index to body
- * @param index the index of the body in the scenepp (starting at 0)
+ * @param body the body to be removed and freed
  */
-void scenepp_remove_body(scenepp_t *scenepp, size_t index);
+void scenepp_remove_body(scenepp_t *scenepp, body_t *body);
 
 /**
  * @brief Adds a force creator to a scenepp, to be invoked every time
