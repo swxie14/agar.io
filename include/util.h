@@ -27,6 +27,4 @@ double mass_to_radius(double mass);
  */
 list_t *make_circle(vector_t center, double radius);
 
-
-
 #endif // #ifndef __UTIL_H__

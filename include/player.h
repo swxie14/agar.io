@@ -35,9 +35,9 @@ typedef struct player {
 player_t *player_init(size_t player_ID, color_t player_color);
 
 /**
- * @brief Adds a new planet to the scenepp at a random location with a 
+ * @brief Adds a new planet to the scenepp at a random location with a
  * player_ID matching that of the passed in `player`.
- * 
+ *
  * This function should be called during initialization to spawn one planet for
  * each player and whenever the number of planets of a player goes to 0 (so that
  * the player respawns).

@@ -35,9 +35,8 @@ void player_spawn(scenepp_t *scenepp, player_t *player) {
   // make the body and set it to a random location
   body_t *planet = body_init_with_info(circle_shape, INITIAL_PLAYER_MASS,
                                        player->player_color, planet_info, free);
-  vector_t planet_pos = {
-      rand_double(MIN.x + radius, MAX.x - radius),
-      rand_double(MIN.y + radius, MAX.y - radius)};
+  vector_t planet_pos = {rand_double(MIN.x + radius, MAX.x - radius),
+                         rand_double(MIN.y + radius, MAX.y - radius)};
   body_set_centroid(planet, planet_pos);
   body_set_velocity(planet, VEC_ZERO);
 

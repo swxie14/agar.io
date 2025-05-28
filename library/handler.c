@@ -26,9 +26,8 @@ void new_pellet_handler(scenepp_t *scenepp) {
   body_t *pellet =
       body_init_with_info(circle_shape, PELLET_MASS, color, info, free);
 
-  vector_t pellet_pos = {
-      rand_double(MIN.x + radius, MAX.x - radius),
-      rand_double(MIN.y + radius, MAX.y - radius)};
+  vector_t pellet_pos = {rand_double(MIN.x + radius, MAX.x - radius),
+                         rand_double(MIN.y + radius, MAX.y - radius)};
   body_set_centroid(pellet, pellet_pos);
 
   // add to scenep
