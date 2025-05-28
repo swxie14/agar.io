@@ -3,7 +3,6 @@
 #include "body.h"
 #include "color.h"
 #include "config.h"
-#include "handler.h"
 #include "list.h"
 #include "player.h"
 #include "scenepp.h"

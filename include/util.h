@@ -1,13 +1,9 @@
 #ifndef __UTIL_H__
 #define __UTIL_H__
 
-#include <stdio.h>
-#include <stdlib.h>
+#include "list.h"
+#include "vector.h"
 
-#include "config.h"
-#include "scene.h"
-#include "scenepp.h"
-#include "state.h"
 
 // This file contains helper methods that are used in various files
 

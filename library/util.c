@@ -1,3 +1,7 @@
+#include <stdlib.h>
+
+#include "config.h"
+#include "math.h"
 #include "util.h"
 
 /**

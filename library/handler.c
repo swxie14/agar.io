@@ -4,7 +4,6 @@
 #include "config.h"
 #include "math.h"
 #include "scenepp.h"
-#include "sdl_wrapper.h"
 #include "util.h"
 #include "vector.h"
 

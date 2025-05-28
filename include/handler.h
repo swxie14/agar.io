@@ -1,11 +1,7 @@
 #ifndef __HANDLER_H__
 #define __HANDLER_H__
 
-#include "scene.h"
 #include "scenepp.h"
-#include "state.h"
-#include <stdio.h>
-#include <stdlib.h>
 
 /**
  * @brief Creates and adds a new pellet to the scenepp
