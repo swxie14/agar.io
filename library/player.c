@@ -47,7 +47,6 @@ void player_spawn(scenepp_t *scenepp, player_t *player) {
   scenepp_add_body(scenepp, planet);
 
   // TODO: add force creators:
-  
 }
 
 void player_free(player_t *player) {
