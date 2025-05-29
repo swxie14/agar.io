@@ -152,7 +152,9 @@ void scenepp_add_force_creator(scenepp_t *scenepp,
  *    - If the planet of another player is covered, devour_handler is called
  *    - If the planet of the same player is covered, recombine_handler is called
  *    - If a virus is covered, virus_handler is called
- *
+ * TODO: change this to also take in current_time so that recombine_time can
+ * be compared to it
+ * 
  * @param scenepp a pointer to a scenepp returned from scenepp_init()
  * @param dt the time elapsed since the last tick, in seconds
  */

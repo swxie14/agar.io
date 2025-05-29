@@ -295,6 +295,38 @@ void emscripten_main(state_t *state) {
 }
 ```
 
+## Player movement
+- Detection
+    - For the user, detection of movement keys is done by on_keys and the state of all the movement keys are stored in a key register in state. Other ability keys are not stored, and the appropriate handlers are simply called that tick
+    - For bots, the algorithm run every frame computes the necessary actions, including movement direction and actions
+- Handling
+    - Something that somehow enacts player movement for both users and bots should be run every frame.
+
+Note: separate to the thrust, all planets are assigned a force_creator at the start which constantly applies drag opposite to velocity. thrust and drag result in a terminal velocity
+
+- possible ways of enacting player movement that work for both users and bots
+    1. Direct call to body_add_force
+        - For users, a function in emscripten_main looks at the key register and directly calls body_add_force with all the right parameters. For bots, the bot algorithms themselves directly call body_add_force    
+        - This is probably bad practice. The control generation should be completely separated from the control implementation. The bot shoudn't be allowed to set its own force, but rather only its own direction
+    2. Some sort of player_set_direction function, corresponding to a variable in each player_t
+        - For users, a function in emscripten_main looks at the key register and calls player_set_direction. For bots, the bot algorithms call call player_set_direction. scenepp_tick then looks at all the directions in each player_t and calls body_add_force to apply the appropriate forces each frame
+        - Do something similar as above for other abilities? (as in, have a variable in each player_t which the key_handler/bot algorithm can set and having scenepp_tick actually call the corresponding handlers, rather than allowing the key_handler/bot algorithm to call the handlers themselves)
+    3. Use force creators
+        - Whenever a new planet is made, it is assigned a force_creator which generates thrust (as a function of mass or radius) every frame. The force_creator knows the thrust direction because it somehow has access to the movement key register within state
+            - How to give force creator that access? maybe passed in as a pointer to the register as aux?
+            - What about bots? They don't have a movement_key_register, so create a separate thing in state to somehow indicate to the force    creators what to do with bots? A list of vectors indicating direction for each bot?
+
+- conclusion after discussion with Zach: A mixture of option 2 and 3
+    - For users, a function in emscripten_main looks at the key register and calls player_set_direction. For bots, the bot algorithms call call player_set_direction. 
+    - player_set_direction sets a vector field inside the player_t
+    - Back when each planet of that player was created, a force creator was attached to them. This force creator was passed a void *aux which is a pointer to the vec within the player_t
+    - scene_tick therefore automatically applies the thrust force based on the direction pointed to by aux and the body's mass
+    
+    - 
+
+    - other abilities? (direct call to handler?)
+
+
 
 ## Questions v2
 - how to change window size (have to change both MIN, MAX and separate constants in sdl_wrapper.c?)
