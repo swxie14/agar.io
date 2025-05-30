@@ -31,7 +31,7 @@ scenepp_t *scenepp_init() {
     player_t *player = player_init(i, PLAYER_COLORS[i]);
     list_add(scenepp->player_list, player);
   }
-  
+
   return scenepp;
 }
 
