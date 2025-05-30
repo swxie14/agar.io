@@ -31,15 +31,6 @@ typedef struct scenepp {
 } scenepp_t;
 
 /**
- * TODO: delete? scenepp.h includes scene.h so it's probably unnecessary to
- * redefine here A function which adds some forces or impulses to bodies, e.g.
- * from collisions, gravity, or spring forces.
- * @param aux an auxiliary value that can store parameters or state
- * @param bodies a list of bodies acted upon by the force
- */
-typedef void (*force_creator_t)(void *aux, list_t *bodies);
-
-/**
  * @brief Allocates memory for an empty scenepp (including the scene,
  * player_list, and collision_list) but does not populate them with any bodies.
  *

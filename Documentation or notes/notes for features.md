@@ -330,5 +330,10 @@ Note: separate to the thrust, all planets are assigned a force_creator at the st
 
 ## Questions v2
 - how to change window size (have to change both MIN, MAX and separate constants in sdl_wrapper.c?)
-- how to delete assets.h/.c without breaking make
+    - Yes just changing both should be fine
+    - Done
+- how to delete collision.h/.c without breaking make
+    - Just update make file
 - delete force_creator_t in scenepp.h?
+    - yes
+    - Done

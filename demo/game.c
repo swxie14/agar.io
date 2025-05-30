@@ -23,7 +23,7 @@
 // Visualization constants
 const size_t CIRC_NPOINTS = 20;   // Number of points to draw circle
 const vector_t MIN = {0, 0};      // Bottom left corner of the scene
-const vector_t MAX = {1000, 500}; // Top right corner of the scene
+const vector_t MAX = {1200, 600}; // Top right corner of the scene
 
 // Pellet constants
 const double PELLET_MASS = 1;          // The fixed pellet mass
