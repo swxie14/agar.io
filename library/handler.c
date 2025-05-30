@@ -2,10 +2,22 @@
 #include <stdlib.h>
 
 #include "config.h"
+#include "handler.h"
 #include "math.h"
 #include "scenepp.h"
 #include "util.h"
 #include "vector.h"
+
+// to be called on any key press
+void on_key(char key, key_event_type_t type, double held_time, state_t
+*state) {
+  printf("on_key: key %c, (size_t)key %zu, type %zu", key, (size_t)key, (size_t)type);
+  if ((size_t)key < NUM_MOVEMENT_KEYS) {
+    (state->movement_key_register)[(size_t)key] = (type==KEY_PRESSED);
+  }
+
+  // TODO, call appropriate handler functions for other keys
+}
 
 // Generate a single pellet at a random location and adds it to the scenepp.
 void new_pellet_handler(scenepp_t *scenepp) {
@@ -55,12 +67,3 @@ void new_pellet_handler(scenepp_t *scenepp) {
 //   }
 // }
 
-// // to be called on any key press
-// void on_key(char key, key_event_type_t type, double held_time, state_t
-// *state) {
-//   state->movement_key_register
-//   if (key < NUM_MOVEMENT_KEYS) {
-//     state->movement_key_register[key] = type==KEY_PRESSED;
-//   }
-//   // TODO, call appropriate handler functions for other keys
-// }

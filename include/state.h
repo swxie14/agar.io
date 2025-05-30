@@ -1,4 +1,8 @@
+#ifndef __STATE_H__
+#define __STATE_H__
+
 #include "math.h"
+#include "scenepp.h"
 #include "sdl_wrapper.h"
 #include <stdbool.h>
 #include <stdio.h>
@@ -8,7 +12,13 @@
  * Stores the demo state
  * Use this to store any variable needed every 'tick' of your demo
  */
-typedef struct state state_t;
+typedef struct state {
+  scenepp_t *scenepp;            // see scenepp.h for explanation
+  double time;                   // Time since last pellet was generated
+  bool movement_key_register[8]; // this array can be indexed by the arrow_key_t
+                                 // enum because the first 8 keys in that enum
+                                 // correspond to movement keys
+} state_t;
 
 /**
  * Initializes sdl as well as the variables needed
@@ -35,3 +45,6 @@ bool emscripten_main(state_t *state);
  * @param state pointer to a state object with info about demo
  */
 void emscripten_free(state_t *state);
+
+
+#endif // #ifndef __STATE_H__

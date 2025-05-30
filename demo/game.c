@@ -46,14 +46,6 @@ const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users
 const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for all lists
 const double RADIUS_SCALE = 3;           // coefficient used in mass_to_radius
 
-typedef struct state {
-  scenepp_t *scenepp;            // see scenepp.h for explanation
-  double time;                   // Time since last pellet was generated
-  bool movement_key_register[8]; // this array can be indexed by the arrow_key_t
-                                 // enum because the first 8 keys in that enum
-                                 // correspond to movement keys
-} state_t;
-
 /**
  * Initialises the game of agario, storing all objects in the returned state_t.
  * Performs, in order: sdl_init, scenepp_init, state->time init,
@@ -64,6 +56,7 @@ typedef struct state {
 state_t *emscripten_init() {
   // asset_cache_init();
   sdl_init(MIN, MAX);
+  sdl_on_key((key_handler_t)on_key);
 
   state_t *state = malloc(sizeof(state_t));
   scenepp_t *scenepp = scenepp_init();
@@ -100,6 +93,15 @@ bool emscripten_main(state_t *state) {
 
   // scenepp_tick(scenepp, time_since_last_tick());
   sdl_render_scene(scenepp->scene);
+
+  // print key register
+  printf("movement_key_register: ");
+  for (size_t i = 0; i < NUM_MOVEMENT_KEYS; i++) {
+    printf("%d ", (state->movement_key_register)[i]);
+  }
+  printf("\n");
+
+  // game never ends
   return false;
 }
 

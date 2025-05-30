@@ -2,6 +2,20 @@
 #define __HANDLER_H__
 
 #include "scenepp.h"
+#include "sdl_wrapper.h"
+#include "state.h"
+
+/**
+ * Function to be called on every key event. Performs the following:
+ * - If the key is a movement key, updates, the movement_key_register within
+ *   the state
+ * - Else, calls the appropriate handler function based on the key
+ * 
+ * @param key a character indicating which key was pressed
+ * @param type the type of key event (KEY_PRESSED or KEY_RELEASED)
+ * @param held_time if a press event, the time the key has been held in seconds
+ */
+void on_key(char key, key_event_type_t type, double held_time, state_t *state);
 
 /**
  * @brief Creates and adds a new pellet to the scenepp
