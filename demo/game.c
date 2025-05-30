@@ -23,7 +23,7 @@
 // Visualization constants
 const size_t CIRC_NPOINTS = 20;   // Number of points to draw circle
 const vector_t MIN = {0, 0};      // Bottom left corner of the scene
-const vector_t MAX = {1200, 600}; // Top right corner of the scene
+const vector_t MAX = {1000, 500}; // Top right corner of the scene
 
 // Pellet constants
 const double PELLET_MASS = 1;          // The fixed pellet mass
@@ -34,8 +34,12 @@ const double PELLET_RATE = 0.3; // Rate of pellet spawning in seconds/pellet
 const double INITIAL_RECOMBINATION_TIMER = 0;
 
 // Player constants
-const size_t NUM_PLAYERS = 1; // The fixed number of players
+const size_t NUM_PLAYERS = 2; // The fixed number of players
 const color_t PLAYER_0_COLOR = {.red = 0.8, .green = 0.0, .blue = 0.0};
+const color_t PLAYER_1_COLOR = {.red = 0.0, .green = 0.0, .blue = 0.8};
+// TODO: suppress the error of the below line and fix the corresponding
+//       definition in config.h
+const color_t PLAYER_COLORS[NUM_PLAYERS] = {PLAYER_0_COLOR, PLAYER_1_COLOR};
 const double INITIAL_PLAYER_MASS =
     10; // The initial mass of the singular planet when a player spawns
 
@@ -109,7 +113,10 @@ bool emscripten_main(state_t *state) {
   list_t *player_list = state->scenepp->player_list;
   player_t *player0 = list_get(player_list, 0);
   vector_t *d0 = player0->player_direction;
-  printf("player0_direction: {%f, %f}\n", d0->x, d0->y);
+  printf("player0_direction: {%f, %f}        ", d0->x, d0->y);
+  player_t *player1 = list_get(player_list, 1);
+  vector_t *d1 = player1->player_direction;
+  printf("player1_direction: {%f, %f}\n", d1->x, d1->y);
 
   // scenepp_tick(scenepp, time_since_last_tick());
   sdl_render_scene(scenepp->scene);

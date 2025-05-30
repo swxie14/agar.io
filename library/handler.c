@@ -61,10 +61,29 @@ void user_movement_updater(state_t *state) {
     user0_direction = vec_add(user0_direction, UNIT_VEC_RIGHT);
   }
 
+  // calculate user1 direction
+  vector_t user1_direction = {0, 0};
+  if ((state->movement_key_register)[UP_ARROW]) {
+    user1_direction = vec_add(user1_direction, UNIT_VEC_UP);
+  }
+  if ((state->movement_key_register)[LEFT_ARROW]) {
+    user1_direction = vec_add(user1_direction, UNIT_VEC_LEFT);
+  }
+  if ((state->movement_key_register)[DOWN_ARROW]) {
+    user1_direction = vec_add(user1_direction, UNIT_VEC_DOWN);
+  }
+  if ((state->movement_key_register)[RIGHT_ARROW]) {
+    user1_direction = vec_add(user1_direction, UNIT_VEC_RIGHT);
+  }
+
   // save user0 direction
   list_t *player_list = state->scenepp->player_list;
   player_t *player0 = list_get(player_list, 0);
   *(player0->player_direction) = user0_direction;
+
+  // save user1 direction
+  player_t *player1 = list_get(player_list, 1);
+  *(player1->player_direction) = user1_direction;
 }
 
 /**

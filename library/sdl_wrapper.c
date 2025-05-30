@@ -9,8 +9,8 @@
 #include <time.h>
 
 const char WINDOW_TITLE[] = "CS 3";
-const size_t WINDOW_WIDTH = 1200;
-const size_t WINDOW_HEIGHT = 600;
+const size_t WINDOW_WIDTH = 1000;
+const size_t WINDOW_HEIGHT = 500;
 const SDL_Color SDL_BLACK = {0, 0, 0};
 const double MS_PER_S = 1000.0;
 const char DONT_PROCESS_INDICATOR = (char)255;

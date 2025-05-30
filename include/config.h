@@ -21,6 +21,8 @@ extern const double INITIAL_RECOMBINATION_TIMER;
 // Player constants
 extern const size_t NUM_PLAYERS;
 extern const color_t PLAYER_0_COLOR;
+extern const color_t PLAYER_1_COLOR;
+extern const color_t PLAYER_COLORS[2];  // equal to NUM_PLAYERS
 extern const double INITIAL_PLAYER_MASS;
 
 // control constants
