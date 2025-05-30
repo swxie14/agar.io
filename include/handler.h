@@ -10,7 +10,7 @@
  * - If the key is a movement key, updates, the movement_key_register within
  *   the state
  * - Else, calls the appropriate handler function based on the key
- * 
+ *
  * @param key a character indicating which key was pressed
  * @param type the type of key event (KEY_PRESSED or KEY_RELEASED)
  * @param held_time if a press event, the time the key has been held in seconds

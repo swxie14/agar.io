@@ -46,5 +46,4 @@ bool emscripten_main(state_t *state);
  */
 void emscripten_free(state_t *state);
 
-
 #endif // #ifndef __STATE_H__
