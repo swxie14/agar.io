@@ -46,10 +46,10 @@ const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users
 const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for all lists
 const double RADIUS_SCALE = 3;           // coefficient used in mass_to_radius
 
-const vector_t UNIT_VEC_UP    = { 0, 1};
-const vector_t UNIT_VEC_LEFT  = {-1, 0};
-const vector_t UNIT_VEC_DOWN  = { 0,-1};
-const vector_t UNIT_VEC_RIGHT = { 1, 0};
+const vector_t UNIT_VEC_UP = {0, 1};
+const vector_t UNIT_VEC_LEFT = {-1, 0};
+const vector_t UNIT_VEC_DOWN = {0, -1};
+const vector_t UNIT_VEC_RIGHT = {1, 0};
 
 /**
  * Initialises the game of agario, storing all objects in the returned state_t.
@@ -111,11 +111,8 @@ bool emscripten_main(state_t *state) {
   vector_t *d0 = player0->player_direction;
   printf("player0_direction: {%f, %f}\n", d0->x, d0->y);
 
-
   // scenepp_tick(scenepp, time_since_last_tick());
   sdl_render_scene(scenepp->scene);
-
-  
 
   // game never ends
   return false;

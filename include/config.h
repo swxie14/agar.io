@@ -30,7 +30,8 @@ extern const size_t NUM_MOVEMENT_KEYS;
 extern const double INITIAL_LIST_CAPACITY;
 extern const double RADIUS_SCALE;
 
-extern const vector_t UNIT_VEC_UP;;
+extern const vector_t UNIT_VEC_UP;
+;
 extern const vector_t UNIT_VEC_LEFT;
 extern const vector_t UNIT_VEC_DOWN;
 extern const vector_t UNIT_VEC_RIGHT;
