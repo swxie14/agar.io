@@ -10,8 +10,6 @@
 
 // to be called on any key press
 void on_key(char key, key_event_type_t type, double held_time, state_t *state) {
-  printf("on_key: key %c, (size_t)key %zu, type %zu", key, (size_t)key,
-         (size_t)type);
   if ((size_t)key < NUM_MOVEMENT_KEYS) {
     (state->movement_key_register)[(size_t)key] = (type == KEY_PRESSED);
   }

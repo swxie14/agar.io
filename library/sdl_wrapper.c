@@ -13,6 +13,7 @@ const size_t WINDOW_WIDTH = 1200;
 const size_t WINDOW_HEIGHT = 600;
 const SDL_Color SDL_BLACK = {0, 0, 0};
 const double MS_PER_S = 1000.0;
+const char DONT_PROCESS_INDICATOR = (char)255;
 
 /**
  * The coordinate at the center of the screen.
@@ -128,7 +129,9 @@ char get_keycode(SDL_Keycode key) {
 
   default:
     // Only process 7-bit ASCII characters
-    return key == (SDL_Keycode)(char)key ? key : '\0';
+    // Return DONT_PROCESS_INDICATOR as an indication of other. This had to be
+    // changed because the previous return of '\0' makes the w key not work
+    return key == (SDL_Keycode)(char)key ? key : DONT_PROCESS_INDICATOR;
   }
 }
 
@@ -161,7 +164,7 @@ bool sdl_is_done(state_t *state) {
       if (key_handler == NULL)
         break;
       char key = get_keycode(event->key.keysym.sym);
-      if (key == '\0')
+      if (key == DONT_PROCESS_INDICATOR)
         break;
 
       uint32_t timestamp = event->key.timestamp;

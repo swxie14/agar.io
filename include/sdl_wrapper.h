@@ -31,7 +31,7 @@ typedef enum {
   RETURN,
   SLASH,
   PERIOD,
-} arrow_key_t;
+} control_key_t;
 
 /**
  * The possible types of key events.
