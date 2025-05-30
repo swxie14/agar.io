@@ -25,4 +25,10 @@ void on_key(char key, key_event_type_t type, double held_time, state_t *state);
  */
 void new_pellet_handler(scenepp_t *scenepp);
 
+/**
+ * Updates the player_direction of the users based onthe movement_key_register
+ * within the scene
+ */
+void user_movement_updater(state_t *state);
+
 #endif // #ifndef __HANDLER_H__

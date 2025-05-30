@@ -14,8 +14,15 @@ player_t *player_init(size_t player_ID, color_t player_color) {
       list_init(INITIAL_LIST_CAPACITY,
                 NULL); // planet_list does not own the bodies to which it
                        // points, and thus should not free them
+
   player->player_color = player_color;
+
   player->player_ID = player_ID;
+
+  vector_t *player_direction = malloc(sizeof(vector_t));
+  *player_direction = VEC_ZERO;
+  player->player_direction = player_direction;
+
   return player;
 }
 
@@ -50,6 +57,7 @@ void player_spawn(scenepp_t *scenepp, player_t *player) {
 }
 
 void player_free(player_t *player) {
+  free(player->player_direction);
   list_free(player->planet_list);
   free(player);
 }

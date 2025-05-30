@@ -4,6 +4,7 @@
 #include "config.h"
 #include "handler.h"
 #include "math.h"
+#include "player.h"
 #include "scenepp.h"
 #include "util.h"
 #include "vector.h"
@@ -42,6 +43,28 @@ void new_pellet_handler(scenepp_t *scenepp) {
 
   // add to scenep
   scenepp_add_body(scenepp, pellet);
+}
+
+void user_movement_updater(state_t *state) {
+  // calculate user0 direction
+  vector_t user0_direction = {0,0};
+  if ((state->movement_key_register)[W]) {
+    user0_direction = vec_add(user0_direction, UNIT_VEC_UP);
+  }
+  if ((state->movement_key_register)[A]) {
+    user0_direction = vec_add(user0_direction, UNIT_VEC_LEFT);
+  }
+  if ((state->movement_key_register)[S]) {
+    user0_direction = vec_add(user0_direction, UNIT_VEC_DOWN);
+  }
+  if ((state->movement_key_register)[D]) {
+    user0_direction = vec_add(user0_direction, UNIT_VEC_RIGHT);
+  }
+
+  // save user0 direction
+  list_t *player_list = state->scenepp->player_list;
+  player_t *player0 = list_get(player_list, 0);
+  *(player0->player_direction) = user0_direction;
 }
 
 /**
