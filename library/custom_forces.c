@@ -1,11 +1,11 @@
 #include "custom_forces.h"
 #include "body.h"
+#include "config.h"
+#include "forces.h"
+#include "math.h"
 #include "scenepp.h"
 #include "stdio.h"
 #include "vector.h"
-#include "config.h"
-#include "math.h"
-#include "forces.h"
 
 void thrust_creator(void *aux, list_t *bodies) {
   vector_t *direction = (vector_t *)aux;
@@ -18,7 +18,6 @@ void thrust_creator(void *aux, list_t *bodies) {
   // printf("Velocity: %f, %f ; ", velocity.x, velocity.y);
 
   body_add_force(body, thrust_force);
-
 }
 
 void create_thrust(scenepp_t *scenepp, vector_t *direction, body_t *body) {
@@ -33,8 +32,9 @@ void create_thrust(scenepp_t *scenepp, vector_t *direction, body_t *body) {
                             NULL);
 }
 
-void create_modified_drag(scenepp_t *scenepp, body_t *body){
+void create_modified_drag(scenepp_t *scenepp, body_t *body) {
   double mass = body_get_mass(body);
-  double gamma = mass*PLAYER_ACCELERATION/(150 - 10*(log(mass)/log(10)));
+  double gamma =
+      mass * PLAYER_ACCELERATION / (150 - 10 * (log(mass) / log(10)));
   create_drag(scenepp->scene, gamma, body);
 }

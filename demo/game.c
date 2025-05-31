@@ -136,8 +136,9 @@ bool emscripten_main(state_t *state) {
   // get player0's planet0's velocity
   vector_t velocity = body_get_velocity(list_get(player0->planet_list, 0));
   printf("p0 p0 vel: {%f, %f} ; ", velocity.x, velocity.y);
-  
-  vector_t acceleration = vec_multiply(1.0/dt, vec_subtract(velocity, state->prev_p0p0_vel));
+
+  vector_t acceleration =
+      vec_multiply(1.0 / dt, vec_subtract(velocity, state->prev_p0p0_vel));
   printf("p0 p0 acc: {%f, %f} ; ", acceleration.x, acceleration.y);
   state->prev_p0p0_vel = velocity;
 
