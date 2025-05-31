@@ -34,11 +34,12 @@ void create_modified_drag(scenepp_t *scenepp, body_t *body);
 /**
  * @brief creates a repulsion between the provided body and the boundaries of
  * the scene.
- * 
+ *
  * The repulsion begins when any part of the circular body exits the rectangle
- * defined by MIN and MAX. Calculations are based on the body's radius and the 
- * WALL_REPULSION_SCALE and the resultant repulsive accelration is independent of
- * the body's mass. The further inside the wall, the larger the repulsion magnitude.
+ * defined by MIN and MAX. Calculations are based on the body's radius and the
+ * WALL_REPULSION_SCALE and the resultant repulsive accelration is independent
+ * of the body's mass. The further inside the wall, the larger the repulsion
+ * magnitude.
  */
 void create_wall_repulsion(scenepp_t *scenepp, body_t *body);
 

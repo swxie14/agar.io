@@ -41,7 +41,6 @@ void create_modified_drag(scenepp_t *scenepp, body_t *body) {
   create_drag(scenepp->scene, gamma, body);
 }
 
-
 void wall_repulsion_creator(void *aux, list_t *bodies) {
   // retrieve information
   body_t *body = (body_t *)list_get(bodies, 0);
@@ -50,8 +49,8 @@ void wall_repulsion_creator(void *aux, list_t *bodies) {
   double radius = info->radius;
 
   // compute necessary acceleration
-  vector_t a = VEC_ZERO;      // repulsion acceleration
-  vector_t a_add = VEC_ZERO;  // what needs to be added for each wall
+  vector_t a = VEC_ZERO;     // repulsion acceleration
+  vector_t a_add = VEC_ZERO; // what needs to be added for each wall
   if (centroid.x - radius < MIN.x) {
     double distance_in = MIN.x - (centroid.x - radius);
     a_add = vec_multiply(WALL_REPULSION_SCALE * distance_in, UNIT_VEC_RIGHT);
@@ -84,15 +83,15 @@ void wall_repulsion_creator(void *aux, list_t *bodies) {
   body_add_force(body, repulsive_force);
 }
 
-
 /**
  * @brief creates a repulsion between the provided body and the boundaries of
  * the scene.
- * 
+ *
  * The repulsion begins when any part of the circular body exits the rectangle
- * defined by MIN and MAX. Calculations are based on the body's radius and the 
- * WALL_REPULSION_SCALE and the resultant repulsive accelration is independent of
- * the body's mass. The further inside the wall, the larger the repulsion magnitude.
+ * defined by MIN and MAX. Calculations are based on the body's radius and the
+ * WALL_REPULSION_SCALE and the resultant repulsive accelration is independent
+ * of the body's mass. The further inside the wall, the larger the repulsion
+ * magnitude.
  */
 void create_wall_repulsion(scenepp_t *scenepp, body_t *body) {
   list_t *bodies = list_init(1, NULL); // Create a list to hold the body
@@ -100,5 +99,6 @@ void create_wall_repulsion(scenepp_t *scenepp, body_t *body) {
 
   // Add the force creator to the scenepp
   printf("Adding thrust force creator\n");
-  scenepp_add_force_creator(scenepp, wall_repulsion_creator, NULL, bodies, NULL);
+  scenepp_add_force_creator(scenepp, wall_repulsion_creator, NULL, bodies,
+                            NULL);
 }
