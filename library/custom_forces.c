@@ -34,7 +34,9 @@ void create_thrust(scenepp_t *scenepp, vector_t *direction, body_t *body) {
 
 void create_modified_drag(scenepp_t *scenepp, body_t *body) {
   double mass = body_get_mass(body);
-  double terminal_velocity = (TERMINAL_VELOCITY_BASE - TERMINAL_VELOCITY_DROPOFF * log10(mass / INITIAL_PLAYER_MASS));
+  double terminal_velocity =
+      (TERMINAL_VELOCITY_BASE -
+       TERMINAL_VELOCITY_DROPOFF * log10(mass / INITIAL_PLAYER_MASS));
   double gamma = mass * PLAYER_ACCELERATION / terminal_velocity;
   create_drag(scenepp->scene, gamma, body);
 }

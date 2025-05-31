@@ -2,16 +2,16 @@
 #define CUSTOM_FORCES_H
 
 #include "body.h"
+#include "config.h"
 #include "scenepp.h"
 #include "vector.h"
-#include "config.h"
 
 /**
  * Attaches a thrust force creator to the provided `body` which, during every
  * scenepp_tick, accelerates the body in the direction of the unit vector
  * pointed to by `direction`. The constant accleration is achieved by scaling
  * force with mass.
- * 
+ *
  * @param scenepp the scenepp in which the body and force creators live
  * @param direction a unit vector indicating the direction of thrust. This
  * does not own this vector and will not free it
@@ -19,10 +19,9 @@
  */
 void create_thrust(scenepp_t *scenepp, vector_t *direction, body_t *body);
 
-
 /**
  * @brief creates a drag force which opposes the velocity of the body
- * 
+ *
  * This drag is intended to be used in combination with the constant
  * acceleration created by `create_thrust` to achieve a terminal velocity. The
  * drag force magnitude is scaled with the body's mass such that more massive
