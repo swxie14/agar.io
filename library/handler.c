@@ -47,7 +47,7 @@ void new_pellet_handler(scenepp_t *scenepp) {
 
 void user_movement_updater(state_t *state) {
   // calculate user0 direction
-  vector_t user0_direction = {0, 0};
+  vector_t user0_direction = VEC_ZERO;
   if ((state->movement_key_register)[W]) {
     user0_direction = vec_add(user0_direction, UNIT_VEC_UP);
   }
@@ -66,7 +66,7 @@ void user_movement_updater(state_t *state) {
   }
 
   // calculate user1 direction
-  vector_t user1_direction = {0, 0};
+  vector_t user1_direction = VEC_ZERO;
   if ((state->movement_key_register)[UP_ARROW]) {
     user1_direction = vec_add(user1_direction, UNIT_VEC_UP);
   }

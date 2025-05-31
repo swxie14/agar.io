@@ -29,6 +29,7 @@ extern const double INITIAL_PLAYER_MASS;
 extern const double PLAYER_ACCELERATION;
 extern const double TERMINAL_VELOCITY_BASE;
 extern const double TERMINAL_VELOCITY_DROPOFF;
+extern const double WALL_REPULSION_SCALE;
 
 // control constants
 extern const size_t NUM_MOVEMENT_KEYS;

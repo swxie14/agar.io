@@ -55,9 +55,10 @@ void player_spawn(scenepp_t *scenepp, player_t *player) {
   // add it to the scene (which automatically adds it to the right player)
   scenepp_add_body(scenepp, planet);
 
-  // TODO: add all force creators:
   create_thrust(scenepp, player->player_direction, planet);
   create_modified_drag(scenepp, planet);
+  create_wall_repulsion(scenepp, planet);
+  // TODO: add intraplayer repulsion force creator
 }
 
 void player_free(player_t *player) {
