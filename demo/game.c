@@ -104,6 +104,7 @@ bool emscripten_main(state_t *state) {
   double dt = time_since_last_tick();
   state->pellet_timer += dt;
   state->clock += dt;
+  printf("t: %f ; ", state->clock);
 
   // generate new pellet if needed
   if (state->pellet_timer >= PELLET_RATE) {
@@ -116,7 +117,7 @@ bool emscripten_main(state_t *state) {
   for (size_t i = 0; i < NUM_MOVEMENT_KEYS; i++) {
     printf("%d ", (state->movement_key_register)[i]);
   }
-  printf("}        ");
+  printf("} ; ");
 
   // apply player movement controls
   user_movement_updater(state);
@@ -124,12 +125,13 @@ bool emscripten_main(state_t *state) {
   list_t *player_list = state->scenepp->player_list;
   player_t *player0 = list_get(player_list, 0);
   vector_t *d0 = player0->player_direction;
-  printf("p0 dir: {%f, %f}        ", d0->x, d0->y);
+  printf("p0 dir: {%f, %f} ; ", d0->x, d0->y);
   player_t *player1 = list_get(player_list, 1);
   vector_t *d1 = player1->player_direction;
-  printf("p1 dir: {%f, %f}\n", d1->x, d1->y);
+  printf("p1 dir: {%f, %f} ; ", d1->x, d1->y);
 
-  scenepp_tick(scenepp, time_since_last_tick());
+  // update scenepp
+  scenepp_tick(scenepp, dt);
   sdl_render_scene(scenepp->scene);
 
   // DEBUG: print velocity and compute acceleration
@@ -142,6 +144,7 @@ bool emscripten_main(state_t *state) {
   printf("p0 p0 acc: {%f, %f} ; ", acceleration.x, acceleration.y);
   state->prev_p0p0_vel = velocity;
 
+  printf("\n");
   // game never ends
   return false;
 }
