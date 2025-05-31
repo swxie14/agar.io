@@ -26,7 +26,7 @@ const vector_t MIN = {0, 0};      // Bottom left corner of the scene
 const vector_t MAX = {1000, 500}; // Top right corner of the scene
 
 // Pellet constants
-const double PELLET_MASS = 1;          // The fixed pellet mass
+const double PELLET_MASS = 1.0;        // The fixed pellet mass
 const size_t INITIAL_PELLET_NUM = 100; // Initial number of pellets
 const double PELLET_RATE = 3; // Rate of pellet spawning in seconds/pellet
 
