@@ -14,10 +14,11 @@
  */
 typedef struct state {
   scenepp_t *scenepp;            // see scenepp.h for explanation
-  double time;                   // Time since last pellet was generated
+  double pellet_timer;           // Time since last pellet was generated
   bool movement_key_register[8]; // this array can be indexed by the arrow_key_t
                                  // enum because the first 8 keys in that enum
                                  // correspond to movement keys
+  double clock;                  // time since start in seconds
 } state_t;
 
 /**
