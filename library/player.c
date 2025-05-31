@@ -37,12 +37,10 @@ void player_spawn(scenepp_t *scenepp, player_t *player) {
 
   // make the info
   body_info_t base_info = {.type = PLANET, .radius = radius};
-  // printf("void player_spawn: base_info init complete\n");
   planet_info_t *planet_info = malloc(sizeof(planet_info_t));
   planet_info->base = base_info;
   planet_info->player_ID = player->player_ID;
   planet_info->recombination_timer = INITIAL_RECOMBINATION_TIMER;
-  // printf("void player_spawn: planet_info init complete\n");
 
   // make the body and set it to a random location
   body_t *planet = body_init_with_info(circle_shape, INITIAL_PLAYER_MASS,
@@ -55,9 +53,10 @@ void player_spawn(scenepp_t *scenepp, player_t *player) {
   // add it to the scene (which automatically adds it to the right player)
   scenepp_add_body(scenepp, planet);
 
-  // TODO: add force creators:
   create_thrust(scenepp, player->player_direction, planet);
   create_modified_drag(scenepp, planet);
+  create_wall_repulsion(scenepp, planet);
+  // TODO: add intraplayer repulsion force creator
 }
 
 void player_free(player_t *player) {

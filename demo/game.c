@@ -28,7 +28,7 @@ const vector_t MAX = {1000, 500}; // Top right corner of the scene
 // Pellet constants
 const double PELLET_MASS = 1.0;        // The fixed pellet mass
 const size_t INITIAL_PELLET_NUM = 100; // Initial number of pellets
-const double PELLET_RATE = 0.5; // Rate of pellet spawning in seconds/pellet
+const double PELLET_RATE = 3; // Rate of pellet spawning in seconds/pellet
 
 // Planet constants
 const double INITIAL_RECOMBINATION_TIMER = 0;
@@ -42,7 +42,12 @@ const color_t PLAYER_1_COLOR = {.red = 0.0, .green = 0.0, .blue = 0.8};
 const color_t PLAYER_COLORS[NUM_PLAYERS] = {PLAYER_0_COLOR, PLAYER_1_COLOR};
 const double INITIAL_PLAYER_MASS =
     10; // The initial mass of the singular planet when a player spawns
-const double PLAYER_ACCELERATION = 1000.0;
+
+// Player movement constants
+const double PLAYER_ACCELERATION = 300;
+const double TERMINAL_VELOCITY_BASE = 50;
+const double TERMINAL_VELOCITY_DROPOFF = 5;
+const double WALL_REPULSION_SCALE = 200;
 
 // control constants
 const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users
@@ -71,10 +76,12 @@ state_t *emscripten_init() {
   state_t *state = malloc(sizeof(state_t));
   scenepp_t *scenepp = scenepp_init();
   state->scenepp = scenepp;
-  state->time = 0;
+  state->pellet_timer = 0;
   for (size_t i = 0; i < NUM_MOVEMENT_KEYS; i++) {
     state->movement_key_register[i] = false;
   }
+  state->clock = 0;
+  state->prev_p0p0_vel = VEC_ZERO;
 
   // Generate many random pellets
   for (size_t i = 0; i < INITIAL_PELLET_NUM; i++) {
@@ -86,42 +93,30 @@ state_t *emscripten_init() {
     player_t *player = (player_t *)list_get(state->scenepp->player_list, i);
     player_spawn(state->scenepp, player);
   }
-  // list_get(state->scenepp->player_list, 0),
-  // list_get(state->scenepp->player_list, 1));
 
-  printf("emscripten_init complete\n");
   return state;
 }
 
 bool emscripten_main(state_t *state) {
   scenepp_t *scenepp = state->scenepp;
   sdl_clear();
-  double dt = time_since_last_tick();
-  state->time += dt;
-  if (state->time >= PELLET_RATE) {
-    new_pellet_handler(state->scenepp);
-    state->time = 0; // Reset time after generating a pellet
-  }
 
-  // print key register
-  printf("movement_key_register: ");
-  for (size_t i = 0; i < NUM_MOVEMENT_KEYS; i++) {
-    printf("%d ", (state->movement_key_register)[i]);
+  // update times
+  double dt = time_since_last_tick();
+  state->pellet_timer += dt;
+  state->clock += dt;
+
+  // generate new pellet if needed
+  if (state->pellet_timer >= PELLET_RATE) {
+    new_pellet_handler(state->scenepp);
+    state->pellet_timer = 0;
   }
-  printf("        ");
 
   // apply player movement controls
   user_movement_updater(state);
-  // print results
-  list_t *player_list = state->scenepp->player_list;
-  player_t *player0 = list_get(player_list, 0);
-  vector_t *d0 = player0->player_direction;
-  printf("player0_direction: {%f, %f}        ", d0->x, d0->y);
-  player_t *player1 = list_get(player_list, 1);
-  vector_t *d1 = player1->player_direction;
-  printf("player1_direction: {%f, %f}\n", d1->x, d1->y);
 
-  scenepp_tick(scenepp, time_since_last_tick());
+  // update scenepp
+  scenepp_tick(scenepp, dt);
   sdl_render_scene(scenepp->scene);
 
   // game never ends
