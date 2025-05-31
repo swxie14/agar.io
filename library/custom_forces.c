@@ -3,19 +3,22 @@
 #include "scenepp.h"
 #include "stdio.h"
 #include "vector.h"
+#include "config.h"
+#include "math.h"
+#include "forces.h"
 
 void thrust_creator(void *aux, list_t *bodies) {
   vector_t *direction = (vector_t *)aux;
   body_t *body = (body_t *)list_get(bodies, 0);
   double mass = body_get_mass(body);
 
-  vector_t thrust_force = vec_multiply(10000, *direction);
+  vector_t thrust_force = vec_multiply(PLAYER_ACCELERATION*mass, *direction);
   vector_t velocity = body_get_velocity(body);
   printf("Thrust Force %f, %f ;", thrust_force.x, thrust_force.y);
-  // Apply the thrust force to the body
+  printf("Velocity: %f, %f ; ", velocity.x, velocity.y);
+
   body_add_force(body, thrust_force);
-  // sprintf("TEST\n");
-  // body_set_velocity(body, thrust_force);
+
 }
 
 void create_thrust(scenepp_t *scenepp, vector_t *direction, body_t *body) {
@@ -28,4 +31,10 @@ void create_thrust(scenepp_t *scenepp, vector_t *direction, body_t *body) {
   printf("Adding thrust force creator\n");
   scenepp_add_force_creator(scenepp, thrust_creator, (void *)direction, bodies,
                             NULL);
+}
+
+void create_modified_drag(scenepp_t *scenepp, body_t *body){
+  double mass = body_get_mass(body);
+  double gamma = mass*PLAYER_ACCELERATION/(150 - 10*(log(mass)/log(10)));
+  create_drag(scenepp->scene, gamma, body);
 }

@@ -60,6 +60,10 @@ void user_movement_updater(state_t *state) {
   if ((state->movement_key_register)[D]) {
     user0_direction = vec_add(user0_direction, UNIT_VEC_RIGHT);
   }
+  double len_0 = vec_get_length(user0_direction);
+  if(len_0 > 1){
+    user0_direction = vec_multiply(1/len_0, user0_direction);
+  }
 
   // calculate user1 direction
   vector_t user1_direction = {0, 0};
@@ -74,6 +78,10 @@ void user_movement_updater(state_t *state) {
   }
   if ((state->movement_key_register)[RIGHT_ARROW]) {
     user1_direction = vec_add(user1_direction, UNIT_VEC_RIGHT);
+  }
+  double len_1 = vec_get_length(user1_direction);
+  if(len_1 > 1){
+    user1_direction = vec_multiply(1/len_1, user1_direction);
   }
 
   // save user0 direction

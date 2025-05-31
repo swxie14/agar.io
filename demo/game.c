@@ -42,6 +42,7 @@ const color_t PLAYER_1_COLOR = {.red = 0.0, .green = 0.0, .blue = 0.8};
 const color_t PLAYER_COLORS[NUM_PLAYERS] = {PLAYER_0_COLOR, PLAYER_1_COLOR};
 const double INITIAL_PLAYER_MASS =
     10; // The initial mass of the singular planet when a player spawns
+const double PLAYER_ACCELERATION = 1000.0;
 
 // control constants
 const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users
@@ -121,8 +122,6 @@ bool emscripten_main(state_t *state) {
   vector_t *d1 = player1->player_direction;
   printf("player1_direction: {%f, %f}\n", d1->x, d1->y);
 
-  // vector_t velocity = get_player_velocity(player0);
-  // printf("Velocity: %f, %f ; ", velocity.x, velocity.y);
   scenepp_tick(scenepp, time_since_last_tick());
   sdl_render_scene(scenepp->scene);
 
