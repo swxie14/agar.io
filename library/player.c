@@ -7,6 +7,8 @@
 #include "player.h"
 #include "scenepp.h"
 #include "util.h"
+#include "custom_forces.h"
+#include "forces.h"
 
 player_t *player_init(size_t player_ID, color_t player_color) {
   player_t *player = malloc(sizeof(player_t));
@@ -54,6 +56,7 @@ void player_spawn(scenepp_t *scenepp, player_t *player) {
   scenepp_add_body(scenepp, planet);
 
   // TODO: add force creators:
+  create_thrust(scenepp, player->player_direction, planet);
 }
 
 void player_free(player_t *player) {

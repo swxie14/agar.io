@@ -82,6 +82,7 @@ void scenepp_add_force_creator(scenepp_t *scenepp,
                                list_t *bodies, free_func_t freer) {
   // pure wrapper
   scene_add_force_creator(scenepp->scene, force_creator, aux, bodies, freer);
+  
 }
 
 void scenepp_tick(scenepp_t *scenepp, double dt) {

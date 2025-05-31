@@ -11,6 +11,8 @@
         "list.h": "c",
         "scene.h": "c",
         "color.h": "c",
-        "config.h": "c"
+        "config.h": "c",
+        "stdlib.h": "c",
+        "custom_forces.h": "c"
     }
 }
