@@ -37,12 +37,10 @@ void player_spawn(scenepp_t *scenepp, player_t *player) {
 
   // make the info
   body_info_t base_info = {.type = PLANET, .radius = radius};
-  // printf("void player_spawn: base_info init complete\n");
   planet_info_t *planet_info = malloc(sizeof(planet_info_t));
   planet_info->base = base_info;
   planet_info->player_ID = player->player_ID;
   planet_info->recombination_timer = INITIAL_RECOMBINATION_TIMER;
-  // printf("void player_spawn: planet_info init complete\n");
 
   // make the body and set it to a random location
   body_t *planet = body_init_with_info(circle_shape, INITIAL_PLAYER_MASS,

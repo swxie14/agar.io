@@ -93,11 +93,7 @@ state_t *emscripten_init() {
     player_t *player = (player_t *)list_get(state->scenepp->player_list, i);
     player_spawn(state->scenepp, player);
   }
-  // create_newtonian_gravity(state->scenepp->scene, 6e-11,
-  // list_get(state->scenepp->player_list, 0),
-  // list_get(state->scenepp->player_list, 1));
 
-  printf("emscripten_init complete\n");
   return state;
 }
 
@@ -109,7 +105,6 @@ bool emscripten_main(state_t *state) {
   double dt = time_since_last_tick();
   state->pellet_timer += dt;
   state->clock += dt;
-  printf("t: %f ; ", state->clock);
 
   // generate new pellet if needed
   if (state->pellet_timer >= PELLET_RATE) {
@@ -117,39 +112,13 @@ bool emscripten_main(state_t *state) {
     state->pellet_timer = 0;
   }
 
-  // DEBUG: print key register
-  printf("mreg: {");
-  for (size_t i = 0; i < NUM_MOVEMENT_KEYS; i++) {
-    printf("%d ", (state->movement_key_register)[i]);
-  }
-  printf("} ; ");
-
   // apply player movement controls
   user_movement_updater(state);
-  // DEBUG: print results
-  list_t *player_list = state->scenepp->player_list;
-  player_t *player0 = list_get(player_list, 0);
-  vector_t *d0 = player0->player_direction;
-  printf("p0 dir: {%f, %f} ; ", d0->x, d0->y);
-  player_t *player1 = list_get(player_list, 1);
-  vector_t *d1 = player1->player_direction;
-  printf("p1 dir: {%f, %f} ; ", d1->x, d1->y);
 
   // update scenepp
   scenepp_tick(scenepp, dt);
   sdl_render_scene(scenepp->scene);
 
-  // DEBUG: print velocity and compute acceleration
-  // get player0's planet0's velocity
-  vector_t velocity = body_get_velocity(list_get(player0->planet_list, 0));
-  printf("p0 p0 vel: {%f, %f} ; ", velocity.x, velocity.y);
-
-  vector_t acceleration =
-      vec_multiply(1.0 / dt, vec_subtract(velocity, state->prev_p0p0_vel));
-  printf("p0 p0 acc: {%f, %f} ; ", acceleration.x, acceleration.y);
-  state->prev_p0p0_vel = velocity;
-
-  printf("\n");
   // game never ends
   return false;
 }

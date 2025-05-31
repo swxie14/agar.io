@@ -19,7 +19,6 @@ typedef struct state {
                                  // enum because the first 8 keys in that enum
                                  // correspond to movement keys
   double clock;                  // time since start in seconds
-  vector_t prev_p0p0_vel;        // DEBUG: previous player 0 planet 0 velocity
 } state_t;
 
 /**

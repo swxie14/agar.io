@@ -15,19 +15,12 @@ void thrust_creator(void *aux, list_t *bodies) {
   double mass = body_get_mass(body);
 
   vector_t thrust_force = vec_multiply(PLAYER_ACCELERATION * mass, *direction);
-  // vector_t velocity = body_get_velocity(body);
-  // printf("Thrust Force %f, %f ;", thrust_force.x, thrust_force.y);
-  // printf("Velocity: %f, %f ; ", velocity.x, velocity.y);
-
   body_add_force(body, thrust_force);
 }
 
 void create_thrust(scenepp_t *scenepp, vector_t *direction, body_t *body) {
   list_t *bodies = list_init(1, NULL); // Create a list to hold the body
   list_add(bodies, body);              // Add the body to the list
-
-  // Add the force creator to the scenepp
-  printf("Adding thrust force creator\n");
   scenepp_add_force_creator(scenepp, thrust_creator, (void *)direction, bodies,
                             NULL);
 }
@@ -75,11 +68,6 @@ void wall_repulsion_creator(void *aux, list_t *bodies) {
   // convert acceleration to force and apply
   double mass = body_get_mass(body);
   vector_t repulsive_force = vec_multiply(mass, a);
-
-  // vector_t velocity = body_get_velocity(body);
-  // printf("Thrust Force %f, %f ;", thrust_force.x, thrust_force.y);
-  // printf("Velocity: %f, %f ; ", velocity.x, velocity.y);
-
   body_add_force(body, repulsive_force);
 }
 
@@ -96,9 +84,6 @@ void wall_repulsion_creator(void *aux, list_t *bodies) {
 void create_wall_repulsion(scenepp_t *scenepp, body_t *body) {
   list_t *bodies = list_init(1, NULL); // Create a list to hold the body
   list_add(bodies, body);              // Add the body to the list
-
-  // Add the force creator to the scenepp
-  printf("Adding thrust force creator\n");
   scenepp_add_force_creator(scenepp, wall_repulsion_creator, NULL, bodies,
                             NULL);
 }
