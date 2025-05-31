@@ -57,7 +57,7 @@ void player_spawn(scenepp_t *scenepp, player_t *player) {
 
   // TODO: add force creators:
   create_thrust(scenepp, player->player_direction, planet);
-  create_modified_drag(scenepp, planet);
+  // create_modified_drag(scenepp, planet);
 }
 
 void player_free(player_t *player) {

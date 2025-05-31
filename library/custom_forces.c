@@ -12,10 +12,10 @@ void thrust_creator(void *aux, list_t *bodies) {
   body_t *body = (body_t *)list_get(bodies, 0);
   double mass = body_get_mass(body);
 
-  vector_t thrust_force = vec_multiply(PLAYER_ACCELERATION*mass, *direction);
+  vector_t thrust_force = vec_multiply(PLAYER_ACCELERATION * mass, *direction);
   vector_t velocity = body_get_velocity(body);
-  printf("Thrust Force %f, %f ;", thrust_force.x, thrust_force.y);
-  printf("Velocity: %f, %f ; ", velocity.x, velocity.y);
+  // printf("Thrust Force %f, %f ;", thrust_force.x, thrust_force.y);
+  // printf("Velocity: %f, %f ; ", velocity.x, velocity.y);
 
   body_add_force(body, thrust_force);
 
