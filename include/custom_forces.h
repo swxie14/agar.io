@@ -6,15 +6,30 @@
 #include "vector.h"
 #include "config.h"
 
-/*
-Creates a thrust force on a body in the scene relative to its mass
-*/
+/**
+ * Attaches a thrust force creator to the provided `body` which, during every
+ * scenepp_tick, accelerates the body in the direction of the unit vector
+ * pointed to by `direction`. The constant accleration is achieved by scaling
+ * force with mass.
+ * 
+ * @param scenepp the scenepp in which the body and force creators live
+ * @param direction a unit vector indicating the direction of thrust. This
+ * does not own this vector and will not free it
+ * @param body the body to which thrust should be applied every scenepp_tick
+ */
 void create_thrust(scenepp_t *scenepp, vector_t *direction, body_t *body);
 
 
-/*
-Creates a drag force on a body opposite to its velocity
-*/
+/**
+ * @brief creates a drag force which opposes the velocity of the body
+ * 
+ * This drag is intended to be used in combination with the constant
+ * acceleration created by `create_thrust` to achieve a terminal velocity. The
+ * drag force magnitude is scaled with the body's mass such that more massive
+ * bodies achieve lower terminal velocities (as is the case in agario). The
+ * relationship is logarithmic, meaning every 10x increase in mass causes an
+ * equal decrease in terminal velocity.
+ */
 void create_modified_drag(scenepp_t *scenepp, body_t *body);
 
 #endif // CUSTOM_FORCES_H

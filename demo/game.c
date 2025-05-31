@@ -42,7 +42,11 @@ const color_t PLAYER_1_COLOR = {.red = 0.0, .green = 0.0, .blue = 0.8};
 const color_t PLAYER_COLORS[NUM_PLAYERS] = {PLAYER_0_COLOR, PLAYER_1_COLOR};
 const double INITIAL_PLAYER_MASS =
     10; // The initial mass of the singular planet when a player spawns
-const double PLAYER_ACCELERATION = 100.0;
+
+// Player movement constants
+const double PLAYER_ACCELERATION = 300;
+const double TERMINAL_VELOCITY_BASE = 50;
+const double TERMINAL_VELOCITY_DROPOFF = 5;
 
 // control constants
 const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users

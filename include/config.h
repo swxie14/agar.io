@@ -24,7 +24,11 @@ extern const color_t PLAYER_0_COLOR;
 extern const color_t PLAYER_1_COLOR;
 extern const color_t PLAYER_COLORS[2]; // equal to NUM_PLAYERS
 extern const double INITIAL_PLAYER_MASS;
+
+// Player movement constants
 extern const double PLAYER_ACCELERATION;
+extern const double TERMINAL_VELOCITY_BASE;
+extern const double TERMINAL_VELOCITY_DROPOFF;
 
 // control constants
 extern const size_t NUM_MOVEMENT_KEYS;
