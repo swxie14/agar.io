@@ -2,15 +2,14 @@
 #define CUSTOM_FORCES_H
 
 #include "body.h"
+#include "config.h"
 #include "scenepp.h"
 #include "vector.h"
-#include "config.h"
 
 /*
 Creates a thrust force on a body in the scene relative to its mass
 */
 void create_thrust(scenepp_t *scenepp, vector_t *direction, body_t *body);
-
 
 /*
 Creates a drag force on a body opposite to its velocity

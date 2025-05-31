@@ -26,9 +26,9 @@ const vector_t MIN = {0, 0};      // Bottom left corner of the scene
 const vector_t MAX = {1000, 500}; // Top right corner of the scene
 
 // Pellet constants
-const double PELLET_MASS = 1;          // The fixed pellet mass
+const double PELLET_MASS = 1.0;        // The fixed pellet mass
 const size_t INITIAL_PELLET_NUM = 100; // Initial number of pellets
-const double PELLET_RATE = 0.3; // Rate of pellet spawning in seconds/pellet
+const double PELLET_RATE = 0.5; // Rate of pellet spawning in seconds/pellet
 
 // Planet constants
 const double INITIAL_RECOMBINATION_TIMER = 0;
@@ -86,7 +86,6 @@ state_t *emscripten_init() {
     player_t *player = (player_t *)list_get(state->scenepp->player_list, i);
     player_spawn(state->scenepp, player);
   }
-  // create_newtonian_gravity(state->scenepp->scene, 6e-11,
   // list_get(state->scenepp->player_list, 0),
   // list_get(state->scenepp->player_list, 1));
 
