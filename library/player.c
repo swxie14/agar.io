@@ -3,12 +3,12 @@
 #include "body.h"
 #include "color.h"
 #include "config.h"
+#include "custom_forces.h"
+#include "forces.h"
 #include "list.h"
 #include "player.h"
 #include "scenepp.h"
 #include "util.h"
-#include "custom_forces.h"
-#include "forces.h"
 
 player_t *player_init(size_t player_ID, color_t player_color) {
   player_t *player = malloc(sizeof(player_t));

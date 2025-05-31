@@ -85,7 +85,9 @@ state_t *emscripten_init() {
     player_t *player = (player_t *)list_get(state->scenepp->player_list, i);
     player_spawn(state->scenepp, player);
   }
-  // create_newtonian_gravity(state->scenepp->scene, 6e-11, list_get(state->scenepp->player_list, 0), list_get(state->scenepp->player_list, 1));
+  // create_newtonian_gravity(state->scenepp->scene, 6e-11,
+  // list_get(state->scenepp->player_list, 0),
+  // list_get(state->scenepp->player_list, 1));
 
   printf("emscripten_init complete\n");
   return state;
@@ -118,9 +120,9 @@ bool emscripten_main(state_t *state) {
   player_t *player1 = list_get(player_list, 1);
   vector_t *d1 = player1->player_direction;
   printf("player1_direction: {%f, %f}\n", d1->x, d1->y);
-  
-  //vector_t velocity = get_player_velocity(player0);
-  //printf("Velocity: %f, %f ; ", velocity.x, velocity.y);
+
+  // vector_t velocity = get_player_velocity(player0);
+  // printf("Velocity: %f, %f ; ", velocity.x, velocity.y);
   scenepp_tick(scenepp, time_since_last_tick());
   sdl_render_scene(scenepp->scene);
 
