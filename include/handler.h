@@ -31,4 +31,10 @@ void new_pellet_handler(scenepp_t *scenepp);
  */
 void user_movement_updater(state_t *state);
 
+/**
+ * Updates the player's mass based on pellets consumed 
+ * 
+ */
+void eat_handler(scenepp_t *scenepp, body_t *planet, body_t *pellet);
+
 #endif // #ifndef __HANDLER_H__
