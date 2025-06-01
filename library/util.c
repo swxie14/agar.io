@@ -27,7 +27,7 @@ list_t *make_circle(vector_t center, double radius) {
 }
 
 void planet_spawn(scenepp_t *scenepp, double mass, size_t player_ID,
-                  double recombination_timer, color_t color, vector_t pos,
+                  double recombination_timer, double mass_to_add, color_t color, vector_t pos,
                   vector_t vel) {
   // make the circular shape
   // (the list_t of vector are centered around {0,0}, but once they're put
@@ -41,6 +41,7 @@ void planet_spawn(scenepp_t *scenepp, double mass, size_t player_ID,
   planet_info->base = base_info;
   planet_info->player_ID = player_ID;
   planet_info->recombination_timer = recombination_timer;
+  planet_info->mass_to_add = mass_to_add;
 
   // make the body and set it to a random location
   body_t *planet =

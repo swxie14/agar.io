@@ -98,125 +98,127 @@ void user_movement_updater(state_t *state) {
 }
 
 /**
- * Sets the mass of a planet.
+ * @brief Updates the planet's mass and radius according to the planet's info's
+ * mass_to_add field.
+ * 
+ * Since the shape of a body cannot be editted, this function spawns a new planet with the exact same parameters as the original one and 
+ * adds it to the scenepp (which therefore positions the new one at the end of the scene, player_list, and collision region list).
+ * This function then calls scenepp_remove_body on the original one. Note that the body
+ * doesn't get removed from the scene until scenepp_tick.
  *
  * @param planet the body_t representing the planet
  * @param new_mass the new mass to set for the planet
  * @return a pointer to the updated planet body_t
  */
-void planet_set_mass(scenepp_t *scenepp, body_t *planet, double new_mass) {
+void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
   body_info_t *info = (body_info_t *)body_get_info(planet);
   if (info->type != PLANET) {
-    printf("ERROR: planet_set_mass in handler.c recevied incorrect body of "
+    printf("ERROR: planet_update_mass in handler.c recevied incorrect body of "
            "type %d\n",
            info->type);
+    return;
   }
+
   planet_info_t *planet_info = (planet_info_t *)info;
+  double new_mass = body_get_mass(planet) + planet_info->mass_to_add;
 
   // create copy of the inputted planet, except with the new mass
   planet_spawn(scenepp, new_mass, planet_info->player_ID,
-               planet_info->recombination_timer, body_get_color(planet),
+               planet_info->recombination_timer, 0, body_get_color(planet),
                body_get_centroid(planet), body_get_velocity(planet));
 
-  // delete the old one
+  // mark the old one for removal
   scenepp_remove_body(scenepp, planet);
 }
 
 /**
- * Determines if a planet has been fully consumed
- *
- * @param body1 the body_t representing the planet
- * @param body2 the body_t representing the planet
- * @return returns body that is not consumed returns NULL if nothing is consumed
+ * Increases the consumer's mass_to_add by an amount equal to the consumed's
+ * mass. Calls scenepp_remove_body on the consumed.
  */
-void consumer(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
-  double consumer_mass = body_get_mass(consumer);
+void consume(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
   double consumed_mass = body_get_mass(consumed);
-  vector_t consumer_centroid = body_get_centroid(consumer);
-  vector_t consumed_centroid = body_get_centroid(consumed);
-  vector_t diff = vec_subtract(consumer_centroid, consumed_centroid);
-  double diff_len = vec_get_length(diff);
-  double consumer_radius = ((body_info_t *)body_get_info(consumer))->radius;
-  double consumed_radius = ((body_info_t *)body_get_info(consumed))->radius;
+  planet_info_t *consumer_info = (planet_info_t *)body_get_info(consumer);
+  consumer_info->mass_to_add += consumed_mass;
+  scenepp_remove_body(scenepp, consumed);
+}
 
-  if (diff_len < (consumer_radius - consumed_radius)) {
-    printf("PELLET DETECTED\n");
-    planet_set_mass(scenepp, consumer, consumer_mass + consumed_mass);
-    scenepp_remove_body(scenepp, consumed);
+/**
+ * A switch statement wrapper that calls the appropriate handler function based
+ * on the type/player of the consumed body. Note that the handler functions 
+ * called by this function will mark the consumed as removed and will add to the
+ * consumer's info's mass_to_add but will not actually call planet_update_mass.
+ * It is the responsibility of cover_detector to actually call 
+ * planet_update_mass on  body_i once it has finished looping through all the 
+ * body_j.
+ */
+void cover_handler(scenepp_t *scenepp, body_t *consumer, body_t *consumed, body_info_t *consumed_info) {
+  switch (consumed_info->type){
+  case PELLET: {
+    // eat
+    consume(scenepp, consumer, consumed);
+    break;
   }
-}
-
-void eat_handler(scenepp_t *scenepp, body_t *planet, body_t *pellet) {
-  if (!body_is_removed(planet) && !body_is_removed(pellet)) {
-    consumer(scenepp, planet, pellet);
-  }
-}
-
-typedef struct planet_update {
-  size_t player_ID;
-  size_t planet_list_index;
-  bool remove;
-  double additional_mass;
-}
-
-void covering_detection(scenepp_t *scenepp) {
-
-  // TODO: change to while loop (num_bodies changes)
-  size_t k = 0; // scene body index (TODO: change to collision region index)
-  while (k < scenepp_bodies(scenepp)) {
-    // must get planet pointer again because planet_set_mass deletes the old one
-    body_t *planet00 = (body_t *)list_get(
-        planet_list0, 0); // TODO: index might have to be adjusted if other
-                          // planets are getting removed from the planet list
-    body_t *body = scenepp_get_body(scenepp, k);
-    body_info_t *body_info = (body_info_t *)body_get_info(body);
-    // TODO: move cover detection to here instead of consumer?
-    if (body_info->type == PELLET) {
-      eat_handler(scenepp, planet00, body);
+  case PLANET: {
+    planet_info_t *consumer_planet_info = (planet_info_t *)body_get_info(consumer);
+    planet_info_t *consumed_planet_info = (planet_info_t *)consumed_info;
+    if (consumer_planet_info->player_ID == consumed_planet_info->player_ID) {
+      // recombine
     }
-    // TODO: Devour Detection
-    k++;
+    else {
+      // devour
+      printf("player %zu is about to devour player %zu\n", consumer_planet_info->player_ID, consumed_planet_info->player_ID);
+      consume(scenepp, consumer, consumed);
+    }
+    break;
   }
+  case VIRUS: {
+    // virus
+    // consume(scenepp, consumer, consumed);
+    // TODO: add splits
+    break;
+  }
+  }
+}
+  
+/**
+ * TODO: when implementing collision list, move the actual removal of body pointers from planet_list and collison region list out from 
+ * scenepp_remove_body and into scenepp_tick. This way, the whole cover detection function can iterate through the collision region list
+ * without having to worry about indicies.
+ */
+void cover_detector(scenepp_t *scenepp) {
+  // loop through all bodies in the scene and consider them as candidates for
+  // being able to cover another body.
+  
+  for (size_t i = 0; i < scenepp_bodies(scenepp); i++) {
+    body_t *body_i = scenepp_get_body(scenepp, i);
+    body_info_t *body_i_info = (body_info_t *)body_get_info(body_i);
+    if (body_i_info->type == PLANET) {
+      double radius_i = body_i_info->radius;
+      planet_info_t *planet_i_info = (planet_info_t *)body_i_info;
 
-  // loop over every player
-  for (size_t i = 0; i < list_size(scenepp->player_list); i++) {
-    list_t *player_list = scenepp->player_list;
-    player_t *player = (player_t *)list_get(player_list, i);
-    list_t *planet_list = player->planet_list;
+      // now, loop through all bodies in the scene and consider them as
+      // candidates for being covered by body_i
+      for (size_t j = 0; j < scenepp_bodies(scenepp); j++) {
+        body_t *body_j = scenepp_get_body(scenepp, j);
+        if (!body_is_removed(body_i) && !body_is_removed(body_j) && body_i != body_j) {
+          body_info_t *body_j_info = (body_info_t *)body_get_info(body_j);
 
-    // recombine and virus affects j
-    // recombine reduces removes a planet from the planet_list, which could
-    // either be before or after the current planet in index virus adds a few
-    // planets to the end of the planet_list
-    // eat and devour and virus affect k
-    // eat reduces the number of bodies in the scene by 1
-    // devour reduces the number of bodies
-
-    // loop over every planet
-    for (size_t j = 0; j < list_size(planet_list); j++) {
-
-      // loop over every other body in the scene (TODO: change to collision
-      // region)
-      size_t k = 0; // scene body index (TODO: change to collision region index)
-      while (k < scenepp_bodies(scenepp)) {
-        // regarding the following line:
-        // must get planet pointer inside the inner most loop because
-        // planet_set_mass deletes the old one
-        // TODO: fix once there's recombining
-        // (whether to increment j will depend on whether the recombined planet
-        // was before or after this planet in the planet_list)
-        body_t *planet = (body_t *)list_get(planet_list, j);
-        body_t *body = scenepp_get_body(scenepp, k);
-        body_info_t *body_info = (body_info_t *)body_get_info(body);
-        // TODO: move cover detection to here instead of consumer?
-        if (body_info->type == PELLET) {
-          eat_handler(scenepp, planet00, body);
-        } else if (devour) {
-
-        } else {
-          k++;
+          // now, compute whether body i coveres body j using their radii
+          double radius_j = body_j_info->radius;
+          vector_t centroid_i = body_get_centroid(body_i);
+          vector_t centroid_j = body_get_centroid(body_j);
+          vector_t s = vec_subtract(centroid_i, centroid_j);
+          double dist_squared = s.x * s.x + s.y * s.y;
+          double radius_diff = (radius_i - radius_j);
+          if (dist_squared < radius_diff * radius_diff) {
+            cover_handler(scenepp, body_i, body_j, body_j_info);
+          }
         }
-        // TODO: Devour Detection
+      }
+      
+      // create new body and enact mass changes only if mass change is nonzero.
+      if (planet_i_info->mass_to_add > PELLET_MASS / 2) {
+        planet_update_mass(scenepp, body_i);
       }
     }
   }

@@ -27,8 +27,8 @@ const vector_t MAX = {1000, 500}; // Top right corner of the scene
 
 // Pellet constants
 const double PELLET_MASS = 1.0;        // The fixed pellet mass
-const size_t INITIAL_PELLET_NUM = 100; // Initial number of pellets
-const double PELLET_RATE = 3; // Rate of pellet spawning in seconds/pellet
+const size_t INITIAL_PELLET_NUM = 30; // Initial number of pellets
+const double PELLET_RATE = 5; // Rate of pellet spawning in seconds/pellet
 
 // Planet constants
 const double INITIAL_RECOMBINATION_TIMER = 0;
@@ -116,7 +116,7 @@ bool emscripten_main(state_t *state) {
   user_movement_updater(state);
 
   // eat, devour, recombine
-  covering_detection(state->scenepp);
+  cover_detector(state->scenepp);
 
   // update scenepp
   scenepp_tick(scenepp, dt);
