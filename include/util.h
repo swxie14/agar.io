@@ -32,10 +32,11 @@ list_t *make_circle(vector_t center, double radius);
 
 /**
  * @brief Adds a planet to the scenepp with the provided parameters
- * 
+ *
  * TODO: describe parameters
  */
-void planet_spawn(scenepp_t *scenepp, double mass, size_t player_ID, double recombination_timer, color_t color, vector_t pos, vector_t vel);
-
+void planet_spawn(scenepp_t *scenepp, double mass, size_t player_ID,
+                  double recombination_timer, color_t color, vector_t pos,
+                  vector_t vel);
 
 #endif // #ifndef __UTIL_H__

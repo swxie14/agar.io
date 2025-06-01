@@ -1,7 +1,7 @@
 #include <stdlib.h>
 
-#include "custom_forces.h"
 #include "config.h"
+#include "custom_forces.h"
 #include "math.h"
 #include "player.h"
 #include "util.h"
@@ -26,7 +26,9 @@ list_t *make_circle(vector_t center, double radius) {
   return c;
 }
 
-void planet_spawn(scenepp_t *scenepp, double mass, size_t player_ID, double recombination_timer, color_t color, vector_t pos, vector_t vel) {
+void planet_spawn(scenepp_t *scenepp, double mass, size_t player_ID,
+                  double recombination_timer, color_t color, vector_t pos,
+                  vector_t vel) {
   // make the circular shape
   // (the list_t of vector are centered around {0,0}, but once they're put
   // into a body we will use body_set_centroid to move the whole body around);
@@ -41,7 +43,8 @@ void planet_spawn(scenepp_t *scenepp, double mass, size_t player_ID, double reco
   planet_info->recombination_timer = recombination_timer;
 
   // make the body and set it to a random location
-  body_t *planet = body_init_with_info(circle_shape, mass, color, planet_info, free);
+  body_t *planet =
+      body_init_with_info(circle_shape, mass, color, planet_info, free);
   body_set_centroid(planet, pos);
   body_set_velocity(planet, vel);
 

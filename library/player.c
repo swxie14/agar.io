@@ -32,7 +32,9 @@ void player_spawn(scenepp_t *scenepp, player_t *player) {
   double radius = mass_to_radius(INITIAL_PLAYER_MASS);
   vector_t planet_pos = {rand_double(MIN.x + radius, MAX.x - radius),
                          rand_double(MIN.y + radius, MAX.y - radius)};
-  planet_spawn(scenepp, INITIAL_PLAYER_MASS, player->player_ID, INITIAL_RECOMBINATION_TIMER, player->player_color, planet_pos, VEC_ZERO);
+  planet_spawn(scenepp, INITIAL_PLAYER_MASS, player->player_ID,
+               INITIAL_RECOMBINATION_TIMER, player->player_color, planet_pos,
+               VEC_ZERO);
 }
 
 void player_free(player_t *player) {
