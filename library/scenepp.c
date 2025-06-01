@@ -56,7 +56,6 @@ void scenepp_add_body(scenepp_t *scenepp, body_t *body) {
   scene_add_body(scenepp->scene, body);
 }
 
-
 /**
  * Specifically, the following operations are performed in order:
  * - Call body_remove on the body, labelling it for freeing and removal from the
@@ -87,16 +86,19 @@ void scenepp_remove_body(scenepp_t *scenepp, body_t *body) {
       body_t *player_body = (body_t *)list_get(player->planet_list, i);
       if (player_body == body) {
         list_remove(planet_list, i);
-        found_planet = true;  // we can assume that the body will only ever be pointed to by one element of the planet_list
+        found_planet = true; // we can assume that the body will only ever be
+                             // pointed to by one element of the planet_list
       }
       i++;
     }
     if (!found_planet) {
-      printf("ERROR: scenepp_remove_body could not find planet within player %zu's planet list\n", player_ID);
+      printf("ERROR: scenepp_remove_body could not find planet within player "
+             "%zu's planet list\n",
+             player_ID);
     }
   }
 
-  //TODO: remove body from collision region list, regardless of body's type
+  // TODO: remove body from collision region list, regardless of body's type
 }
 
 void scenepp_add_force_creator(scenepp_t *scenepp,

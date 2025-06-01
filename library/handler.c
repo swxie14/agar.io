@@ -107,13 +107,17 @@ void user_movement_updater(state_t *state) {
 void planet_set_mass(scenepp_t *scenepp, body_t *planet, double new_mass) {
   body_info_t *info = (body_info_t *)body_get_info(planet);
   if (info->type != PLANET) {
-    printf("ERROR: planet_set_mass in handler.c recevied incorrect body of type %d\n", info->type);
+    printf("ERROR: planet_set_mass in handler.c recevied incorrect body of "
+           "type %d\n",
+           info->type);
   }
   planet_info_t *planet_info = (planet_info_t *)info;
 
   // create copy of the inputted planet, except with the new mass
-  planet_spawn(scenepp, new_mass, planet_info->player_ID, planet_info->recombination_timer, body_get_color(planet), body_get_centroid(planet), body_get_velocity(planet));
-   
+  planet_spawn(scenepp, new_mass, planet_info->player_ID,
+               planet_info->recombination_timer, body_get_color(planet),
+               body_get_centroid(planet), body_get_velocity(planet));
+
   // delete the old one
   scenepp_remove_body(scenepp, planet);
 }
