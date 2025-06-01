@@ -176,6 +176,7 @@ void covering_detection(scenepp_t *scenepp) {
   list_t *planet_list = player->planet_list;
   body_t *planet = (body_t *)list_get(planet_list, 0);
 
+  // TODO: change to while loop (num_bodies changes)
   for (size_t k = 0; k < num_bodies; k++) {
     body_t *body = scenepp_get_body(scenepp, k);
     body_info_t *body_info = (body_info_t *)body_get_info(body);
