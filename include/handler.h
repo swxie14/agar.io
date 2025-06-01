@@ -44,5 +44,4 @@ void user_movement_updater(state_t *state);
  */
 void cover_detector(scenepp_t *scenepp);
 
-
 #endif // #ifndef __HANDLER_H__
