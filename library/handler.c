@@ -113,7 +113,6 @@ void planet_set_mass(scenepp_t *scenepp, body_t *planet, double new_mass) {
   }
   planet_info_t *planet_info = (planet_info_t *)info;
 
-
   // create copy of the inputted planet, except with the new mass
   planet_spawn(scenepp, new_mass, planet_info->player_ID,
                planet_info->recombination_timer, body_get_color(planet),
@@ -142,7 +141,7 @@ void consumer(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
 
   if (diff_len < (consumer_radius - consumed_radius)) {
     printf("PELLET DETECTED\n");
-    //planet_set_mass(scenepp, consumer, consumer_mass + consumed_mass);
+    // planet_set_mass(scenepp, consumer, consumer_mass + consumed_mass);
     scenepp_remove_body(scenepp, consumed);
   }
 }
@@ -156,17 +155,18 @@ void eat_handler(scenepp_t *scenepp, body_t *planet, body_t *pellet) {
 void covering_detection(scenepp_t *scenepp) {
   // Pellet Eating Detection
 
-
   // TODO: change to every player, every planet, every body
   list_t *player_list = scenepp->player_list;
   player_t *player0 = (player_t *)list_get(player_list, 0);
   list_t *planet_list0 = player0->planet_list;
 
   // TODO: change to while loop (num_bodies changes)
-  size_t k = 0;   // scene body index (TODO: change to collision region index)
+  size_t k = 0; // scene body index (TODO: change to collision region index)
   while (k < scenepp_bodies(scenepp)) {
     // must get planet pointer again because planet_set_mass deletes the old one
-    body_t *planet00 = (body_t *)list_get(planet_list0, 0); //TODO: index might have to be adjusted if other planets are getting removed from the planet list
+    body_t *planet00 = (body_t *)list_get(
+        planet_list0, 0); // TODO: index might have to be adjusted if other
+                          // planets are getting removed from the planet list
     body_t *body = scenepp_get_body(scenepp, k);
     body_info_t *body_info = (body_info_t *)body_get_info(body);
     // TODO: move cover detection to here instead of consumer?
@@ -194,6 +194,4 @@ void covering_detection(scenepp_t *scenepp) {
 
   //   }
   // }
-
-  
 }

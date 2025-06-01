@@ -62,7 +62,6 @@ void scenepp_add_body(scenepp_t *scenepp, body_t *body) {
     player_t *player = (player_t *)list_get(scenepp->player_list, player_idx);
     list_add(player->planet_list, body);
   }
-  
 }
 
 /**
@@ -87,11 +86,9 @@ void scenepp_remove_body(scenepp_t *scenepp, body_t *body) {
   vector_t *vertex_0 = list_get(body_list, 0);
   printf("vector0 : %f, %f \n", vertex_0->x, vertex_0->y);
 
-
   body_remove(body);
 
   // if a planet, search through player's planet_list to remove
-
 
   if (type == PLANET) {
     size_t player_ID = ((planet_info_t *)info)->player_ID;
