@@ -27,7 +27,7 @@ const vector_t MAX = {1000, 500}; // Top right corner of the scene
 
 // Pellet constants
 const double PELLET_MASS = 1.0;       // The fixed pellet mass
-const size_t INITIAL_PELLET_NUM = 30; // Initial number of pellets
+const size_t INITIAL_PELLET_NUM = 60; // Initiasl number of pellets
 const double PELLET_RATE = 5; // Rate of pellet spawning in seconds/pellet
 
 // Planet constants
@@ -121,6 +121,8 @@ bool emscripten_main(state_t *state) {
   // update scenepp
   scenepp_tick(scenepp, dt);
   sdl_render_scene(scenepp->scene);
+
+  player_respawn_if_needed(scenepp);
 
   // game never ends
   return false;

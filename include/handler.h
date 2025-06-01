@@ -44,4 +44,10 @@ void user_movement_updater(state_t *state);
  */
 void cover_detector(scenepp_t *scenepp);
 
+/**
+ * Loops through all players in the player list and respawns any player that has
+ * no remaining planets.
+ */
+void player_respawn_if_needed(scenepp_t *scenepp);
+
 #endif // #ifndef __HANDLER_H__

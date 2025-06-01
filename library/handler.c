@@ -232,3 +232,13 @@ void cover_detector(scenepp_t *scenepp) {
     }
   }
 }
+
+void player_respawn_if_needed(scenepp_t *scenepp) {
+  list_t *player_list = scenepp->player_list;
+  for (size_t i = 0; i < list_size(player_list); i++) {
+    player_t *player = list_get(player_list, i);
+    if (list_size(player->planet_list) == 0) {
+      player_spawn(scenepp, player);
+    }
+  }
+}
