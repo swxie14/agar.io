@@ -70,7 +70,7 @@ const vector_t UNIT_VEC_RIGHT = {1, 0};
  */
 state_t *emscripten_init() {
   // asset_cache_init(); uncomment this?
-  asset_reset_asset_list(); //this is required to make body remove work
+  asset_reset_asset_list(); // this is required to make body remove work
   sdl_init(MIN, MAX);
   sdl_on_key((key_handler_t)on_key);
 
