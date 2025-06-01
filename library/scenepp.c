@@ -44,15 +44,27 @@ void scenepp_add_body(scenepp_t *scenepp, body_t *body) {
 }
 
 void scenepp_remove_body(scenepp_t *scenepp, body_t *body) {
-  printf("%d\n", body_is_removed(body));
+  printf("scenepp_remove_body: body_is_removed: %d\n", body_is_removed(body));
   // First, regardless of type, label for removal from scene
   body_info_t *info = (body_info_t *)body_get_info(body);
   body_type_t type = info->type;
-  printf("Body Type %d\n", type);
-  list_t *body_list = body_get_shape(body);
-  vector_t *vertex_0 = list_get(body_list, 0);
-  printf("vector0 : %f, %f \n", vertex_0->x, vertex_0->y);
 
+  // DEBUG
+  size_t num_planets = 0;
+  for (size_t i = 0; i < scenepp_bodies(scenepp); i++){
+    if (((body_info_t *)body_get_info(scenepp_get_body(scenepp, i)))->type == PLANET) {
+      num_planets++;
+    }
+  }
+  printf("scenepp_remove_body: There are %zu planets\n", num_planets);
+
+  printf("scenepp_remove_body: Body Type %d\n", type);
+  if (type == PLANET) {
+    planet_info_t *planet_info = (planet_info_t *)body_get_info(body);
+    printf("scenepp_remove_body: Planet of player %zu being removed\n", planet_info->player_ID);
+  }
+  //END DEBUG
+    
   body_remove(body);
 
   // if a planet, search through player's planet_list to remove

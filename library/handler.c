@@ -130,6 +130,7 @@ void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
                body_get_centroid(planet), body_get_velocity(planet));
 
   // mark the old one for removal
+  printf("removing planet with old mass\n");
   scenepp_remove_body(scenepp, planet);
 }
 
@@ -141,6 +142,7 @@ void consume(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
   double consumed_mass = body_get_mass(consumed);
   planet_info_t *consumer_info = (planet_info_t *)body_get_info(consumer);
   consumer_info->mass_to_add += consumed_mass;
+  printf("removing consumed body\n");
   scenepp_remove_body(scenepp, consumed);
 }
 
@@ -213,12 +215,11 @@ void cover_detector(scenepp_t *scenepp) {
 
           // now, compute whether body i coveres body j using their radii
           double radius_j = body_j_info->radius;
-          vector_t centroid_i = body_get_centroid(body_i);
-          vector_t centroid_j = body_get_centroid(body_j);
-          vector_t s = vec_subtract(centroid_i, centroid_j);
-          double dist_squared = s.x * s.x + s.y * s.y;
           double radius_diff = (radius_i - radius_j);
-          if (dist_squared < radius_diff * radius_diff) {
+          vector_t s = vec_subtract(body_get_centroid(body_i), 
+                                    body_get_centroid(body_j));
+          double dist_squared = s.x * s.x + s.y * s.y;
+          if (radius_diff > 0 && dist_squared < radius_diff * radius_diff) {
             cover_handler(scenepp, body_i, body_j, body_j_info);
           }
         }
