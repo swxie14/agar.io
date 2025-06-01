@@ -56,34 +56,47 @@ void scenepp_add_body(scenepp_t *scenepp, body_t *body) {
   scene_add_body(scenepp->scene, body);
 }
 
-void scenepp_remove_body(scenepp_t *scenepp, body_t *body) {
 
-  // if a planet, additional scenepp operations need to be done
-  body_info_t *info = (body_info_t *)body_get_info(body);
-  body_type_t type = info->type;
-  if (info->type == PLANET) {
-    printf("STILL HERE?\n");
-  }
-  if (info->type == PELLET) {
-    printf("YES BOY?\n");
-  }
+/**
+ * Specifically, the following operations are performed in order:
+ * - Call body_remove on the body, labelling it for freeing and removal from the
+ *   scene the next time scenepp_tick (and thus scene_tick) is run. This will
+ *   also remove all force creators acting on that body.
+ * - Based on the body's info's player_ID, perform a linear search through the
+ *   appropriate player inside the scenepp's player_list and remove the pointer
+ *   of the body from the player's planet_list.
+ * - Based on the body's centroid, perform a linear search through the
+ *   appropriate collision region inside the scenepp's collision region list and
+ *   remove the pointer of the body from the collision region list
+ */
+void scenepp_remove_body(scenepp_t *scenepp, body_t *body) {
   // First, regardless of type, label for removal from scene
   body_remove(body);
 
+  // if a planet, search through player's planet_list to remove
+  body_info_t *info = (body_info_t *)body_get_info(body);
+  body_type_t type = info->type;
   if (type == PLANET) {
-    // remove pointer from appropriate player's planet_list
-    size_t player_idx = ((planet_info_t *)info)->player_ID;
-    player_t *player = (player_t *)list_get(scenepp->player_list, player_idx);
-    size_t num_planets = list_size(player->planet_list);
-
-    for (size_t i = 0; i < num_planets; i++) {
+    size_t player_ID = ((planet_info_t *)info)->player_ID;
+    player_t *player = (player_t *)list_get(scenepp->player_list, player_ID);
+    list_t *planet_list = player->planet_list;
+    size_t num_planets = list_size(planet_list);
+    bool found_planet = false;
+    size_t i = 0;
+    while (!found_planet && i < num_planets) {
       body_t *player_body = (body_t *)list_get(player->planet_list, i);
       if (player_body == body) {
-        list_remove(player->planet_list, i);
-        break;
+        list_remove(planet_list, i);
+        found_planet = true;  // we can assume that the body will only ever be pointed to by one element of the planet_list
       }
+      i++;
+    }
+    if (!found_planet) {
+      printf("ERROR: scenepp_remove_body could not find planet within player %zu's planet list\n", player_ID);
     }
   }
+
+  //TODO: remove body from collision region list, regardless of body's type
 }
 
 void scenepp_add_force_creator(scenepp_t *scenepp,

@@ -97,7 +97,7 @@ void scenepp_add_body(scenepp_t *scenepp, body_t *body);
  *   also remove all force creators acting on that body.
  * - Based on the body's info's player_ID, perform a linear search through the
  *   appropriate player inside the scenepp's player_list and remove the pointer
- *   of the body from the player_list
+ *   of the body from the player's planet_list.
  * - Based on the body's centroid, perform a linear search through the
  *   appropriate collision region inside the scenepp's collision region list and
  *   remove the pointer of the body from the collision region list
