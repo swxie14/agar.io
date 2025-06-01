@@ -1,8 +1,11 @@
 #ifndef CONFIG_H
 #define CONFIG_H
+
+#include <stddef.h>
+
 #include "color.h"
 #include "vector.h"
-#include <stddef.h>
+
 
 // This file exists to allow constants to be accessed by various files
 // See game.c for values and meanings

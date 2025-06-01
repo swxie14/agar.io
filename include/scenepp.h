@@ -134,14 +134,6 @@ void scenepp_add_force_creator(scenepp_t *scenepp,
  *      the scene along with any force creators acting on them.
  * - Loop through all planets in the player_list, moving them if required to a
  *   different collision region based on their new centroid.
- * TODO: do these detection things inside scenepp_tick or inside emscripten
- * main?
- * - Loop through all planets in the player_list, detecting whether they fully
- *   cover any other bodies, taking advantage of the collision region list
- *    - If a pellet is covered, eat_handler is called
- *    - If the planet of another player is covered, devour_handler is called
- *    - If the planet of the same player is covered, recombine_handler is called
- *    - If a virus is covered, virus_handler is called
  * TODO: change this to also take in current_time so that recombine_time can
  * be compared to it
  *

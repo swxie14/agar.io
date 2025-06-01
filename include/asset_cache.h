@@ -1,8 +1,10 @@
 #ifndef __ASSET_CACHE_H__
 #define __ASSET_CACHE_H__
 
-#include "asset.h"
 #include <stddef.h>
+
+#include "asset.h"
+
 
 /**
  * Initializes the empty, list-based global asset cache. The caller must then
