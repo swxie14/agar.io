@@ -9,7 +9,6 @@
 #include "scenepp.h"
 #include "sdl_wrapper.h"
 
-
 /**
  * Stores the demo state
  * Use this to store any variable needed every 'tick' of your demo

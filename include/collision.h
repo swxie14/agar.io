@@ -7,7 +7,6 @@
 #include "list.h"
 #include "vector.h"
 
-
 /**
  * Represents the status of a collision between two shapes.
  * The shapes are either not colliding, or they are colliding along some axis.

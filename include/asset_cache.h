@@ -5,7 +5,6 @@
 
 #include "asset.h"
 
-
 /**
  * Initializes the empty, list-based global asset cache. The caller must then
  * destroy the cache with `asset_cache_destroy` when done.

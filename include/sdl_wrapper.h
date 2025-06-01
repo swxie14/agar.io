@@ -11,7 +11,6 @@
 #include "state.h"
 #include "vector.h"
 
-
 // Values passed to a key handler when the given arrow key is pressed
 typedef enum {
   // movement controls

@@ -8,7 +8,6 @@
 #include "scene.h"
 #include "scenepp.h"
 
-
 scenepp_t *scenepp_init() {
   scenepp_t *scenepp = malloc(sizeof(scenepp_t));
   scenepp->scene = scene_init();
