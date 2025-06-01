@@ -216,7 +216,7 @@ void cover_detector(scenepp_t *scenepp) {
           // now, compute whether body i coveres body j using their radii
           double radius_j = body_j_info->radius;
           double radius_diff = (radius_i - radius_j);
-          vector_t s = vec_subtract(body_get_centroid(body_i), 
+          vector_t s = vec_subtract(body_get_centroid(body_i),
                                     body_get_centroid(body_j));
           double dist_squared = s.x * s.x + s.y * s.y;
           if (radius_diff > 0 && dist_squared < radius_diff * radius_diff) {
