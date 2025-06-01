@@ -79,9 +79,6 @@ body_t *scenepp_get_body(scenepp_t *scenepp, size_t index);
  *   player inside the scenepp's player_list
  * - Based on the body's centroid, add the body to the appropriate collision
  *   region inside the scenepp's collision region list
- * - Add a repulsive force creator between this body and all others within the
- *   player
- * - Add a stronger repulsive force creator between this body and the wall
  *
  * @param scenepp a pointer to a scenepp returned from scenepp_init()
  * @param body a pointer to the body to add to the scenepp
@@ -137,6 +134,7 @@ void scenepp_add_force_creator(scenepp_t *scenepp,
  *      the scene along with any force creators acting on them.
  * - Loop through all planets in the player_list, moving them if required to a
  *   different collision region based on their new centroid.
+ * TODO: do these detection things inside scenepp_tick or inside emscripten main?
  * - Loop through all planets in the player_list, detecting whether they fully
  *   cover any other bodies, taking advantage of the collision region list
  *    - If a pellet is covered, eat_handler is called

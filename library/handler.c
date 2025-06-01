@@ -113,6 +113,7 @@ void planet_set_mass(scenepp_t *scenepp, body_t *planet, double new_mass) {
   }
   planet_info_t *planet_info = (planet_info_t *)info;
 
+
   // create copy of the inputted planet, except with the new mass
   planet_spawn(scenepp, new_mass, planet_info->player_ID,
                planet_info->recombination_timer, body_get_color(planet),
@@ -129,46 +130,51 @@ void planet_set_mass(scenepp_t *scenepp, body_t *planet, double new_mass) {
  * @param body2 the body_t representing the planet
  * @return returns body that is not consumed returns NULL if nothing is consumed
  */
-bool consumer(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
+void consumer(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
   double consumer_mass = body_get_mass(consumer);
   double consumed_mass = body_get_mass(consumed);
   vector_t consumer_centroid = body_get_centroid(consumer);
   vector_t consumed_centroid = body_get_centroid(consumed);
   vector_t diff = vec_subtract(consumer_centroid, consumed_centroid);
   double diff_len = vec_get_length(diff);
-  double consumer_radius = mass_to_radius(consumer_mass);
-  double consumed_radius = mass_to_radius(consumed_mass);
+  double consumer_radius = ((body_info_t *)body_get_info(consumer))->radius;
+  double consumed_radius = ((body_info_t *)body_get_info(consumed))->radius;
 
   if (diff_len < (consumer_radius - consumed_radius)) {
     printf("PELLET DETECTED\n");
-    planet_set_mass(scenepp, consumer, consumer_mass + consumed_mass);
+    //planet_set_mass(scenepp, consumer, consumer_mass + consumed_mass);
     scenepp_remove_body(scenepp, consumed);
-    return true;
   }
-  return false;
 }
 
-bool eat_handler(scenepp_t *scenepp, body_t *planet, body_t *pellet) {
-  return consumer(scenepp, planet, pellet);
+void eat_handler(scenepp_t *scenepp, body_t *planet, body_t *pellet) {
+  if (!body_is_removed(planet) && !body_is_removed(pellet)) {
+    consumer(scenepp, planet, pellet);
+  }
 }
 
 void covering_detection(scenepp_t *scenepp) {
   // Pellet Eating Detection
-  size_t num_bodies = scenepp_bodies(scenepp);
 
+
+  // TODO: change to every player, every planet, every body
   list_t *player_list = scenepp->player_list;
-  player_t *player = (player_t *)list_get(player_list, 0);
-  list_t *planet_list = player->planet_list;
-  body_t *planet = (body_t *)list_get(planet_list, 0);
+  player_t *player0 = (player_t *)list_get(player_list, 0);
+  list_t *planet_list0 = player0->planet_list;
 
   // TODO: change to while loop (num_bodies changes)
-  for (size_t k = 0; k < num_bodies; k++) {
+  size_t k = 0;   // scene body index (TODO: change to collision region index)
+  while (k < scenepp_bodies(scenepp)) {
+    // must get planet pointer again because planet_set_mass deletes the old one
+    body_t *planet00 = (body_t *)list_get(planet_list0, 0); //TODO: index might have to be adjusted if other planets are getting removed from the planet list
     body_t *body = scenepp_get_body(scenepp, k);
     body_info_t *body_info = (body_info_t *)body_get_info(body);
-
-    if (!body_is_removed(body) && body_info->type == PELLET) {
-      eat_handler(scenepp, planet, body);
+    // TODO: move cover detection to here instead of consumer?
+    if (body_info->type == PELLET) {
+      eat_handler(scenepp, planet00, body);
     }
+    // TODO: Devour Detection
+    k++;
   }
 
   // for(size_t i = 0; i < NUM_PLAYERS; i++){
@@ -189,5 +195,5 @@ void covering_detection(scenepp_t *scenepp) {
   //   }
   // }
 
-  // TODO: Devour Detection
+  
 }

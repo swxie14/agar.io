@@ -46,14 +46,23 @@ body_t *scenepp_get_body(scenepp_t *scenepp, size_t index) {
   return scene_get_body(scenepp->scene, index);
 }
 
+/**
+ * Specifically, the following operations are performed in order:
+ * - Add the body to the scenepp's scene
+ * - Based on the body's info's player_ID, add the `body` to the appropriate
+ *   player inside the scenepp's player_list
+ * - Based on the body's centroid, add the body to the appropriate collision
+ *   region inside the scenepp's collision region list
+ */
 void scenepp_add_body(scenepp_t *scenepp, body_t *body) {
+  scene_add_body(scenepp->scene, body);
   body_info_t *info = (body_info_t *)body_get_info(body);
   if (info->type == PLANET) {
     size_t player_idx = ((planet_info_t *)info)->player_ID;
     player_t *player = (player_t *)list_get(scenepp->player_list, player_idx);
     list_add(player->planet_list, body);
   }
-  scene_add_body(scenepp->scene, body);
+  
 }
 
 /**
@@ -69,12 +78,21 @@ void scenepp_add_body(scenepp_t *scenepp, body_t *body) {
  *   remove the pointer of the body from the collision region list
  */
 void scenepp_remove_body(scenepp_t *scenepp, body_t *body) {
+  printf("%d\n", body_is_removed(body));
   // First, regardless of type, label for removal from scene
+  body_info_t *info = (body_info_t *)body_get_info(body);
+  body_type_t type = info->type;
+  printf("Body Type %d\n", type);
+  list_t *body_list = body_get_shape(body);
+  vector_t *vertex_0 = list_get(body_list, 0);
+  printf("vector0 : %f, %f \n", vertex_0->x, vertex_0->y);
+
+
   body_remove(body);
 
   // if a planet, search through player's planet_list to remove
-  body_info_t *info = (body_info_t *)body_get_info(body);
-  body_type_t type = info->type;
+
+
   if (type == PLANET) {
     size_t player_ID = ((planet_info_t *)info)->player_ID;
     player_t *player = (player_t *)list_get(scenepp->player_list, player_ID);
