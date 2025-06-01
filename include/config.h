@@ -1,8 +1,10 @@
 #ifndef CONFIG_H
 #define CONFIG_H
+
+#include <stddef.h>
+
 #include "color.h"
 #include "vector.h"
-#include <stddef.h>
 
 // This file exists to allow constants to be accessed by various files
 // See game.c for values and meanings
@@ -21,7 +23,15 @@ extern const double INITIAL_RECOMBINATION_TIMER;
 // Player constants
 extern const size_t NUM_PLAYERS;
 extern const color_t PLAYER_0_COLOR;
+extern const color_t PLAYER_1_COLOR;
+extern const color_t PLAYER_COLORS[2]; // equal to NUM_PLAYERS
 extern const double INITIAL_PLAYER_MASS;
+
+// Player movement constants
+extern const double PLAYER_ACCELERATION;
+extern const double TERMINAL_VELOCITY_BASE;
+extern const double TERMINAL_VELOCITY_DROPOFF;
+extern const double WALL_REPULSION_SCALE;
 
 // control constants
 extern const size_t NUM_MOVEMENT_KEYS;
@@ -29,5 +39,11 @@ extern const size_t NUM_MOVEMENT_KEYS;
 // Additional constants
 extern const double INITIAL_LIST_CAPACITY;
 extern const double RADIUS_SCALE;
+
+extern const vector_t UNIT_VEC_UP;
+;
+extern const vector_t UNIT_VEC_LEFT;
+extern const vector_t UNIT_VEC_DOWN;
+extern const vector_t UNIT_VEC_RIGHT;
 
 #endif // CONFIG_H

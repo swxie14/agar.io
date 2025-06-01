@@ -67,24 +67,24 @@ All game controls will be from the keyboard. The controls will be as follows (Us
 
 ## Section 2: Feature Set
 ### Priority 1
-Daniel: Player control, pellet generation (DONE) \
-Samuel: Points, adjust planet radius with mass, leaderboard \
+Daniel: Player control (DONE), pellet generation (DONE) \
+Samuel: Points, adjust planet radius with mass (DONE)  \
 Zach:  Dumb bots
 
 ### Priority 2
-Daniel: Eat ability, smarter collision logic \
-Samuel: Smart bots \
-Zach: Devour ability
+Daniel: Eat ability (DONE) Recombine ability \
+Samuel: Viruses \
+Zach: Devour ability (DONE)
 
 ### Priority 3
 Daniel: Split ability \
 Samuel: Eject ability \
-Zach: Multiplayer: 2 players on same keyboard (WASD, arrows) 
+Zach: Multiplayer: 2 players on same keyboard (WASD, arrows) (DONE)
 
 ### Priority 4
-Daniel: Recombine ability \
-Samuel: Skins/Themes \
-Zach: Viruses
+Daniel: smarter collision logic \
+Samuel: Skins/Themes, leaderboard \
+Zach:  Smart bots
 
 
 ## Section 3: Three week timeline

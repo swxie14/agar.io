@@ -1,10 +1,11 @@
 #ifndef __COLLISION_H__
 #define __COLLISION_H__
 
+#include <stdbool.h>
+
 #include "body.h"
 #include "list.h"
 #include "vector.h"
-#include <stdbool.h>
 
 /**
  * Represents the status of a collision between two shapes.

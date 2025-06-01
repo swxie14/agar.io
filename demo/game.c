@@ -26,18 +26,28 @@ const vector_t MIN = {0, 0};      // Bottom left corner of the scene
 const vector_t MAX = {1000, 500}; // Top right corner of the scene
 
 // Pellet constants
-const double PELLET_MASS = 1;          // The fixed pellet mass
-const size_t INITIAL_PELLET_NUM = 100; // Initial number of pellets
-const double PELLET_RATE = 0.3; // Rate of pellet spawning in seconds/pellet
+const double PELLET_MASS = 1.0;       // The fixed pellet mass
+const size_t INITIAL_PELLET_NUM = 70; // Initiasl number of pellets
+const double PELLET_RATE = 5; // Rate of pellet spawning in seconds/pellet
 
 // Planet constants
 const double INITIAL_RECOMBINATION_TIMER = 0;
 
 // Player constants
-const size_t NUM_PLAYERS = 1; // The fixed number of players
+const size_t NUM_PLAYERS = 2; // The fixed number of players
 const color_t PLAYER_0_COLOR = {.red = 0.8, .green = 0.0, .blue = 0.0};
+const color_t PLAYER_1_COLOR = {.red = 0.0, .green = 0.0, .blue = 0.8};
+// TODO: suppress the error of the below line and fix the corresponding
+//       definition in config.h
+const color_t PLAYER_COLORS[NUM_PLAYERS] = {PLAYER_0_COLOR, PLAYER_1_COLOR};
 const double INITIAL_PLAYER_MASS =
     10; // The initial mass of the singular planet when a player spawns
+
+// Player movement constants
+const double PLAYER_ACCELERATION = 300;
+const double TERMINAL_VELOCITY_BASE = 50;
+const double TERMINAL_VELOCITY_DROPOFF = 5;
+const double WALL_REPULSION_SCALE = 200;
 
 // control constants
 const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users
@@ -46,13 +56,10 @@ const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users
 const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for all lists
 const double RADIUS_SCALE = 3;           // coefficient used in mass_to_radius
 
-typedef struct state {
-  scenepp_t *scenepp;            // see scenepp.h for explanation
-  double time;                   // Time since last pellet was generated
-  bool movement_key_register[8]; // this array can be indexed by the arrow_key_t
-                                 // enum because the first 8 keys in that enum
-                                 // correspond to movement keys
-} state_t;
+const vector_t UNIT_VEC_UP = {0, 1};
+const vector_t UNIT_VEC_LEFT = {-1, 0};
+const vector_t UNIT_VEC_DOWN = {0, -1};
+const vector_t UNIT_VEC_RIGHT = {1, 0};
 
 /**
  * Initialises the game of agario, storing all objects in the returned state_t.
@@ -62,16 +69,19 @@ typedef struct state {
  * location).
  */
 state_t *emscripten_init() {
-  // asset_cache_init();
+  // asset_cache_init(); uncomment this?
+  asset_reset_asset_list(); // this is required to make body remove work
   sdl_init(MIN, MAX);
+  sdl_on_key((key_handler_t)on_key);
 
   state_t *state = malloc(sizeof(state_t));
   scenepp_t *scenepp = scenepp_init();
   state->scenepp = scenepp;
-  state->time = 0;
+  state->pellet_timer = 0;
   for (size_t i = 0; i < NUM_MOVEMENT_KEYS; i++) {
     state->movement_key_register[i] = false;
   }
+  state->clock = 0;
 
   // Generate many random pellets
   for (size_t i = 0; i < INITIAL_PELLET_NUM; i++) {
@@ -84,22 +94,37 @@ state_t *emscripten_init() {
     player_spawn(state->scenepp, player);
   }
 
-  printf("emscripten_init complete\n");
   return state;
 }
 
 bool emscripten_main(state_t *state) {
   scenepp_t *scenepp = state->scenepp;
   sdl_clear();
+
+  // update times
   double dt = time_since_last_tick();
-  state->time += dt;
-  if (state->time >= PELLET_RATE) {
+  state->pellet_timer += dt;
+  state->clock += dt;
+
+  // generate new pellet if needed
+  if (state->pellet_timer >= PELLET_RATE) {
     new_pellet_handler(state->scenepp);
-    state->time = 0; // Reset time after generating a pellet
+    state->pellet_timer = 0;
   }
 
-  // scenepp_tick(scenepp, time_since_last_tick());
+  // apply player movement controls
+  user_movement_updater(state);
+
+  // eat, devour, recombine, virus
+  cover_detector(state->scenepp);
+
+  // update scenepp
+  scenepp_tick(scenepp, dt);
   sdl_render_scene(scenepp->scene);
+
+  player_respawn_if_needed(scenepp);
+
+  // game never ends
   return false;
 }
 

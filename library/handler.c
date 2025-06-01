@@ -1,11 +1,25 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "body.h"
 #include "config.h"
+#include "custom_forces.h"
+#include "handler.h"
+#include "list.h"
 #include "math.h"
+#include "player.h"
 #include "scenepp.h"
 #include "util.h"
 #include "vector.h"
+
+// to be called on any key press
+void on_key(char key, key_event_type_t type, double held_time, state_t *state) {
+  if ((size_t)key < NUM_MOVEMENT_KEYS) {
+    (state->movement_key_register)[(size_t)key] = (type == KEY_PRESSED);
+  }
+
+  // TODO, call appropriate handler functions for other keys
+}
 
 // Generate a single pellet at a random location and adds it to the scenepp.
 void new_pellet_handler(scenepp_t *scenepp) {
@@ -34,33 +48,193 @@ void new_pellet_handler(scenepp_t *scenepp) {
   scenepp_add_body(scenepp, pellet);
 }
 
+void user_movement_updater(state_t *state) {
+  // calculate user0 direction
+  vector_t user0_direction = VEC_ZERO;
+  if ((state->movement_key_register)[W]) {
+    user0_direction = vec_add(user0_direction, UNIT_VEC_UP);
+  }
+  if ((state->movement_key_register)[A]) {
+    user0_direction = vec_add(user0_direction, UNIT_VEC_LEFT);
+  }
+  if ((state->movement_key_register)[S]) {
+    user0_direction = vec_add(user0_direction, UNIT_VEC_DOWN);
+  }
+  if ((state->movement_key_register)[D]) {
+    user0_direction = vec_add(user0_direction, UNIT_VEC_RIGHT);
+  }
+  double len_0 = vec_get_length(user0_direction);
+  if (len_0 > 1) {
+    user0_direction = vec_multiply(1 / len_0, user0_direction);
+  }
+
+  // calculate user1 direction
+  vector_t user1_direction = VEC_ZERO;
+  if ((state->movement_key_register)[UP_ARROW]) {
+    user1_direction = vec_add(user1_direction, UNIT_VEC_UP);
+  }
+  if ((state->movement_key_register)[LEFT_ARROW]) {
+    user1_direction = vec_add(user1_direction, UNIT_VEC_LEFT);
+  }
+  if ((state->movement_key_register)[DOWN_ARROW]) {
+    user1_direction = vec_add(user1_direction, UNIT_VEC_DOWN);
+  }
+  if ((state->movement_key_register)[RIGHT_ARROW]) {
+    user1_direction = vec_add(user1_direction, UNIT_VEC_RIGHT);
+  }
+  double len_1 = vec_get_length(user1_direction);
+  if (len_1 > 1) {
+    user1_direction = vec_multiply(1 / len_1, user1_direction);
+  }
+
+  // save user0 direction
+  list_t *player_list = state->scenepp->player_list;
+  player_t *player0 = list_get(player_list, 0);
+  *(player0->player_direction) = user0_direction;
+
+  // save user1 direction
+  player_t *player1 = list_get(player_list, 1);
+  *(player1->player_direction) = user1_direction;
+}
+
 /**
- * Sets the mass of a planet.
+ * @brief Updates the planet's mass and radius according to the planet's info's
+ * mass_to_add field.
+ *
+ * Since the shape of a body cannot be editted, this function spawns a new
+ * planet with the exact same parameters as the original one and adds it to the
+ * scenepp (which therefore positions the new one at the end of the scene,
+ * player_list, and collision region list). This function then calls
+ * scenepp_remove_body on the original one. Note that the body doesn't get
+ * removed from the scene until scenepp_tick.
  *
  * @param planet the body_t representing the planet
  * @param new_mass the new mass to set for the planet
  * @return a pointer to the updated planet body_t
  */
-// void planet_set_mass(body_t *planet, double new_mass) {
-//   body_info_t *info = (body_info_t *)body_get_info(planet);
-//   if (info->type == PLANET) {
-//     planet_info_t *planet_info = (planet_info_t *)info;
-//     double radius = mass_to_radius(new_mass);
-//     planet_info->base.radius = radius;
-//     list_t *shape = make_circle(body_get_centroid(planet), radius);
-//     body_t *new_planet = body_init_with_info(
-//         shape, new_mass, body_get_color(planet), info, free);
-//     *planet = *new_planet;
-//     body_free(new_planet);
-//   }
-// }
+void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
+  body_info_t *info = (body_info_t *)body_get_info(planet);
+  if (info->type != PLANET) {
+    printf("ERROR: planet_update_mass in handler.c recevied incorrect body of "
+           "type %d\n",
+           info->type);
+    return;
+  }
 
-// // to be called on any key press
-// void on_key(char key, key_event_type_t type, double held_time, state_t
-// *state) {
-//   state->movement_key_register
-//   if (key < NUM_MOVEMENT_KEYS) {
-//     state->movement_key_register[key] = type==KEY_PRESSED;
-//   }
-//   // TODO, call appropriate handler functions for other keys
-// }
+  planet_info_t *planet_info = (planet_info_t *)info;
+  double new_mass = body_get_mass(planet) + planet_info->mass_to_add;
+
+  // create copy of the inputted planet, except with the new mass
+  planet_spawn(scenepp, new_mass, planet_info->player_ID,
+               planet_info->recombination_timer, 0, body_get_color(planet),
+               body_get_centroid(planet), body_get_velocity(planet));
+
+  // mark the old one for removal
+  scenepp_remove_body(scenepp, planet);
+}
+
+/**
+ * Increases the consumer's mass_to_add by an amount equal to the consumed's
+ * mass. Calls scenepp_remove_body on the consumed.
+ */
+void consume(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
+  double consumed_mass = body_get_mass(consumed);
+  planet_info_t *consumer_info = (planet_info_t *)body_get_info(consumer);
+  consumer_info->mass_to_add += consumed_mass;
+  scenepp_remove_body(scenepp, consumed);
+}
+
+/**
+ * A switch statement wrapper that calls the appropriate handler function based
+ * on the type/player of the consumed body.
+ *
+ * Note that the handler functions called by this function will mark the
+ * consumed as removed and will add to the consumer's info's mass_to_add but
+ * will not actually call planet_update_mass. It is the responsibility of
+ * cover_detector to actually call planet_update_mass on body_i once it has
+ * finished looping through all the body_j.
+ */
+void cover_handler(scenepp_t *scenepp, body_t *consumer, body_t *consumed,
+                   body_info_t *consumed_info) {
+  switch (consumed_info->type) {
+  case PELLET: {
+    // eat
+    consume(scenepp, consumer, consumed);
+    break;
+  }
+  case PLANET: {
+    planet_info_t *consumer_planet_info =
+        (planet_info_t *)body_get_info(consumer);
+    planet_info_t *consumed_planet_info = (planet_info_t *)consumed_info;
+    if (consumer_planet_info->player_ID == consumed_planet_info->player_ID) {
+      // recombine
+    } else {
+      // devour
+      consume(scenepp, consumer, consumed);
+    }
+    break;
+  }
+  case VIRUS: {
+    // virus
+    // consume(scenepp, consumer, consumed);
+    // TODO: add splits
+    break;
+  }
+  }
+}
+
+/**
+ * TODO: when implementing collision list, move the actual removal of body
+ * pointers from planet_list and collison region list out from
+ * scenepp_remove_body and into scenepp_tick. This way, the whole cover
+ * detection function can iterate through the collision region list without
+ * having to worry about indicies.
+ */
+void cover_detector(scenepp_t *scenepp) {
+  // loop through all bodies in the scene and consider them as candidates for
+  // being able to cover another body.
+
+  for (size_t i = 0; i < scenepp_bodies(scenepp); i++) {
+    body_t *body_i = scenepp_get_body(scenepp, i);
+    body_info_t *body_i_info = (body_info_t *)body_get_info(body_i);
+    if (body_i_info->type == PLANET) {
+      double radius_i = body_i_info->radius;
+      planet_info_t *planet_i_info = (planet_info_t *)body_i_info;
+
+      // now, loop through all bodies in the scene and consider them as
+      // candidates for being covered by body_i
+      for (size_t j = 0; j < scenepp_bodies(scenepp); j++) {
+        body_t *body_j = scenepp_get_body(scenepp, j);
+        if (!body_is_removed(body_i) && !body_is_removed(body_j) &&
+            body_i != body_j) {
+          body_info_t *body_j_info = (body_info_t *)body_get_info(body_j);
+
+          // now, compute whether body i coveres body j using their radii
+          double radius_j = body_j_info->radius;
+          double radius_diff = (radius_i - radius_j);
+          vector_t s = vec_subtract(body_get_centroid(body_i),
+                                    body_get_centroid(body_j));
+          double dist_squared = s.x * s.x + s.y * s.y;
+          if (radius_diff > 0 && dist_squared < radius_diff * radius_diff) {
+            cover_handler(scenepp, body_i, body_j, body_j_info);
+          }
+        }
+      }
+
+      // create new body and enact mass changes only if mass change is nonzero.
+      if (planet_i_info->mass_to_add > PELLET_MASS / 2) {
+        planet_update_mass(scenepp, body_i);
+      }
+    }
+  }
+}
+
+void player_respawn_if_needed(scenepp_t *scenepp) {
+  list_t *player_list = scenepp->player_list;
+  for (size_t i = 0; i < list_size(player_list); i++) {
+    player_t *player = list_get(player_list, i);
+    if (list_size(player->planet_list) == 0) {
+      player_spawn(scenepp, player);
+    }
+  }
+}

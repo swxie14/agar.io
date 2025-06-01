@@ -1,5 +1,7 @@
 {
     "files.associations": {
+        "*.abl": "python",
+        "*.md": "markdown",
         "math.h": "c",
         "vector.h": "c",
         "asset_cache.h": "c",
@@ -11,6 +13,9 @@
         "list.h": "c",
         "scene.h": "c",
         "color.h": "c",
-        "config.h": "c"
+        "config.h": "c",
+        "stdlib.h": "c",
+        "custom_forces.h": "c",
+        "sdl_wrapper.h": "c"
     }
 }

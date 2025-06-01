@@ -17,6 +17,7 @@ typedef struct player {
                         // (bodies) in the game beloinging to this player
   color_t player_color; // The color to which all new planets of this player
                         // should be assigned. Remains fixed throughout the game
+  vector_t *player_direction; // Unit vector of the direction to apply thrust
 } player_t;
 
 /**

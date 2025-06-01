@@ -1,14 +1,15 @@
 #ifndef __SDL_WRAPPER_H__
 #define __SDL_WRAPPER_H__
 
+#include <SDL2/SDL_image.h>
+#include <SDL2/SDL_ttf.h>
+#include <stdbool.h>
+
 #include "color.h"
 #include "list.h"
 #include "scene.h"
 #include "state.h"
 #include "vector.h"
-#include <SDL2/SDL_image.h>
-#include <SDL2/SDL_ttf.h>
-#include <stdbool.h>
 
 // Values passed to a key handler when the given arrow key is pressed
 typedef enum {
@@ -31,7 +32,7 @@ typedef enum {
   RETURN,
   SLASH,
   PERIOD,
-} arrow_key_t;
+} control_key_t;
 
 /**
  * The possible types of key events.

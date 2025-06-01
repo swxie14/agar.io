@@ -31,15 +31,6 @@ typedef struct scenepp {
 } scenepp_t;
 
 /**
- * TODO: delete? scenepp.h includes scene.h so it's probably unnecessary to
- * redefine here A function which adds some forces or impulses to bodies, e.g.
- * from collisions, gravity, or spring forces.
- * @param aux an auxiliary value that can store parameters or state
- * @param bodies a list of bodies acted upon by the force
- */
-typedef void (*force_creator_t)(void *aux, list_t *bodies);
-
-/**
  * @brief Allocates memory for an empty scenepp (including the scene,
  * player_list, and collision_list) but does not populate them with any bodies.
  *
@@ -88,9 +79,6 @@ body_t *scenepp_get_body(scenepp_t *scenepp, size_t index);
  *   player inside the scenepp's player_list
  * - Based on the body's centroid, add the body to the appropriate collision
  *   region inside the scenepp's collision region list
- * - Add a repulsive force creator between this body and all others within the
- *   player
- * - Add a stronger repulsive force creator between this body and the wall
  *
  * @param scenepp a pointer to a scenepp returned from scenepp_init()
  * @param body a pointer to the body to add to the scenepp
@@ -106,7 +94,7 @@ void scenepp_add_body(scenepp_t *scenepp, body_t *body);
  *   also remove all force creators acting on that body.
  * - Based on the body's info's player_ID, perform a linear search through the
  *   appropriate player inside the scenepp's player_list and remove the pointer
- *   of the body from the player_list
+ *   of the body from the player's planet_list.
  * - Based on the body's centroid, perform a linear search through the
  *   appropriate collision region inside the scenepp's collision region list and
  *   remove the pointer of the body from the collision region list
@@ -146,12 +134,8 @@ void scenepp_add_force_creator(scenepp_t *scenepp,
  *      the scene along with any force creators acting on them.
  * - Loop through all planets in the player_list, moving them if required to a
  *   different collision region based on their new centroid.
- * - Loop through all planets in the player_list, detecting whether they fully
- *   cover any other bodies, taking advantage of the collision region list
- *    - If a pellet is covered, eat_handler is called
- *    - If the planet of another player is covered, devour_handler is called
- *    - If the planet of the same player is covered, recombine_handler is called
- *    - If a virus is covered, virus_handler is called
+ * TODO: change this to also take in current_time so that recombine_time can
+ * be compared to it
  *
  * @param scenepp a pointer to a scenepp returned from scenepp_init()
  * @param dt the time elapsed since the last tick, in seconds

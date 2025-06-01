@@ -41,6 +41,9 @@ typedef struct planet_info {
                               // position within the scenepp's player_list
   double recombination_timer; // A timer that counts down. Recombination is only
                               // allowed when timer is 0
+  double mass_to_add;         // Used to store all mass increases such that
+                              // the mass only needs to be changed once per
+                              // frame
 } planet_info_t;
 
 /**

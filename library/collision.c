@@ -1,9 +1,9 @@
-#include "collision.h"
-#include "body.h"
-
 #include <assert.h>
 #include <math.h>
 #include <stdlib.h>
+
+#include "body.h"
+#include "collision.h"
 
 /**
  * Returns a list of vectors representing the edges of a shape.
