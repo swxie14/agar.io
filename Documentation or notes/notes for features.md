@@ -6,6 +6,7 @@ The overall program architecture is this. Every frame, emscripten main ensures t
 The only difference between players and bots are in the move, split, and eject features, in that for a player those features are triggered by keys, while for a bot those features are triggered by an algorithm based on current state and surroundings etc.
 
 
+
 ## Program architecture
 ### Three detection functions
 These detection function are run every frame. When an event is detected, they call the appropriate handler function
