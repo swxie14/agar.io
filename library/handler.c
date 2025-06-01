@@ -161,8 +161,6 @@ typedef struct planet_update {
 
 void covering_detection(scenepp_t *scenepp) {
 
-  
-
   // TODO: change to while loop (num_bodies changes)
   size_t k = 0; // scene body index (TODO: change to collision region index)
   while (k < scenepp_bodies(scenepp)) {
@@ -181,45 +179,44 @@ void covering_detection(scenepp_t *scenepp) {
   }
 
   // loop over every player
-  for(size_t i = 0; i < list_size(scenepp->player_list); i++){
+  for (size_t i = 0; i < list_size(scenepp->player_list); i++) {
     list_t *player_list = scenepp->player_list;
     player_t *player = (player_t *)list_get(player_list, i);
     list_t *planet_list = player->planet_list;
 
-    
     // recombine and virus affects j
-      // recombine reduces removes a planet from the planet_list, which could either be before or after the current planet in index
-      // virus adds a few planets to the end of the planet_list
+    // recombine reduces removes a planet from the planet_list, which could
+    // either be before or after the current planet in index virus adds a few
+    // planets to the end of the planet_list
     // eat and devour and virus affect k
-      // eat reduces the number of bodies in the scene by 1
-      // devour reduces the number of bodies 
-    
+    // eat reduces the number of bodies in the scene by 1
+    // devour reduces the number of bodies
+
     // loop over every planet
-    for (size_t j = 0; j < list_size(planet_list); j++){
-  
-      // loop over every other body in the scene (TODO: change to collision region)
+    for (size_t j = 0; j < list_size(planet_list); j++) {
+
+      // loop over every other body in the scene (TODO: change to collision
+      // region)
       size_t k = 0; // scene body index (TODO: change to collision region index)
       while (k < scenepp_bodies(scenepp)) {
         // regarding the following line:
-            // must get planet pointer inside the inner most loop because planet_set_mass deletes the old one
-            // TODO: fix once there's recombining
-            // (whether to increment j will depend on whether the recombined planet was before or after this
-            // planet in the planet_list)
-        body_t *planet = (body_t *)list_get(planet_list, j);    
+        // must get planet pointer inside the inner most loop because
+        // planet_set_mass deletes the old one
+        // TODO: fix once there's recombining
+        // (whether to increment j will depend on whether the recombined planet
+        // was before or after this planet in the planet_list)
+        body_t *planet = (body_t *)list_get(planet_list, j);
         body_t *body = scenepp_get_body(scenepp, k);
         body_info_t *body_info = (body_info_t *)body_get_info(body);
         // TODO: move cover detection to here instead of consumer?
         if (body_info->type == PELLET) {
           eat_handler(scenepp, planet00, body);
-        }
-        else if(devour) {
+        } else if (devour) {
 
-        }
-        else{
+        } else {
           k++;
         }
         // TODO: Devour Detection
-        
       }
     }
   }
