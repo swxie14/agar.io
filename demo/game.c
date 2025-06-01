@@ -114,7 +114,7 @@ bool emscripten_main(state_t *state) {
   // apply player movement controls
   user_movement_updater(state);
 
-  //eat, devour, recombine
+  // eat, devour, recombine
   covering_detection(state->scenepp);
 
   // update scenepp

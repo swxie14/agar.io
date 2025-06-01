@@ -3,14 +3,14 @@
 
 #include "body.h"
 #include "config.h"
+#include "custom_forces.h"
 #include "handler.h"
+#include "list.h"
 #include "math.h"
 #include "player.h"
 #include "scenepp.h"
 #include "util.h"
 #include "vector.h"
-#include "list.h"
-#include "custom_forces.h"
 
 // to be called on any key press
 void on_key(char key, key_event_type_t type, double held_time, state_t *state) {
@@ -112,11 +112,11 @@ void planet_set_mass(scenepp_t *scenepp, body_t *planet, double new_mass) {
     double radius = mass_to_radius(new_mass);
     double recombination_timer = planet_info->recombination_timer;
     vector_t planet_centroid = body_get_centroid(planet);
-    
+
     // Marks the body for removal from scenepp;
     scenepp_remove_body(scenepp, planet);
 
-    //makes new body
+    // makes new body
     list_t *circle_shape = make_circle(planet_centroid, radius);
     // make the info
     body_info_t base_info = {.type = PLANET, .radius = radius};
@@ -126,15 +126,14 @@ void planet_set_mass(scenepp_t *scenepp, body_t *planet, double new_mass) {
     new_planet_info->recombination_timer = recombination_timer;
     player_t *player = (player_t *)list_get(scenepp->player_list, player_id);
 
-    // make the body 
-    body_t *new_planet = body_init_with_info(circle_shape, new_mass,
-                                        player->player_color, new_planet_info, free);
+    // make the body
+    body_t *new_planet = body_init_with_info(
+        circle_shape, new_mass, player->player_color, new_planet_info, free);
     create_thrust(scenepp, player->player_direction, new_planet);
     create_modified_drag(scenepp, new_planet);
     create_wall_repulsion(scenepp, new_planet);
 
     scenepp_add_body(scenepp, new_planet);
-    
   }
 }
 
@@ -157,7 +156,7 @@ bool consumer(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
 
   if (diff_len < (consumer_radius - consumed_radius)) {
     printf("PELLET DETECTED\n");
-    planet_set_mass(scenepp, consumer, consumer_mass+consumed_mass);
+    planet_set_mass(scenepp, consumer, consumer_mass + consumed_mass);
     scenepp_remove_body(scenepp, consumed);
     return true;
   }
@@ -168,8 +167,8 @@ bool eat_handler(scenepp_t *scenepp, body_t *planet, body_t *pellet) {
   return consumer(scenepp, planet, pellet);
 }
 
-void covering_detection(scenepp_t *scenepp){
-  //Pellet Eating Detection
+void covering_detection(scenepp_t *scenepp) {
+  // Pellet Eating Detection
   size_t num_bodies = scenepp_bodies(scenepp);
 
   list_t *player_list = scenepp->player_list;
@@ -177,34 +176,32 @@ void covering_detection(scenepp_t *scenepp){
   list_t *planet_list = player->planet_list;
   body_t *planet = (body_t *)list_get(planet_list, 0);
 
-
-  for(size_t k = 0; k < num_bodies; k++){
+  for (size_t k = 0; k < num_bodies; k++) {
     body_t *body = scenepp_get_body(scenepp, k);
     body_info_t *body_info = (body_info_t *)body_get_info(body);
-    
-    if(!body_is_removed(body) && body_info->type == PELLET){
+
+    if (!body_is_removed(body) && body_info->type == PELLET) {
       eat_handler(scenepp, planet, body);
     }
   }
 
   // for(size_t i = 0; i < NUM_PLAYERS; i++){
 
-
   //   size_t num_planets = list_size(planet_list);
   //   for(size_t j = 0; j < num_planets; j++){
   //     body_t *planet = (body_t *)list_get(planet_list, j);
 
-
   //     for(size_t k = 0; k < num_bodies; k++){
   //       body_t *body = scenepp_get_body(scenepp, k);
   //       body_info_t *body_info = (body_info_t *)body_get_info(body);
-  //       if(!body_is_removed(body) && body_info->type == PELLET && eat_handler(scenepp, planet, body)){
+  //       if(!body_is_removed(body) && body_info->type == PELLET &&
+  //       eat_handler(scenepp, planet, body)){
   //         break;
   //       }
   //     }
 
-  //   }   
+  //   }
   // }
 
-  //TODO: Devour Detection
+  // TODO: Devour Detection
 }
