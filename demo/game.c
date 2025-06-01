@@ -81,7 +81,6 @@ state_t *emscripten_init() {
     state->movement_key_register[i] = false;
   }
   state->clock = 0;
-  state->prev_p0p0_vel = VEC_ZERO;
 
   // Generate many random pellets
   for (size_t i = 0; i < INITIAL_PELLET_NUM; i++) {
@@ -114,6 +113,9 @@ bool emscripten_main(state_t *state) {
 
   // apply player movement controls
   user_movement_updater(state);
+
+  //eat, devour, recombine
+  covering_detection(state->scenepp);
 
   // update scenepp
   scenepp_tick(scenepp, dt);

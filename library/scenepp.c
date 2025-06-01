@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <stdio.h>
 
 #include "body.h"
 #include "config.h"
@@ -49,19 +50,27 @@ void scenepp_add_body(scenepp_t *scenepp, body_t *body) {
   body_info_t *info = (body_info_t *)body_get_info(body);
   if (info->type == PLANET) {
     size_t player_idx = ((planet_info_t *)info)->player_ID;
-    player_t *player = list_get(scenepp->player_list, player_idx);
+    player_t *player = (player_t *)list_get(scenepp->player_list, player_idx);
     list_add(player->planet_list, body);
   }
   scene_add_body(scenepp->scene, body);
 }
 
 void scenepp_remove_body(scenepp_t *scenepp, body_t *body) {
-  // First, regardless of type, label for removal from scene
-  body_remove(body);
 
   // if a planet, additional scenepp operations need to be done
   body_info_t *info = (body_info_t *)body_get_info(body);
-  if (info->type == PLANET) {
+  body_type_t type = info->type;
+  if(info->type == PLANET){
+    printf("STILL HERE?\n");
+  }
+  if(info->type == PELLET){
+    printf("YES BOY?\n");
+  }
+  // First, regardless of type, label for removal from scene
+  body_remove(body);
+
+  if (type == PLANET) {
     // remove pointer from appropriate player's planet_list
     size_t player_idx = ((planet_info_t *)info)->player_ID;
     player_t *player = (player_t *)list_get(scenepp->player_list, player_idx);

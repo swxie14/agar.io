@@ -28,6 +28,7 @@ void new_pellet_handler(scenepp_t *scenepp);
 /**
  * Updates the player_direction of the users based onthe movement_key_register
  * within the scene
+ * TODO: move to another file?
  */
 void user_movement_updater(state_t *state);
 
@@ -35,6 +36,12 @@ void user_movement_updater(state_t *state);
  * Updates the player's mass based on pellets consumed 
  * 
  */
-void eat_handler(scenepp_t *scenepp, body_t *planet, body_t *pellet);
+bool eat_handler(scenepp_t *scenepp, body_t *planet, body_t *pellet);
 
+
+/**
+ * Handles Eat, Devour, and Recombine
+ * TODO: move to another file
+ */
+void covering_detection(scenepp_t *scenepp);
 #endif // #ifndef __HANDLER_H__
