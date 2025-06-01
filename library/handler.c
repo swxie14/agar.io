@@ -130,7 +130,6 @@ void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
                body_get_centroid(planet), body_get_velocity(planet));
 
   // mark the old one for removal
-  printf("removing planet with old mass\n");
   scenepp_remove_body(scenepp, planet);
 }
 
@@ -142,7 +141,6 @@ void consume(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
   double consumed_mass = body_get_mass(consumed);
   planet_info_t *consumer_info = (planet_info_t *)body_get_info(consumer);
   consumer_info->mass_to_add += consumed_mass;
-  printf("removing consumed body\n");
   scenepp_remove_body(scenepp, consumed);
 }
 
@@ -172,8 +170,6 @@ void cover_handler(scenepp_t *scenepp, body_t *consumer, body_t *consumed,
       // recombine
     } else {
       // devour
-      printf("player %zu is about to devour player %zu\n",
-             consumer_planet_info->player_ID, consumed_planet_info->player_ID);
       consume(scenepp, consumer, consumed);
     }
     break;
