@@ -146,11 +146,11 @@ void consume(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
 
 /**
  * A switch statement wrapper that calls the appropriate handler function based
- * on the type/player of the consumed body. Note that the handler functions
- * called by this function will mark the consumed as removed and will add to the
+ * on the type/player of the consumed body.
+ * 
+ * Note that the handler functions called by this function will mark the consumed as removed and will add to the
  * consumer's info's mass_to_add but will not actually call planet_update_mass.
- * It is the responsibility of cover_detector to actually call
- * planet_update_mass on  body_i once it has finished looping through all the
+ * It is the responsibility of cover_detector to actually call planet_update_mass on body_i once it has finished looping through all the
  * body_j.
  */
 void cover_handler(scenepp_t *scenepp, body_t *consumer, body_t *consumed,

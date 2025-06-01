@@ -38,14 +38,11 @@ void user_movement_updater(state_t *state);
  *
  * This function loops over all the bodies within the scenepp, focusing only on
  * the planets, and, with a second loop, detects whether they completely cover
- * any of the other bodies. If so, the appropriate handler function is called.
- *
+ * any of the other bodies. If so, the appropriate handling is performed. Note
+ * that any removed bodies (including those whose mass and thus radius have
+ * increased) still remain in the scene until the next call of scenepp_tick.
  */
 void cover_detector(scenepp_t *scenepp);
 
-// /**
-//  * Handles Eat, Devour, and Recombine
-//  * TODO: move to another file
-//  */
-// void covering_detection(scenepp_t *scenepp);
+
 #endif // #ifndef __HANDLER_H__
