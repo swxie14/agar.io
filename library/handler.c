@@ -141,7 +141,7 @@ void consumer(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
 
   if (diff_len < (consumer_radius - consumed_radius)) {
     printf("PELLET DETECTED\n");
-    // planet_set_mass(scenepp, consumer, consumer_mass + consumed_mass);
+    planet_set_mass(scenepp, consumer, consumer_mass + consumed_mass);
     scenepp_remove_body(scenepp, consumed);
   }
 }
