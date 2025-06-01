@@ -33,13 +33,13 @@ void new_pellet_handler(scenepp_t *scenepp);
 void user_movement_updater(state_t *state);
 
 /**
- * @brief detects all coverings of planets over other bodies and calls the 
+ * @brief detects all coverings of planets over other bodies and calls the
  * appropriate handler functions.
- * 
+ *
  * This function loops over all the bodies within the scenepp, focusing only on
  * the planets, and, with a second loop, detects whether they completely cover
  * any of the other bodies. If so, the appropriate handler function is called.
- * 
+ *
  */
 void cover_detector(scenepp_t *scenepp);
 

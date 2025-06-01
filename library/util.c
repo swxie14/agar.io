@@ -27,8 +27,8 @@ list_t *make_circle(vector_t center, double radius) {
 }
 
 void planet_spawn(scenepp_t *scenepp, double mass, size_t player_ID,
-                  double recombination_timer, double mass_to_add, color_t color, vector_t pos,
-                  vector_t vel) {
+                  double recombination_timer, double mass_to_add, color_t color,
+                  vector_t pos, vector_t vel) {
   // make the circular shape
   // (the list_t of vector are centered around {0,0}, but once they're put
   // into a body we will use body_set_centroid to move the whole body around);

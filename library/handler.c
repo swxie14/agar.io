@@ -100,11 +100,13 @@ void user_movement_updater(state_t *state) {
 /**
  * @brief Updates the planet's mass and radius according to the planet's info's
  * mass_to_add field.
- * 
- * Since the shape of a body cannot be editted, this function spawns a new planet with the exact same parameters as the original one and 
- * adds it to the scenepp (which therefore positions the new one at the end of the scene, player_list, and collision region list).
- * This function then calls scenepp_remove_body on the original one. Note that the body
- * doesn't get removed from the scene until scenepp_tick.
+ *
+ * Since the shape of a body cannot be editted, this function spawns a new
+ * planet with the exact same parameters as the original one and adds it to the
+ * scenepp (which therefore positions the new one at the end of the scene,
+ * player_list, and collision region list). This function then calls
+ * scenepp_remove_body on the original one. Note that the body doesn't get
+ * removed from the scene until scenepp_tick.
  *
  * @param planet the body_t representing the planet
  * @param new_mass the new mass to set for the planet
@@ -144,29 +146,31 @@ void consume(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
 
 /**
  * A switch statement wrapper that calls the appropriate handler function based
- * on the type/player of the consumed body. Note that the handler functions 
+ * on the type/player of the consumed body. Note that the handler functions
  * called by this function will mark the consumed as removed and will add to the
  * consumer's info's mass_to_add but will not actually call planet_update_mass.
- * It is the responsibility of cover_detector to actually call 
- * planet_update_mass on  body_i once it has finished looping through all the 
+ * It is the responsibility of cover_detector to actually call
+ * planet_update_mass on  body_i once it has finished looping through all the
  * body_j.
  */
-void cover_handler(scenepp_t *scenepp, body_t *consumer, body_t *consumed, body_info_t *consumed_info) {
-  switch (consumed_info->type){
+void cover_handler(scenepp_t *scenepp, body_t *consumer, body_t *consumed,
+                   body_info_t *consumed_info) {
+  switch (consumed_info->type) {
   case PELLET: {
     // eat
     consume(scenepp, consumer, consumed);
     break;
   }
   case PLANET: {
-    planet_info_t *consumer_planet_info = (planet_info_t *)body_get_info(consumer);
+    planet_info_t *consumer_planet_info =
+        (planet_info_t *)body_get_info(consumer);
     planet_info_t *consumed_planet_info = (planet_info_t *)consumed_info;
     if (consumer_planet_info->player_ID == consumed_planet_info->player_ID) {
       // recombine
-    }
-    else {
+    } else {
       // devour
-      printf("player %zu is about to devour player %zu\n", consumer_planet_info->player_ID, consumed_planet_info->player_ID);
+      printf("player %zu is about to devour player %zu\n",
+             consumer_planet_info->player_ID, consumed_planet_info->player_ID);
       consume(scenepp, consumer, consumed);
     }
     break;
@@ -179,16 +183,18 @@ void cover_handler(scenepp_t *scenepp, body_t *consumer, body_t *consumed, body_
   }
   }
 }
-  
+
 /**
- * TODO: when implementing collision list, move the actual removal of body pointers from planet_list and collison region list out from 
- * scenepp_remove_body and into scenepp_tick. This way, the whole cover detection function can iterate through the collision region list
- * without having to worry about indicies.
+ * TODO: when implementing collision list, move the actual removal of body
+ * pointers from planet_list and collison region list out from
+ * scenepp_remove_body and into scenepp_tick. This way, the whole cover
+ * detection function can iterate through the collision region list without
+ * having to worry about indicies.
  */
 void cover_detector(scenepp_t *scenepp) {
   // loop through all bodies in the scene and consider them as candidates for
   // being able to cover another body.
-  
+
   for (size_t i = 0; i < scenepp_bodies(scenepp); i++) {
     body_t *body_i = scenepp_get_body(scenepp, i);
     body_info_t *body_i_info = (body_info_t *)body_get_info(body_i);
@@ -200,7 +206,8 @@ void cover_detector(scenepp_t *scenepp) {
       // candidates for being covered by body_i
       for (size_t j = 0; j < scenepp_bodies(scenepp); j++) {
         body_t *body_j = scenepp_get_body(scenepp, j);
-        if (!body_is_removed(body_i) && !body_is_removed(body_j) && body_i != body_j) {
+        if (!body_is_removed(body_i) && !body_is_removed(body_j) &&
+            body_i != body_j) {
           body_info_t *body_j_info = (body_info_t *)body_get_info(body_j);
 
           // now, compute whether body i coveres body j using their radii
@@ -215,7 +222,7 @@ void cover_detector(scenepp_t *scenepp) {
           }
         }
       }
-      
+
       // create new body and enact mass changes only if mass change is nonzero.
       if (planet_i_info->mass_to_add > PELLET_MASS / 2) {
         planet_update_mass(scenepp, body_i);
