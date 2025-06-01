@@ -46,7 +46,7 @@ void scenepp_add_body(scenepp_t *scenepp, body_t *body) {
 void scenepp_remove_body(scenepp_t *scenepp, body_t *body) {
   // First, regardless of type, label for removal from scene
   body_remove(body);
-  
+
   // if a planet, search through player's planet_list to remove
   body_info_t *info = (body_info_t *)body_get_info(body);
   body_type_t type = info->type;
