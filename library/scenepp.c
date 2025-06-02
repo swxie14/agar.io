@@ -14,9 +14,15 @@ scenepp_t *scenepp_init() {
   scenepp->player_list =
       list_init(INITIAL_LIST_CAPACITY, (free_func_t)player_free);
 
-  // Generate the NUM_PLAYERS number of players
-  for (size_t i = 0; i < NUM_PLAYERS; i++) {
-    player_t *player = player_init(i, PLAYER_COLORS[i]);
+  // Generate the users
+  for (size_t i = 0; i < NUM_USERS; i++) {
+    player_t *player = player_init(i, PLAYER_COLORS[i], USER); // TODO Once add nametags get rid of PLAYER_COLORS
+    list_add(scenepp->player_list, player);
+  }
+
+  // Generate the bots
+  for (size_t i = NUM_USERS; i < NUM_PLAYERS; i++) {
+    player_t *player = player_init(i, color_get_random(), DUMB_BOT);
     list_add(scenepp->player_list, player);
   }
 
@@ -74,6 +80,31 @@ void scenepp_remove_body(scenepp_t *scenepp, body_t *body) {
   }
 
   // TODO: remove body from collision region list, regardless of body's type
+}
+
+list_t *scenepp_get_nearby_players(scenepp_t *scenepp, body_t *body) {
+  return scenepp->player_list; // TODO: implement collision region list
+}
+
+body_t *scenepp_get_nearby_pellet(scenepp_t *scenepp, body_t *body) {
+  // TODO: implement collision region list
+  // For now, just return the first pellet found in the scene
+  size_t num_bodies = scenepp_bodies(scenepp);
+  list_t *pellet_list = list_init(INITIAL_LIST_CAPACITY, NULL);
+  for (size_t i = 0; i < num_bodies; i++) {
+    body_t *candidate = scenepp_get_body(scenepp, i);
+    body_info_t *info = (body_info_t *)body_get_info(candidate);
+    if (info->type == PELLET && !body_is_removed(candidate)) {
+      list_add(pellet_list, candidate);
+    }
+  }
+  size_t num_pellets = list_size(pellet_list);
+  body_t *pellet = NULL;
+  if (num_pellets > 0) {
+    pellet = list_get(pellet_list, rand() % num_pellets);
+  }
+  list_free(pellet_list);
+  return pellet; // no pellet found
 }
 
 void scenepp_add_force_creator(scenepp_t *scenepp,

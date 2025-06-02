@@ -10,7 +10,7 @@
 #include "scenepp.h"
 #include "util.h"
 
-player_t *player_init(size_t player_ID, color_t player_color) {
+player_t *player_init(size_t player_ID, color_t player_color, player_type_t player_type) {
   player_t *player = malloc(sizeof(player_t));
   player->planet_list =
       list_init(INITIAL_LIST_CAPACITY,
@@ -24,6 +24,8 @@ player_t *player_init(size_t player_ID, color_t player_color) {
   vector_t *player_direction = malloc(sizeof(vector_t));
   *player_direction = VEC_ZERO;
   player->player_direction = player_direction;
+  player->player_type = player_type;
+  player->target = NULL; // no target by default
 
   return player;
 }

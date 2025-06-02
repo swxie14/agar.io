@@ -31,10 +31,7 @@ void new_pellet_handler(scenepp_t *scenepp) {
   body_info_t *info = malloc(sizeof(body_info_t));
   info->type = PELLET;
   info->radius = radius;
-  double red = rand_double(0, 1);
-  double green = rand_double(0, 1);
-  double blue = rand_double(0, 1);
-  color_t color = {.red = red, .green = green, .blue = blue};
+  color_t color = color_get_random();
 
   // create the pellet body and set it to a random location
   body_t *pellet =
@@ -44,7 +41,7 @@ void new_pellet_handler(scenepp_t *scenepp) {
                          rand_double(MIN.y + radius, MAX.y - radius)};
   body_set_centroid(pellet, pellet_pos);
 
-  // add to scenep
+  // add to scenepp
   scenepp_add_body(scenepp, pellet);
 }
 
@@ -67,34 +64,35 @@ void user_movement_updater(state_t *state) {
   if (len_0 > 1) {
     user0_direction = vec_multiply(1 / len_0, user0_direction);
   }
-
-  // calculate user1 direction
-  vector_t user1_direction = VEC_ZERO;
-  if ((state->movement_key_register)[UP_ARROW]) {
-    user1_direction = vec_add(user1_direction, UNIT_VEC_UP);
-  }
-  if ((state->movement_key_register)[LEFT_ARROW]) {
-    user1_direction = vec_add(user1_direction, UNIT_VEC_LEFT);
-  }
-  if ((state->movement_key_register)[DOWN_ARROW]) {
-    user1_direction = vec_add(user1_direction, UNIT_VEC_DOWN);
-  }
-  if ((state->movement_key_register)[RIGHT_ARROW]) {
-    user1_direction = vec_add(user1_direction, UNIT_VEC_RIGHT);
-  }
-  double len_1 = vec_get_length(user1_direction);
-  if (len_1 > 1) {
-    user1_direction = vec_multiply(1 / len_1, user1_direction);
-  }
-
   // save user0 direction
   list_t *player_list = state->scenepp->player_list;
   player_t *player0 = list_get(player_list, 0);
   *(player0->player_direction) = user0_direction;
 
-  // save user1 direction
-  player_t *player1 = list_get(player_list, 1);
-  *(player1->player_direction) = user1_direction;
+  // calculate user1 direction
+  if (NUM_USERS == 2) {
+    vector_t user1_direction = VEC_ZERO;
+    if ((state->movement_key_register)[UP_ARROW]) {
+      user1_direction = vec_add(user1_direction, UNIT_VEC_UP);
+    }
+    if ((state->movement_key_register)[LEFT_ARROW]) {
+      user1_direction = vec_add(user1_direction, UNIT_VEC_LEFT);
+    }
+    if ((state->movement_key_register)[DOWN_ARROW]) {
+      user1_direction = vec_add(user1_direction, UNIT_VEC_DOWN);
+    }
+    if ((state->movement_key_register)[RIGHT_ARROW]) {
+      user1_direction = vec_add(user1_direction, UNIT_VEC_RIGHT);
+    }
+    double len_1 = vec_get_length(user1_direction);
+    if (len_1 > 1) {
+      user1_direction = vec_multiply(1 / len_1, user1_direction);
+    }
+    // save user1 direction
+    player_t *player1 = list_get(player_list, 1);
+    *(player1->player_direction) = user1_direction;
+  }
+
 }
 
 /**
@@ -235,6 +233,64 @@ void player_respawn_if_needed(scenepp_t *scenepp) {
     player_t *player = list_get(player_list, i);
     if (list_size(player->planet_list) == 0) {
       player_spawn(scenepp, player);
+    }
+  }
+}
+
+void bot_action_generator(scenepp_t *scenepp) {
+  list_t *player_list = scenepp->player_list;
+  for (size_t i = NUM_USERS; i < NUM_PLAYERS; i++) {
+    player_t *bot = list_get(player_list, i);
+    if (list_size(bot->planet_list) == 0) {
+      // If the bot has no planets, it cannot do anything
+      continue;
+    }
+    body_t *bot_planet = list_get(bot->planet_list, 0);
+    if (bot->player_type == DUMB_BOT) {
+      if (bot->target == NULL || body_is_removed(bot->target)) {
+        list_t *nearby_players = scenepp_get_nearby_players(scenepp, bot_planet);
+        size_t num_players = list_size(nearby_players);
+        printf("Checking for nearby players for bot %zu: %zu players found\n",
+               i, num_players);
+        if (num_players != 0) {
+          // Pick a random player to target
+          size_t target_index = rand() % num_players;
+          player_t *target_player = list_get(nearby_players, target_index);
+          // Target that player if their first planet is smaller than the bot's
+          if (list_size(target_player->planet_list) > 0) {
+            body_t *target_planet = list_get((target_player)->planet_list, 0);
+            if (body_get_mass(target_planet) < body_get_mass(bot_planet)) {
+              bot->target = target_planet;
+            }
+          }
+        }
+      }
+      if (bot->target == NULL || body_is_removed(bot->target)) {
+        // If the target is too big or no nearby players, go to a nearby pellet instead
+        body_t *pellet = scenepp_get_nearby_pellet(scenepp, bot_planet);
+        if (pellet != NULL) {
+          bot->target = pellet;
+        } else {
+          // If no pellet is found, just set target to user
+          player_t *user = list_get(player_list, rand() % NUM_USERS);
+          // If the user has planets, target their first planet
+          if (list_size(user->planet_list) > 0 && !body_is_removed(list_get(user->planet_list, 0))) {
+            bot->target = list_get(user->planet_list, 0);
+          } else {
+            // If the user has no planets, don't move
+            bot->target = bot_planet;
+          }
+        }   
+      }
+      // Move towards the target
+      vector_t target_pos = body_get_centroid(bot->target);
+      vector_t bot_pos = body_get_centroid(bot_planet);
+      vector_t direction = vec_subtract(target_pos, bot_pos);
+      double len = vec_get_length(direction);
+      if (len > 0) {
+        direction = vec_multiply(1 / len, direction); // Normalize the direction
+      }
+      *(bot->player_direction) = direction; // Set new direction
     }
   }
 }
