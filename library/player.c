@@ -10,7 +10,8 @@
 #include "scenepp.h"
 #include "util.h"
 
-player_t *player_init(size_t player_ID, color_t player_color, player_type_t player_type) {
+player_t *player_init(size_t player_ID, color_t player_color,
+                      player_type_t player_type) {
   player_t *player = malloc(sizeof(player_t));
   player->planet_list =
       list_init(INITIAL_LIST_CAPACITY,

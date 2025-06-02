@@ -92,7 +92,6 @@ void user_movement_updater(state_t *state) {
     player_t *player1 = list_get(player_list, 1);
     *(player1->player_direction) = user1_direction;
   }
-
 }
 
 /**
@@ -248,7 +247,8 @@ void bot_action_generator(scenepp_t *scenepp) {
     body_t *bot_planet = list_get(bot->planet_list, 0);
     if (bot->player_type == DUMB_BOT) {
       if (bot->target == NULL || body_is_removed(bot->target)) {
-        list_t *nearby_players = scenepp_get_nearby_players(scenepp, bot_planet);
+        list_t *nearby_players =
+            scenepp_get_nearby_players(scenepp, bot_planet);
         size_t num_players = list_size(nearby_players);
         printf("Checking for nearby players for bot %zu: %zu players found\n",
                i, num_players);
@@ -266,7 +266,8 @@ void bot_action_generator(scenepp_t *scenepp) {
         }
       }
       if (bot->target == NULL || body_is_removed(bot->target)) {
-        // If the target is too big or no nearby players, go to a nearby pellet instead
+        // If the target is too big or no nearby players, go to a nearby pellet
+        // instead
         body_t *pellet = scenepp_get_nearby_pellet(scenepp, bot_planet);
         if (pellet != NULL) {
           bot->target = pellet;
@@ -274,13 +275,14 @@ void bot_action_generator(scenepp_t *scenepp) {
           // If no pellet is found, just set target to user
           player_t *user = list_get(player_list, rand() % NUM_USERS);
           // If the user has planets, target their first planet
-          if (list_size(user->planet_list) > 0 && !body_is_removed(list_get(user->planet_list, 0))) {
+          if (list_size(user->planet_list) > 0 &&
+              !body_is_removed(list_get(user->planet_list, 0))) {
             bot->target = list_get(user->planet_list, 0);
           } else {
             // If the user has no planets, don't move
             bot->target = bot_planet;
           }
-        }   
+        }
       }
       // Move towards the target
       vector_t target_pos = body_get_centroid(bot->target);

@@ -53,7 +53,7 @@ void player_respawn_if_needed(scenepp_t *scenepp);
 /**
  * Loops through all bots and determines their actions based on the current
  * state of the game. This function is called once per frame.
- * 
+ *
  * @param scenepp the scenepp containing all the players and bodies
  */
 void bot_action_generator(scenepp_t *scenepp);

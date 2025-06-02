@@ -22,7 +22,7 @@ extern const double INITIAL_RECOMBINATION_TIMER;
 
 // Player constants
 extern const size_t NUM_USERS; // Human controlled players
-extern const size_t NUM_BOTS; // Bot players
+extern const size_t NUM_BOTS;  // Bot players
 extern const size_t NUM_PLAYERS;
 extern const color_t PLAYER_0_COLOR;
 extern const color_t PLAYER_1_COLOR;

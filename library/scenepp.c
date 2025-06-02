@@ -16,7 +16,9 @@ scenepp_t *scenepp_init() {
 
   // Generate the users
   for (size_t i = 0; i < NUM_USERS; i++) {
-    player_t *player = player_init(i, PLAYER_COLORS[i], USER); // TODO Once add nametags get rid of PLAYER_COLORS
+    player_t *player =
+        player_init(i, PLAYER_COLORS[i],
+                    USER); // TODO Once add nametags get rid of PLAYER_COLORS
     list_add(scenepp->player_list, player);
   }
 

@@ -35,8 +35,9 @@ const double INITIAL_RECOMBINATION_TIMER = 0;
 
 // Player constants
 const size_t NUM_USERS = 2; // Human controlled players
-const size_t NUM_BOTS = 5; // Bot players
-const size_t NUM_PLAYERS = NUM_USERS + NUM_BOTS; // Total number of players in the game
+const size_t NUM_BOTS = 5;  // Bot players
+const size_t NUM_PLAYERS =
+    NUM_USERS + NUM_BOTS; // Total number of players in the game
 const color_t PLAYER_0_COLOR = {.red = 0.8, .green = 0.0, .blue = 0.0};
 const color_t PLAYER_1_COLOR = {.red = 0.0, .green = 0.0, .blue = 0.8};
 // TODO: suppress the error of the below line and fix the corresponding
