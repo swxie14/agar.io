@@ -116,7 +116,7 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
             vector_t current_position = body_get_centroid(current_planet);
             vector_t current_velocity = body_get_velocity(current_planet);
             vector_t current_direction = vec_normalize(current_velocity);
-            body_set_velocity(daughter_planet, vec_multiply(SPLIT_SPEED, current_direction));
+            //body_set_velocity(daughter_planet, vec_multiply(SPLIT_SPEED, current_direction));
             // need a displacement, otherwise there would be instant recombination (actually, make recombination not happen unless recombination_timer is 0?)
             body_set_centroid(daughter_planet, vec_add(current_position, vec_multiply(SPLIT_DISPLACEMENT, current_direction))); 
             

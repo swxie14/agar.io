@@ -11,6 +11,7 @@
 #include "scenepp.h"
 #include "util.h"
 #include "vector.h"
+#include "sdl_wrapper.h"
 
 // to be called on any key press
 void on_key(char key, key_event_type_t type, double held_time, state_t *state) {
@@ -18,6 +19,9 @@ void on_key(char key, key_event_type_t type, double held_time, state_t *state) {
     (state->movement_key_register)[(size_t)key] = (type == KEY_PRESSED);
   }
 
+  if((size_t)key == 8){
+    (state->movement_key_register)[(size_t)key] = (type == KEY_RELEASED);
+  }
   // TODO, call appropriate handler functions for other keys
 }
 
@@ -48,7 +52,74 @@ void new_pellet_handler(scenepp_t *scenepp) {
   scenepp_add_body(scenepp, pellet);
 }
 
+/**
+ * @brief Updates the planet's mass and radius according to the planet's info's
+ * mass_to_add field.
+ *
+ * Since the shape of a body cannot be editted, this function spawns a new
+ * planet with the exact same parameters as the original one and adds it to the
+ * scenepp (which therefore positions the new one at the end of the scene,
+ * player_list, and collision region list). This function then calls
+ * scenepp_remove_body on the original one. Note that the body doesn't get
+ * removed from the scene until scenepp_tick.
+ *
+ * @param planet the body_t representing the planet
+ * @param new_mass the new mass to set for the planet
+ * @return a pointer to the updated planet body_t
+ */
+
+//TODO: Update return value of planet_update_mass
+void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
+  body_info_t *info = (body_info_t *)body_get_info(planet);
+  if (info->type != PLANET) {
+    printf("ERROR: planet_update_mass in handler.c recevied incorrect body of "
+           "type %d\n",
+           info->type);
+    return;
+  }
+
+  planet_info_t *planet_info = (planet_info_t *)info;
+  double new_mass = body_get_mass(planet) + planet_info->mass_to_add;
+
+  // create copy of the inputted planet, except with the new mass
+  planet_spawn(scenepp, new_mass, planet_info->player_ID,
+               planet_info->recombination_timer, 0, body_get_color(planet),
+               body_get_centroid(planet), body_get_velocity(planet));
+
+  // mark the old one for removal
+  scenepp_remove_body(scenepp, planet);
+
+}
+
+void split_handler(scenepp_t *scenepp, player_t *player){
+  list_t *planet_list = player->planet_list;
+
+  //number of planets before splitting
+  size_t num_init_planets = list_size(planet_list);
+
+  //loop through initial player ilst and reduce size
+  for(size_t i = 0; i < num_init_planets; i++){
+    body_t *planet_og = list_get(planet_list, 0); //gets 0th index because planet update mass always shifts all the planets to the left
+    double planet_mass = body_get_mass(planet_og);
+    printf("%f", planet_mass);
+    planet_info_t *planet_info = body_get_info(planet_og);
+    planet_info->mass_to_add = -planet_mass/2;
+    planet_update_mass(scenepp, planet_og);
+  }
+
+  //created new body with for each original body
+  for(size_t i = 0; i < num_init_planets; i++){
+    body_t *planet_og = list_get(planet_list, i);
+    double planet_mass = body_get_mass(planet_og);
+    vector_t centroid = body_get_centroid(planet_og);
+    vector_t split_velocity = vec_multiply(400, *player->player_direction);
+    planet_spawn(scenepp, planet_mass, player->player_ID, INITIAL_RECOMBINATION_TIMER, 0, player->player_color, centroid, split_velocity);
+  }
+}
+
 void user_movement_updater(state_t *state) {
+
+
   // calculate user0 direction
   vector_t user0_direction = VEC_ZERO;
   if ((state->movement_key_register)[W]) {
@@ -95,43 +166,15 @@ void user_movement_updater(state_t *state) {
   // save user1 direction
   player_t *player1 = list_get(player_list, 1);
   *(player1->player_direction) = user1_direction;
-}
 
-/**
- * @brief Updates the planet's mass and radius according to the planet's info's
- * mass_to_add field.
- *
- * Since the shape of a body cannot be editted, this function spawns a new
- * planet with the exact same parameters as the original one and adds it to the
- * scenepp (which therefore positions the new one at the end of the scene,
- * player_list, and collision region list). This function then calls
- * scenepp_remove_body on the original one. Note that the body doesn't get
- * removed from the scene until scenepp_tick.
- *
- * @param planet the body_t representing the planet
- * @param new_mass the new mass to set for the planet
- * @return a pointer to the updated planet body_t
- */
-void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
-  body_info_t *info = (body_info_t *)body_get_info(planet);
-  if (info->type != PLANET) {
-    printf("ERROR: planet_update_mass in handler.c recevied incorrect body of "
-           "type %d\n",
-           info->type);
-    return;
+  //split
+  if ((state->movement_key_register)[SPACE_BAR]){
+    split_handler(state->scenepp, player0);
+    (state->movement_key_register)[SPACE_BAR]= false;
   }
-
-  planet_info_t *planet_info = (planet_info_t *)info;
-  double new_mass = body_get_mass(planet) + planet_info->mass_to_add;
-
-  // create copy of the inputted planet, except with the new mass
-  planet_spawn(scenepp, new_mass, planet_info->player_ID,
-               planet_info->recombination_timer, 0, body_get_color(planet),
-               body_get_centroid(planet), body_get_velocity(planet));
-
-  // mark the old one for removal
-  scenepp_remove_body(scenepp, planet);
 }
+
+
 
 /**
  * Increases the consumer's mass_to_add by an amount equal to the consumed's
@@ -214,7 +257,8 @@ void cover_detector(scenepp_t *scenepp) {
           double radius_diff = (radius_i - radius_j);
           vector_t s = vec_subtract(body_get_centroid(body_i),
                                     body_get_centroid(body_j));
-          double dist_squared = s.x * s.x + s.y * s.y;
+          double dist = vec_get_length(s);
+          double dist_squared = dist*dist;
           if (radius_diff > 0 && dist_squared < radius_diff * radius_diff) {
             cover_handler(scenepp, body_i, body_j, body_j_info);
           }
@@ -222,12 +266,15 @@ void cover_detector(scenepp_t *scenepp) {
       }
 
       // create new body and enact mass changes only if mass change is nonzero.
-      if (planet_i_info->mass_to_add > PELLET_MASS / 2) {
+      if (planet_i_info->mass_to_add > PELLET_MASS/2) {
         planet_update_mass(scenepp, body_i);
       }
     }
   }
 }
+
+
+
 
 void player_respawn_if_needed(scenepp_t *scenepp) {
   list_t *player_list = scenepp->player_list;
