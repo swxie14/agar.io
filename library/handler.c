@@ -90,13 +90,14 @@ void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
   scenepp_remove_body(scenepp, planet);
 }
 
-//ejects a body of a new mass out of the original body
-void body_eject(scenepp_t *scenepp, body_t *planet, double new_mass, vector_t direction){
+// ejects a body of a new mass out of the original body
+void body_eject(scenepp_t *scenepp, body_t *planet, double new_mass,
+                vector_t direction) {
   vector_t centroid = body_get_centroid(planet);
   vector_t split_velocity = vec_multiply(SPLIT_SPEED, direction);
   planet_info_t *planet_info = (planet_info_t *)body_get_info(planet);
   color_t planet_color = body_get_color(planet);
-  
+
   planet_spawn(scenepp, new_mass, planet_info->player_ID,
                INITIAL_RECOMBINATION_TIMER, 0, planet_color, centroid,
                split_velocity);
@@ -109,36 +110,39 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
   for (size_t i = 0; i < num_init_planets; i++) {
     body_t *body = scenepp_get_body(scenepp, i);
     body_info_t *body_info = (body_info_t *)body_get_info(body);
-    
+
     double mass = body_get_mass(body);
-    if(mass < 2*INITIAL_PLAYER_MASS){
+    if (mass < 2 * INITIAL_PLAYER_MASS) {
       continue;
     }
 
-    if(body_info->type == PLANET && (((planet_info_t *)body_info) -> player_ID) == player_ID){
+    if (body_info->type == PLANET &&
+        (((planet_info_t *)body_info)->player_ID) == player_ID) {
       vector_t planet_vel = body_get_velocity(body);
       double planet_len = vec_get_length(planet_vel);
-      planet_vel = vec_multiply(1/planet_len, planet_vel);
+      planet_vel = vec_multiply(1 / planet_len, planet_vel);
 
-      double new_mass = body_get_mass(body)/2;
+      double new_mass = body_get_mass(body) / 2;
       body_eject(scenepp, body, new_mass, planet_vel);
     }
   }
 
-  //update mass of original body with half the original mass
+  // update mass of original body with half the original mass
   for (size_t i = 0; i < num_init_planets; i++) {
     body_t *body = scenepp_get_body(scenepp, i);
     body_info_t *body_info = (body_info_t *)body_get_info(body);
 
     double mass = body_get_mass(body);
-    if(mass < 2*INITIAL_PLAYER_MASS){
+    if (mass < 2 * INITIAL_PLAYER_MASS) {
       continue;
     }
-    
-    if(body_info->type == PLANET && (((planet_info_t *)body_info) -> player_ID) == player_ID){
-      ((planet_info_t *)body_info)->mass_to_add = -body_get_mass(body)/2;
-      ((planet_info_t *)body_info)->recombination_timer = INITIAL_RECOMBINATION_TIMER;
-      planet_update_mass(scenepp, body); 
+
+    if (body_info->type == PLANET &&
+        (((planet_info_t *)body_info)->player_ID) == player_ID) {
+      ((planet_info_t *)body_info)->mass_to_add = -body_get_mass(body) / 2;
+      ((planet_info_t *)body_info)->recombination_timer =
+          INITIAL_RECOMBINATION_TIMER;
+      planet_update_mass(scenepp, body);
     }
   }
 }
