@@ -88,7 +88,5 @@ void create_wall_repulsion(scenepp_t *scenepp, body_t *body) {
                             NULL);
 }
 
-//TODO: Forces after splitting
-void player_repulsion_creator(void *aux, list_t *bodies){
-  return;
-}
+// TODO: Forces after splitting
+void player_repulsion_creator(void *aux, list_t *bodies) { return; }

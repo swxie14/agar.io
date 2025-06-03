@@ -48,7 +48,7 @@ const double PLAYER_ACCELERATION = 300;
 const double TERMINAL_VELOCITY_BASE = 50;
 const double TERMINAL_VELOCITY_DROPOFF = 5;
 const double WALL_REPULSION_SCALE = 200;
-//const double SPLIT_SPEED = 200;
+// const double SPLIT_SPEED = 200;
 
 // control constants
 const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users
