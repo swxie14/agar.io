@@ -29,6 +29,7 @@ const vector_t MAX = {1000, 500}; // Top right corner of the scene
 const double PELLET_MASS = 1.0;       // The fixed pellet mass
 const size_t INITIAL_PELLET_NUM = 70; // Initiasl number of pellets
 const double PELLET_RATE = 5; // Rate of pellet spawning in seconds/pellet
+const double EJECT_MASS = 10.0;
 
 // Planet constants
 const double INITIAL_RECOMBINATION_TIMER = 0;
@@ -44,7 +45,7 @@ const color_t PLAYER_0_COLOR = {.red = 0.8, .green = 0.0, .blue = 0.0};
 const color_t PLAYER_1_COLOR = {.red = 0.0, .green = 0.0, .blue = 0.8};
 // TODO: suppress the error of the below line and fix the corresponding
 //       definition in config.h
-const color_t PLAYER_COLORS[NUM_PLAYERS] = {PLAYER_0_COLOR, PLAYER_1_COLOR};
+const color_t PLAYER_COLORS[2] = {PLAYER_0_COLOR, PLAYER_1_COLOR};
 const double INITIAL_PLAYER_MASS =
     10; // The initial mass of the singular planet when a player spawns
 
@@ -56,7 +57,8 @@ const double WALL_REPULSION_SCALE = 200;
 const double SPLIT_SPEED = 400;
 
 // control constants
-const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users
+const size_t NUM_MOVEMENT_KEYS = 8; //number of movement keys
+const size_t NUM_KEYS = 16; // The number of keys that have functionality
 
 // Additional constants
 const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for all lists
@@ -85,10 +87,9 @@ state_t *emscripten_init() {
   state->scenepp = scenepp;
   state->pellet_timer = 0;
   state->virus_timer = 0;
-  for (size_t i = 0; i < NUM_MOVEMENT_KEYS; i++) {
+  for (size_t i = 0; i < NUM_KEYS; i++) {
     state->movement_key_register[i] = false;
   }
-  state->movement_key_register[NUM_MOVEMENT_KEYS] = false;
   state->clock = 0;
 
   // Generate many random pellets
@@ -136,7 +137,7 @@ bool emscripten_main(state_t *state) {
     }
   }
   // apply player movement controls
-  user_movement_updater(state);
+  user_key_updater(state);
 
   // eat, devour, recombine, virus
   cover_detector(state->scenepp);

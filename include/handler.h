@@ -38,7 +38,7 @@ void new_virus_handler(scenepp_t *scenepp);
  * within the scene
  * TODO: move to another file?
  */
-void user_movement_updater(state_t *state);
+void user_key_updater(state_t *state);
 
 /**
  * @brief detects all coverings of planets over other bodies and calls the

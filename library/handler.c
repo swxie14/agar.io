@@ -4,6 +4,7 @@
 #include "body.h"
 #include "config.h"
 #include "custom_forces.h"
+#include "forces.h"
 #include "handler.h"
 #include "list.h"
 #include "math.h"
@@ -18,11 +19,10 @@ void on_key(char key, key_event_type_t type, double held_time, state_t *state) {
   if ((size_t)key < NUM_MOVEMENT_KEYS) {
     (state->movement_key_register)[(size_t)key] = (type == KEY_PRESSED);
   }
-
-  if ((size_t)key == 8) {
+  
+  if((size_t)key >= NUM_MOVEMENT_KEYS && (size_t)key < NUM_KEYS){
     (state->movement_key_register)[(size_t)key] = (type == KEY_RELEASED);
   }
-  // TODO, call appropriate handler functions for other keys
 }
 
 // Generate a single pellet at a random location and adds it to the scenepp.
@@ -183,7 +183,46 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
   }
 }
 
-void user_movement_updater(state_t *state) {
+void eject_handler(scenepp_t *scenepp, player_t *player){
+  size_t num_bodies = scenepp_bodies(scenepp);
+
+  for(size_t i = 0; i < num_bodies; i++){
+    body_t *planet = (body_t *)scenepp_get_body(scenepp, i);
+    double planet_mass = body_get_mass(planet);
+    body_info_t *planet_info = body_get_info(planet);
+    if(planet_info->type == PLANET && ((planet_info_t *)planet_info)->player_ID == player->player_ID && planet_mass > 3*INITIAL_PLAYER_MASS){
+      double radius = mass_to_radius(EJECT_MASS);
+      list_t *circle_shape = make_circle(VEC_ZERO, radius);
+
+      // make appropriate info and color for the pellet
+      body_info_t *info = malloc(sizeof(body_info_t));
+      info->type = PELLET;
+      info->radius = radius;
+      body_t *pellet =
+          body_init_with_info(circle_shape, EJECT_MASS, player->player_color, info, free);
+
+
+      vector_t velocity = body_get_velocity(planet);
+      double len = vec_get_length(velocity);
+      vector_t unit_velocity = vec_multiply(1/len, velocity); // Eject Speed should be > Split Speed
+      vector_t eject_velocity = vec_multiply(300, unit_velocity);
+      body_set_velocity(pellet, eject_velocity);
+
+      vector_t planet_centroid = body_get_centroid(planet);
+      vector_t eject_direction= vec_multiply(radius, unit_velocity);
+      vector_t eject_disp = vec_add(planet_centroid, eject_direction);
+      body_set_centroid(pellet, eject_disp);
+
+      scenepp_add_body(scenepp, pellet);
+      create_drag(scenepp->scene, 20.0, pellet);
+
+      ((planet_info_t *)body_get_info(planet))->mass_to_add = -EJECT_MASS;
+      planet_update_mass(scenepp, planet);
+    }
+  }
+}
+
+void user_key_updater(state_t *state) {
 
   // calculate user0 direction
   vector_t user0_direction = VEC_ZERO;
@@ -237,6 +276,23 @@ void user_movement_updater(state_t *state) {
     split_handler(state->scenepp, player0);
     (state->movement_key_register)[SPACE_BAR] = false;
   }
+
+  if ((state->movement_key_register)[RIGHT_SHIFT]) {
+    split_handler(state->scenepp, player1);
+    (state->movement_key_register)[RIGHT_SHIFT] = false;
+  }
+
+  //eject
+  if ((state->movement_key_register)[E]) {
+    eject_handler(state->scenepp, player0);
+    (state->movement_key_register)[E] = false;
+  }
+
+  if ((state->movement_key_register)[RETURN]) {
+    eject_handler(state->scenepp, player1);
+    (state->movement_key_register)[RETURN] = false;
+  }
+
 }
 
 /**

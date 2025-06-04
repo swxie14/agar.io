@@ -16,6 +16,7 @@ extern const vector_t MAX;
 
 // Pellet constants
 extern const double PELLET_MASS;
+extern const double EJECT_MASS;
 
 // Planet constants
 extern const double INITIAL_RECOMBINATION_TIMER;
@@ -29,7 +30,7 @@ extern const size_t MAX_VIRUS_THRESHOLD;
 extern const size_t NUM_PLAYERS;
 extern const color_t PLAYER_0_COLOR;
 extern const color_t PLAYER_1_COLOR;
-extern const color_t PLAYER_COLORS[2]; // equal to NUM_PLAYERS
+extern const color_t PLAYER_COLORS[2]; 
 extern const double INITIAL_PLAYER_MASS;
 
 // Player movement constants
@@ -41,6 +42,7 @@ extern const double SPLIT_SPEED;
 
 // control constants
 extern const size_t NUM_MOVEMENT_KEYS;
+extern const size_t NUM_KEYS;
 
 // Additional constants
 extern const double INITIAL_LIST_CAPACITY;
