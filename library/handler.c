@@ -250,8 +250,6 @@ void bot_action_generator(scenepp_t *scenepp) {
         list_t *nearby_players =
             scenepp_get_nearby_players(scenepp, bot_planet);
         size_t num_players = list_size(nearby_players);
-        printf("Checking for nearby players for bot %zu: %zu players found\n",
-               i, num_players);
         if (num_players != 0) {
           // Pick a random player to target
           size_t target_index = rand() % num_players;

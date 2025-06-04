@@ -46,7 +46,7 @@ const double INITIAL_PLAYER_MASS =
 // Player movement constants
 const double PLAYER_ACCELERATION = 300;
 const double TERMINAL_VELOCITY_BASE = 50;
-const double TERMINAL_VELOCITY_DROPOFF = 5;
+const double TERMINAL_VELOCITY_DROPOFF = 10;
 const double WALL_REPULSION_SCALE = 200;
 
 // control constants
