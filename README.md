@@ -69,7 +69,7 @@ All game controls will be from the keyboard. The controls will be as follows (Us
 ### Priority 1
 Daniel: Player control (DONE), pellet generation (DONE) \
 Samuel: Points, adjust planet radius with mass (DONE)  \
-Zach:  Dumb bots
+Zach:  Dumb bots (DONE)
 
 ### Priority 2
 Daniel: Eat ability (DONE) Recombine ability \

@@ -5,6 +5,13 @@
 #include "list.h"
 #include "scenepp.h"
 
+typedef enum {
+  USER,      // A player controlled by a user
+  DUMB_BOT,  // A player that takes random actions
+  SMART_BOT, // A player that takes actions based on the current state of the
+             // game
+} player_type_t;
+
 // The struct that acts as the elements of the player_list inside the scenepp.
 // Used to make operations involving players simpler.
 // A player can either be user controlled (user) or computer controlled (bot)
@@ -18,6 +25,10 @@ typedef struct player {
   color_t player_color; // The color to which all new planets of this player
                         // should be assigned. Remains fixed throughout the game
   vector_t *player_direction; // Unit vector of the direction to apply thrust
+  player_type_t
+      player_type; // The type of the player, e.g. user, dumb bot, smart bot
+  body_t *target;  // The body that this player is currently targeting, if any.
+                   // This is NULL for the user players
 } player_t;
 
 /**
@@ -32,8 +43,10 @@ typedef struct player {
  * @param player_ID a unique ID for the player matching its index in player_list
  * @param player_color The color to which all new planets of this player
  *                     should be assigned.
+ * @param player_type The type of the player, e.g. user, dumb bot, smart bots
  */
-player_t *player_init(size_t player_ID, color_t player_color);
+player_t *player_init(size_t player_ID, color_t player_color,
+                      player_type_t player_type);
 
 /**
  * @brief Adds a new planet to the scenepp at a random location with a

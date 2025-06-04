@@ -34,19 +34,19 @@ const double PELLET_RATE = 5; // Rate of pellet spawning in seconds/pellet
 const double INITIAL_RECOMBINATION_TIMER = 0;
 
 // Player constants
-const size_t NUM_PLAYERS = 2; // The fixed number of players
+const size_t NUM_USERS = 2; // Human controlled players
+const size_t NUM_BOTS = 5;  // Bot players
+const size_t NUM_PLAYERS =
+    NUM_USERS + NUM_BOTS; // Total number of players in the game
 const color_t PLAYER_0_COLOR = {.red = 0.8, .green = 0.0, .blue = 0.0};
 const color_t PLAYER_1_COLOR = {.red = 0.0, .green = 0.0, .blue = 0.8};
-// TODO: suppress the error of the below line and fix the corresponding
-//       definition in config.h
-const color_t PLAYER_COLORS[NUM_PLAYERS] = {PLAYER_0_COLOR, PLAYER_1_COLOR};
 const double INITIAL_PLAYER_MASS =
     10; // The initial mass of the singular planet when a player spawns
 
 // Player movement constants
 const double PLAYER_ACCELERATION = 300;
 const double TERMINAL_VELOCITY_BASE = 50;
-const double TERMINAL_VELOCITY_DROPOFF = 5;
+const double TERMINAL_VELOCITY_DROPOFF = 10;
 const double WALL_REPULSION_SCALE = 200;
 
 // control constants
@@ -117,6 +117,9 @@ bool emscripten_main(state_t *state) {
 
   // eat, devour, recombine, virus
   cover_detector(state->scenepp);
+
+  // update bots
+  bot_action_generator(scenepp);
 
   // update scenepp
   scenepp_tick(scenepp, dt);
