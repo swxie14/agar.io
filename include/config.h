@@ -20,7 +20,7 @@ extern const double PELLET_MASS;
 // Planet constants
 extern const double INITIAL_RECOMBINATION_TIMER;
 
-//Virus constants
+// Virus constants
 extern const double VIRUS_MASS;
 extern const double VIRUS_RATE;
 extern const size_t MAX_VIRUS_THRESHOLD;

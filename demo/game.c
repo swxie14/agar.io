@@ -33,7 +33,7 @@ const double PELLET_RATE = 5; // Rate of pellet spawning in seconds/pellet
 // Planet constants
 const double INITIAL_RECOMBINATION_TIMER = 0;
 
-//Virus constants
+// Virus constants
 const double VIRUS_MASS = 80.0;
 const double VIRUS_RATE = 10;
 const size_t MAX_VIRUS_THRESHOLD = 5;
@@ -122,15 +122,15 @@ bool emscripten_main(state_t *state) {
   }
 
   if (state->virus_timer >= VIRUS_RATE) {
-    size_t num_bodies =  scenepp_bodies(state->scenepp);
+    size_t num_bodies = scenepp_bodies(state->scenepp);
     size_t num_viruses = 0;
-    for(size_t i  = 0 ; i < num_bodies; i++){
+    for (size_t i = 0; i < num_bodies; i++) {
       body_t *body = scenepp_get_body(scenepp, i);
-      if(((body_info_t *)body_get_info(body))->type == VIRUS){
+      if (((body_info_t *)body_get_info(body))->type == VIRUS) {
         num_viruses++;
       }
     }
-    if(num_viruses < MAX_VIRUS_THRESHOLD){
+    if (num_viruses < MAX_VIRUS_THRESHOLD) {
       new_virus_handler(state->scenepp);
       state->virus_timer = 0;
     }

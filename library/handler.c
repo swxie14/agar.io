@@ -52,42 +52,41 @@ void new_pellet_handler(scenepp_t *scenepp) {
   scenepp_add_body(scenepp, pellet);
 }
 
+void new_virus_handler(scenepp_t *scenepp) {
+  // make circle of correct radius
+  double radius = mass_to_radius(VIRUS_MASS);
+  vector_t virus_pos = {rand_double(MIN.x + radius, MAX.x - radius),
+                        rand_double(MIN.y + radius, MAX.y - radius)};
 
-void new_virus_handler(scenepp_t *scenepp){
-    // make circle of correct radius
-    double radius = mass_to_radius(VIRUS_MASS);
-    vector_t virus_pos = {rand_double(MIN.x + radius, MAX.x - radius),
-      rand_double(MIN.y + radius, MAX.y - radius)};
+  list_t *circle_shape = make_circle(virus_pos, radius);
 
-    list_t *circle_shape = make_circle(virus_pos, radius);
-  
-    // make appropriate info and color for the pellet
-    body_info_t *info = malloc(sizeof(body_info_t));
-    info->type = VIRUS;
-    info->radius = radius;
-    color_t color = {.red = 0, .green = 1, .blue = 0};
-  
-    // create the pellet body and set it to a random location
-    body_t *virus =
-        body_init_with_info(circle_shape, VIRUS_MASS, color, info, free);
-  
-    // add to scenepp
-    scenepp_add_body(scenepp, virus);
+  // make appropriate info and color for the pellet
+  body_info_t *info = malloc(sizeof(body_info_t));
+  info->type = VIRUS;
+  info->radius = radius;
+  color_t color = {.red = 0, .green = 1, .blue = 0};
 
-    //remove any food inside the body of the virus
-    size_t num_bodies = scenepp_bodies(scenepp);
+  // create the pellet body and set it to a random location
+  body_t *virus =
+      body_init_with_info(circle_shape, VIRUS_MASS, color, info, free);
 
-    for(size_t i = 0; i < num_bodies; i++){
-      body_t *body = scenepp_get_body(scenepp, i);
-      body_info_t *body_info = (body_info_t *)body_get_info(body);
-      if(body_info->type == PELLET){
-        vector_t pellet_centroid = body_get_centroid(body);
-        vector_t diff = vec_subtract(pellet_centroid, virus_pos);
-        double dist = vec_get_length(diff);
-        if(dist < radius)
+  // add to scenepp
+  scenepp_add_body(scenepp, virus);
+
+  // remove any food inside the body of the virus
+  size_t num_bodies = scenepp_bodies(scenepp);
+
+  for (size_t i = 0; i < num_bodies; i++) {
+    body_t *body = scenepp_get_body(scenepp, i);
+    body_info_t *body_info = (body_info_t *)body_get_info(body);
+    if (body_info->type == PELLET) {
+      vector_t pellet_centroid = body_get_centroid(body);
+      vector_t diff = vec_subtract(pellet_centroid, virus_pos);
+      double dist = vec_get_length(diff);
+      if (dist < radius)
         scenepp_remove_body(scenepp, body);
-      }
     }
+  }
 }
 /**
  * @brief Updates the planet's mass and radius according to the planet's info's
@@ -251,24 +250,22 @@ void consume(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
   scenepp_remove_body(scenepp, consumed);
 }
 
-void infect(scenepp_t *scenepp, body_t *consumer){
+void infect(scenepp_t *scenepp, body_t *consumer) {
   double mass = body_get_mass(consumer);
 
-  
-  double len = vec_get_length((vector_t){.x = 1, .y =1});
+  double len = vec_get_length((vector_t){.x = 1, .y = 1});
 
   vector_t directions[] = {
-    UNIT_VEC_UP,
-    UNIT_VEC_DOWN,
-    UNIT_VEC_LEFT,
-    UNIT_VEC_RIGHT,
-    vec_multiply(1/len, vec_add(UNIT_VEC_UP, UNIT_VEC_LEFT)),
-    vec_multiply(1/len, vec_add(UNIT_VEC_UP, UNIT_VEC_RIGHT)),
-    vec_multiply(1/len, vec_add(UNIT_VEC_DOWN, UNIT_VEC_LEFT)),
-    vec_multiply(1/len, vec_add(UNIT_VEC_DOWN, UNIT_VEC_RIGHT))
-  };
-  for (size_t i = 0; i < sizeof(directions)/sizeof(directions[0]); i++) {
-      body_eject(scenepp, consumer, mass / 8, directions[i]);
+      UNIT_VEC_UP,
+      UNIT_VEC_DOWN,
+      UNIT_VEC_LEFT,
+      UNIT_VEC_RIGHT,
+      vec_multiply(1 / len, vec_add(UNIT_VEC_UP, UNIT_VEC_LEFT)),
+      vec_multiply(1 / len, vec_add(UNIT_VEC_UP, UNIT_VEC_RIGHT)),
+      vec_multiply(1 / len, vec_add(UNIT_VEC_DOWN, UNIT_VEC_LEFT)),
+      vec_multiply(1 / len, vec_add(UNIT_VEC_DOWN, UNIT_VEC_RIGHT))};
+  for (size_t i = 0; i < sizeof(directions) / sizeof(directions[0]); i++) {
+    body_eject(scenepp, consumer, mass / 8, directions[i]);
   }
   scenepp_remove_body(scenepp, consumer);
 }
@@ -352,7 +349,8 @@ void cover_detector(scenepp_t *scenepp) {
       }
 
       // create new body and enact mass changes only if mass change is nonzero.
-      if (!body_is_removed(body_i) && planet_i_info->mass_to_add > PELLET_MASS / 2) {
+      if (!body_is_removed(body_i) &&
+          planet_i_info->mass_to_add > PELLET_MASS / 2) {
         planet_update_mass(scenepp, body_i);
       }
     }

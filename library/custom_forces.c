@@ -89,11 +89,7 @@ void create_wall_repulsion(scenepp_t *scenepp, body_t *body) {
 }
 
 // TODO: Forces after splitting
-void player_repulsion_creator(void *aux, list_t *bodies) {
-  return; 
-}
+void player_repulsion_creator(void *aux, list_t *bodies) { return; }
 
-//updates recombination timer every tick
-void recombination_timer(scenepp_t *scenepp){
-
-}
+// updates recombination timer every tick
+void recombination_timer(scenepp_t *scenepp) {}
