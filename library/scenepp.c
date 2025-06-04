@@ -14,13 +14,11 @@ scenepp_t *scenepp_init() {
   scenepp->player_list =
       list_init(INITIAL_LIST_CAPACITY, (free_func_t)player_free);
 
-  // Generate the users
-  for (size_t i = 0; i < NUM_USERS; i++) {
-    player_t *player =
-        player_init(i, PLAYER_COLORS[i],
-                    USER); // TODO Once add nametags get rid of PLAYER_COLORS
-    list_add(scenepp->player_list, player);
-  }
+  // Generate the two users, each with their own color
+  player_t *player0 = player_init(0, PLAYER_0_COLOR, USER);
+  list_add(scenepp->player_list, player0);
+  player_t *player1 = player_init(1, PLAYER_1_COLOR, USER);
+  list_add(scenepp->player_list, player1);
 
   // Generate the bots
   for (size_t i = NUM_USERS; i < NUM_PLAYERS; i++) {

@@ -26,7 +26,6 @@ extern const size_t NUM_BOTS;  // Bot players
 extern const size_t NUM_PLAYERS;
 extern const color_t PLAYER_0_COLOR;
 extern const color_t PLAYER_1_COLOR;
-extern const color_t PLAYER_COLORS[];
 extern const double INITIAL_PLAYER_MASS;
 
 // Player movement constants

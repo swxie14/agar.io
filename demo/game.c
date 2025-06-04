@@ -40,9 +40,6 @@ const size_t NUM_PLAYERS =
     NUM_USERS + NUM_BOTS; // Total number of players in the game
 const color_t PLAYER_0_COLOR = {.red = 0.8, .green = 0.0, .blue = 0.0};
 const color_t PLAYER_1_COLOR = {.red = 0.0, .green = 0.0, .blue = 0.8};
-// TODO: suppress the error of the below line and fix the corresponding
-//       definition in config.h
-const color_t PLAYER_COLORS[2] = {PLAYER_0_COLOR, PLAYER_1_COLOR};
 const double INITIAL_PLAYER_MASS =
     10; // The initial mass of the singular planet when a player spawns
 
