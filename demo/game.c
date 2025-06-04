@@ -33,6 +33,11 @@ const double PELLET_RATE = 5; // Rate of pellet spawning in seconds/pellet
 // Planet constants
 const double INITIAL_RECOMBINATION_TIMER = 0;
 
+//Virus constants
+const double VIRUS_MASS = 80.0;
+const double VIRUS_RATE = 10;
+const size_t MAX_VIRUS_THRESHOLD = 5;
+
 // Player constants
 const size_t NUM_PLAYERS = 2; // The fixed number of players
 const color_t PLAYER_0_COLOR = {.red = 0.8, .green = 0.0, .blue = 0.0};
@@ -79,6 +84,7 @@ state_t *emscripten_init() {
   scenepp_t *scenepp = scenepp_init();
   state->scenepp = scenepp;
   state->pellet_timer = 0;
+  state->virus_timer = 0;
   for (size_t i = 0; i < NUM_MOVEMENT_KEYS; i++) {
     state->movement_key_register[i] = false;
   }
@@ -106,6 +112,7 @@ bool emscripten_main(state_t *state) {
   // update times
   double dt = time_since_last_tick();
   state->pellet_timer += dt;
+  state->virus_timer += dt;
   state->clock += dt;
 
   // generate new pellet if needed
@@ -114,6 +121,20 @@ bool emscripten_main(state_t *state) {
     state->pellet_timer = 0;
   }
 
+  if (state->virus_timer >= VIRUS_RATE) {
+    size_t num_bodies =  scenepp_bodies(state->scenepp);
+    size_t num_viruses = 0;
+    for(size_t i  = 0 ; i < num_bodies; i++){
+      body_t *body = scenepp_get_body(scenepp, i);
+      if(((body_info_t *)body_get_info(body))->type == VIRUS){
+        num_viruses++;
+      }
+    }
+    if(num_viruses < MAX_VIRUS_THRESHOLD){
+      new_virus_handler(state->scenepp);
+      state->virus_timer = 0;
+    }
+  }
   // apply player movement controls
   user_movement_updater(state);
 
