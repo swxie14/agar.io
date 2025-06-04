@@ -57,7 +57,7 @@ const double WALL_REPULSION_SCALE = 200;
 const double SPLIT_SPEED = 400;
 
 // control constants
-const size_t NUM_MOVEMENT_KEYS = 8; //number of movement keys
+const size_t NUM_MOVEMENT_KEYS = 8; // number of movement keys
 const size_t NUM_KEYS = 16; // The number of keys that have functionality
 
 // Additional constants
