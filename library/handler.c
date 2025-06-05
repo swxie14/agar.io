@@ -21,7 +21,7 @@ void on_key(char key, key_event_type_t type, double held_time, state_t *state) {
   }
 
   if ((size_t)key >= NUM_MOVEMENT_KEYS && (size_t)key < NUM_KEYS) {
-    (state->key_register)[(size_t)key] = (type == KEY_RELEASED);  
+    (state->key_register)[(size_t)key] = (type == KEY_RELEASED);
   }
 }
 
@@ -128,7 +128,7 @@ void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
 
 // ejects a planet of a new mass out of the original body
 void planet_eject(scenepp_t *scenepp, body_t *planet, double new_mass,
-                vector_t direction) {
+                  vector_t direction) {
   vector_t centroid = body_get_centroid(planet);
   vector_t split_velocity = vec_multiply(SPLIT_SPEED, direction);
   planet_info_t *planet_info = (planet_info_t *)body_get_info(planet);
@@ -209,13 +209,13 @@ void eject_handler(scenepp_t *scenepp, player_t *player) {
       if (speed == 0) {
         // TODO: make random_unit_vector in util.c and replace the below line
         // with a random vector
-        unit_velocity = (vector_t){1,0};
-      }
-      else {
+        unit_velocity = (vector_t){1, 0};
+      } else {
         unit_velocity = vec_multiply(1 / speed, velocity);
       }
-      
-      vector_t eject_velocity = vec_multiply(300, unit_velocity);   // TODO: fix magic number
+
+      vector_t eject_velocity =
+          vec_multiply(300, unit_velocity); // TODO: fix magic number
       body_set_velocity(pellet, eject_velocity);
 
       vector_t planet_centroid = body_get_centroid(planet);
@@ -224,7 +224,7 @@ void eject_handler(scenepp_t *scenepp, player_t *player) {
       body_set_centroid(pellet, eject_disp);
 
       scenepp_add_body(scenepp, pellet);
-      create_drag(scenepp->scene, 20.0, pellet);          // TODO: magic number
+      create_drag(scenepp->scene, 20.0, pellet); // TODO: magic number
 
       ((planet_info_t *)body_get_info(planet))->mass_to_add = -EJECT_MASS;
       planet_update_mass(scenepp, planet);
