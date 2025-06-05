@@ -375,3 +375,5 @@ Note: separate to the thrust, all planets are assigned a force_creator at the st
             - problem identified: picking new target does not check if body removed. Therefore, add checks for body_removed before setting it as the target
             - That seems to have fixed the issue
             - Couldnt reproduce error 2.1 after this
+
+    - Nevermind. Merged and the exact same error happens. It happens preciesly when a bot (?or player in general?) devours two bodies (? or two distict players? or one user and one bot?) at once. See my (Daniel's) video evidence from Jun 5.

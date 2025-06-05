@@ -14,6 +14,27 @@
 #include "util.h"
 #include "vector.h"
 
+/*
+handler.c function list:
+public functions:
+  on_key
+  new_pellet_handler
+  new_virus_handler
+  user_key_updater
+  cover_detector
+  player_respawn_if_needed
+  bot_action_generator
+
+private functions:
+  planet_update_mass (TODO: documentation)
+  planet_eject
+  split_handler (TODO: documentation)
+  eject_handler (TODO: documentation)
+  consume
+  infect (TODO: documentation)
+  cover_handler
+*/
+
 // to be called on any key press
 void on_key(char key, key_event_type_t type, double held_time, state_t *state) {
   if ((size_t)key < NUM_MOVEMENT_KEYS) {
@@ -283,7 +304,6 @@ void user_key_updater(state_t *state) {
   // save user1 direction
   player_t *player1 = list_get(player_list, 1);
   *(player1->player_direction) = user1_direction;
-
 
   // call key activated abilities upon the release of that key
   // split
