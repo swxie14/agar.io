@@ -461,18 +461,18 @@ void bot_action_generator(scenepp_t *scenepp) {
   for (size_t i = NUM_USERS; i < NUM_PLAYERS; i++) {
     player_t *bot = list_get(player_list, i);
 
-    // If the bot has no planets, it cannot do anything
-    if (list_size(bot->planet_list) == 0) {
-      continue;
-    }
-
     // If the target of the bot is marked for removal, make sure to not point
     // to it any further. Otherwise, accessing bot->target after it's freed by
-    // scenepp_tickwill cause a heap-use-after-free error.
+    // scenepp_tick will cause a heap-use-after-free error.
     // Since this is the only way to prevent the above issue, there must be
     // no further body removals between bot_action_generator and scenepp_tick.
     if (bot->target != NULL && body_is_removed(bot->target)) {
       bot->target = NULL;
+    }
+
+    // If the bot has no planets, it cannot do anything
+    if (list_size(bot->planet_list) == 0) {
+      continue;
     }
 
     body_t *bot_planet = list_get(bot->planet_list, 0);
