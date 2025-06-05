@@ -72,7 +72,7 @@ const vector_t UNIT_VEC_RIGHT = {1, 0};
 /**
  * Initialises the game of agario, storing all objects in the returned state_t.
  * Performs, in order: sdl_init, scenepp_init, state->time init,
- * state->movement_key_register init, pellets init (makes various pellets
+ * state->key_register init, pellets init (makes various pellets
  * at random locations), player spawn (makes one planet per player at a random
  * location).
  */
@@ -88,7 +88,7 @@ state_t *emscripten_init() {
   state->pellet_timer = 0;
   state->virus_timer = 0;
   for (size_t i = 0; i < NUM_KEYS; i++) {
-    state->movement_key_register[i] = false;
+    state->key_register[i] = false;
   }
   state->clock = 0;
 

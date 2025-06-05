@@ -17,11 +17,11 @@
 // to be called on any key press
 void on_key(char key, key_event_type_t type, double held_time, state_t *state) {
   if ((size_t)key < NUM_MOVEMENT_KEYS) {
-    (state->movement_key_register)[(size_t)key] = (type == KEY_PRESSED);
+    (state->key_register)[(size_t)key] = (type == KEY_PRESSED);
   }
 
   if ((size_t)key >= NUM_MOVEMENT_KEYS && (size_t)key < NUM_KEYS) {
-    (state->movement_key_register)[(size_t)key] = (type == KEY_RELEASED);
+    (state->key_register)[(size_t)key] = (type == KEY_RELEASED);  
   }
 }
 
@@ -126,8 +126,8 @@ void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
   scenepp_remove_body(scenepp, planet);
 }
 
-// ejects a body of a new mass out of the original body
-void body_eject(scenepp_t *scenepp, body_t *planet, double new_mass,
+// ejects a planet of a new mass out of the original body
+void planet_eject(scenepp_t *scenepp, body_t *planet, double new_mass,
                 vector_t direction) {
   vector_t centroid = body_get_centroid(planet);
   vector_t split_velocity = vec_multiply(SPLIT_SPEED, direction);
@@ -159,7 +159,7 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
       planet_vel = vec_multiply(1 / planet_len, planet_vel);
 
       double new_mass = body_get_mass(body) / 2;
-      body_eject(scenepp, body, new_mass, planet_vel);
+      planet_eject(scenepp, body, new_mass, planet_vel);
     }
   }
 
@@ -204,10 +204,18 @@ void eject_handler(scenepp_t *scenepp, player_t *player) {
                                            player->player_color, info, free);
 
       vector_t velocity = body_get_velocity(planet);
-      double len = vec_get_length(velocity);
-      vector_t unit_velocity = vec_multiply(
-          1 / len, velocity); // Eject Speed should be > Split Speed
-      vector_t eject_velocity = vec_multiply(300, unit_velocity);
+      double speed = vec_get_length(velocity);
+      vector_t unit_velocity;
+      if (speed == 0) {
+        // TODO: make random_unit_vector in util.c and replace the below line
+        // with a random vector
+        unit_velocity = (vector_t){1,0};
+      }
+      else {
+        unit_velocity = vec_multiply(1 / speed, velocity);
+      }
+      
+      vector_t eject_velocity = vec_multiply(300, unit_velocity);   // TODO: fix magic number
       body_set_velocity(pellet, eject_velocity);
 
       vector_t planet_centroid = body_get_centroid(planet);
@@ -216,7 +224,7 @@ void eject_handler(scenepp_t *scenepp, player_t *player) {
       body_set_centroid(pellet, eject_disp);
 
       scenepp_add_body(scenepp, pellet);
-      create_drag(scenepp->scene, 20.0, pellet);
+      create_drag(scenepp->scene, 20.0, pellet);          // TODO: magic number
 
       ((planet_info_t *)body_get_info(planet))->mass_to_add = -EJECT_MASS;
       planet_update_mass(scenepp, planet);
@@ -228,16 +236,16 @@ void user_key_updater(state_t *state) {
 
   // calculate user0 direction
   vector_t user0_direction = VEC_ZERO;
-  if ((state->movement_key_register)[W]) {
+  if ((state->key_register)[W]) {
     user0_direction = vec_add(user0_direction, UNIT_VEC_UP);
   }
-  if ((state->movement_key_register)[A]) {
+  if ((state->key_register)[A]) {
     user0_direction = vec_add(user0_direction, UNIT_VEC_LEFT);
   }
-  if ((state->movement_key_register)[S]) {
+  if ((state->key_register)[S]) {
     user0_direction = vec_add(user0_direction, UNIT_VEC_DOWN);
   }
-  if ((state->movement_key_register)[D]) {
+  if ((state->key_register)[D]) {
     user0_direction = vec_add(user0_direction, UNIT_VEC_RIGHT);
   }
   double len_0 = vec_get_length(user0_direction);
@@ -247,16 +255,16 @@ void user_key_updater(state_t *state) {
 
   // calculate user1 direction
   vector_t user1_direction = VEC_ZERO;
-  if ((state->movement_key_register)[UP_ARROW]) {
+  if ((state->key_register)[UP_ARROW]) {
     user1_direction = vec_add(user1_direction, UNIT_VEC_UP);
   }
-  if ((state->movement_key_register)[LEFT_ARROW]) {
+  if ((state->key_register)[LEFT_ARROW]) {
     user1_direction = vec_add(user1_direction, UNIT_VEC_LEFT);
   }
-  if ((state->movement_key_register)[DOWN_ARROW]) {
+  if ((state->key_register)[DOWN_ARROW]) {
     user1_direction = vec_add(user1_direction, UNIT_VEC_DOWN);
   }
-  if ((state->movement_key_register)[RIGHT_ARROW]) {
+  if ((state->key_register)[RIGHT_ARROW]) {
     user1_direction = vec_add(user1_direction, UNIT_VEC_RIGHT);
   }
   double len_1 = vec_get_length(user1_direction);
@@ -273,26 +281,27 @@ void user_key_updater(state_t *state) {
   player_t *player1 = list_get(player_list, 1);
   *(player1->player_direction) = user1_direction;
 
+  // call key activated abilities upon the release of that key
   // split
-  if ((state->movement_key_register)[SPACE_BAR]) {
+  if ((state->key_register)[SPACE_BAR]) {
     split_handler(state->scenepp, player0);
-    (state->movement_key_register)[SPACE_BAR] = false;
+    (state->key_register)[SPACE_BAR] = false;
   }
 
-  if ((state->movement_key_register)[RIGHT_SHIFT]) {
+  if ((state->key_register)[RIGHT_SHIFT]) {
     split_handler(state->scenepp, player1);
-    (state->movement_key_register)[RIGHT_SHIFT] = false;
+    (state->key_register)[RIGHT_SHIFT] = false;
   }
 
   // eject
-  if ((state->movement_key_register)[E]) {
+  if ((state->key_register)[E]) {
     eject_handler(state->scenepp, player0);
-    (state->movement_key_register)[E] = false;
+    (state->key_register)[E] = false;
   }
 
-  if ((state->movement_key_register)[RETURN]) {
+  if ((state->key_register)[RETURN]) {
     eject_handler(state->scenepp, player1);
-    (state->movement_key_register)[RETURN] = false;
+    (state->key_register)[RETURN] = false;
   }
 }
 
@@ -322,7 +331,7 @@ void infect(scenepp_t *scenepp, body_t *consumer) {
       vec_multiply(1 / len, vec_add(UNIT_VEC_DOWN, UNIT_VEC_LEFT)),
       vec_multiply(1 / len, vec_add(UNIT_VEC_DOWN, UNIT_VEC_RIGHT))};
   for (size_t i = 0; i < sizeof(directions) / sizeof(directions[0]); i++) {
-    body_eject(scenepp, consumer, mass / 8, directions[i]);
+    planet_eject(scenepp, consumer, mass / 8, directions[i]);
   }
   scenepp_remove_body(scenepp, consumer);
 }
@@ -397,8 +406,7 @@ void cover_detector(scenepp_t *scenepp) {
           double radius_diff = (radius_i - radius_j);
           vector_t s = vec_subtract(body_get_centroid(body_i),
                                     body_get_centroid(body_j));
-          double dist = vec_get_length(s);
-          double dist_squared = dist * dist;
+          double dist_squared = s.x * s.x + s.y * s.y;
           if (radius_diff > 0 && dist_squared < radius_diff * radius_diff) {
             cover_handler(scenepp, body_i, body_j, body_j_info);
           }

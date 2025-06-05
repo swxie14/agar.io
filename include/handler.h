@@ -7,7 +7,7 @@
 
 /**
  * Function to be called on every key event. Performs the following:
- * - If the key is a movement key, updates, the movement_key_register within
+ * - If the key is a movement key, updates, the key_register within
  *   the state
  * - Else, calls the appropriate handler function based on the key
  *
@@ -34,7 +34,7 @@ void new_pellet_handler(scenepp_t *scenepp);
 void new_virus_handler(scenepp_t *scenepp);
 
 /**
- * Updates the player_direction of the users based onthe movement_key_register
+ * Updates the player_direction of the users based onthe key_register
  * within the scene
  * TODO: move to another file?
  */
