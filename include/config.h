@@ -4,8 +4,8 @@
 #include <stddef.h>
 
 #include "color.h"
-#include "vector.h"
 #include "sdl_wrapper.h"
+#include "vector.h"
 
 // This file exists to allow constants to be accessed by various files
 // See game.c for values and meanings

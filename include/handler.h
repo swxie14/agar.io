@@ -61,8 +61,9 @@ void bot_action_generator(scenepp_t *scenepp);
 /**
  * Computes total mass of every player and updates the on-screen leaderboard
  * accordingly. This funciton is called once per frame.
- * 
- * @param leaderboard_rect - the portion of the screen that contains the leaderboard
+ *
+ * @param leaderboard_rect - the portion of the screen that contains the
+ * leaderboard
  * @param scenepp - the scenepp containing all the players and bodies
  */
 void update_leaderboard(SDL_Rect *leaderboard_rect, scenepp_t *scenepp);

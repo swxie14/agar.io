@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "asset.h"
 #include "body.h"
 #include "config.h"
 #include "custom_forces.h"
@@ -11,7 +12,6 @@
 #include "scenepp.h"
 #include "util.h"
 #include "vector.h"
-#include "asset.h"
 
 // to be called on any key press
 void on_key(char key, key_event_type_t type, double held_time, state_t *state) {
@@ -114,9 +114,10 @@ void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
   if (!body_is_removed(planet)) {
     body_info_t *info = (body_info_t *)body_get_info(planet);
     if (info->type != PLANET) {
-      printf("ERROR: planet_update_mass in handler.c recevied incorrect body of "
-            "type %d\n",
-            info->type);
+      printf(
+          "ERROR: planet_update_mass in handler.c recevied incorrect body of "
+          "type %d\n",
+          info->type);
       return;
     }
 
@@ -125,8 +126,8 @@ void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
 
     // create copy of the inputted planet, except with the new mass
     planet_spawn(scenepp, new_mass, planet_info->player_ID,
-                planet_info->recombination_timer, 0, body_get_color(planet),
-                body_get_centroid(planet), body_get_velocity(planet));
+                 planet_info->recombination_timer, 0, body_get_color(planet),
+                 body_get_centroid(planet), body_get_velocity(planet));
 
     // mark the old one for removal
     scenepp_remove_body(scenepp, planet);
@@ -224,7 +225,8 @@ void cover_detector(scenepp_t *scenepp) {
           }
         }
 
-        // create new body and enact mass changes only if mass change is nonzero.
+        // create new body and enact mass changes only if mass change is
+        // nonzero.
         if (planet_i_info->mass_to_add > PELLET_MASS / 2) {
           planet_update_mass(scenepp, body_i);
         }
@@ -305,7 +307,8 @@ void bot_action_generator(scenepp_t *scenepp) {
 int compare_players(const void *a, const void *b) {
   // Compare players based on their total mass
   // a and b are pointers to player_t*
-  // This function is used for sorting players in descending order of mass (in update_leaderboard)
+  // This function is used for sorting players in descending order of mass (in
+  // update_leaderboard)
   player_t *player_a = *(player_t **)a;
   player_t *player_b = *(player_t **)b;
   size_t mass_a = player_get_mass(player_a);
@@ -321,11 +324,12 @@ void update_leaderboard(SDL_Rect *leaderboard_rect, scenepp_t *scenepp) {
     players[i] = list_get(scenepp->player_list, i);
   }
   qsort(players, size, sizeof(player_t *), compare_players);
-  
+
   // print leaderboard
   printf("\n\n\n\n\nLeaderboard:\n");
   for (size_t i = 0; i < size; i++) {
-    printf("Player %zu: %zu\n", players[i]->player_ID, player_get_mass(players[i]));
+    printf("Player %zu: %zu\n", players[i]->player_ID,
+           player_get_mass(players[i]));
   }
   return;
 }

@@ -53,7 +53,8 @@ const double WALL_REPULSION_SCALE = 200;
 const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users
 
 // Leaderboard constants
-const vector_t LEADERBOARD_POS = {950, 400}; // Bottom Left Position of the leaderboard
+const vector_t LEADERBOARD_POS = {
+    950, 400}; // Bottom Left Position of the leaderboard
 const char *LEADERBOARD_FONT_PATH = "assets/Roboto-Regular.ttf";
 const color_t LEADERBOARD_FONT_COLOR = {0, 0, 255};
 
@@ -100,7 +101,9 @@ state_t *emscripten_init() {
   }
 
   // Set up leaderboard
-  asset_make_text(LEADERBOARD_FONT_PATH, *sdl_get_rect(MIN.x, MAX.y, MAX.x, MAX.y), "Hello World", LEADERBOARD_FONT_COLOR);
+  asset_make_text(LEADERBOARD_FONT_PATH,
+                  *sdl_get_rect(MIN.x, MAX.y, MAX.x, MAX.y), "Hello World",
+                  LEADERBOARD_FONT_COLOR);
   // state->leaderboard_rect = sdl_get_rect(MIN.x, MAX.y, MAX.x, MAX.y);
 
   return state;
