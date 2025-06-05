@@ -28,7 +28,8 @@ typedef struct player {
   player_type_t
       player_type; // The type of the player, e.g. user, dumb bot, smart bot
   body_t *target;  // The body that this player is currently targeting, if any.
-                   // This is NULL for the user players
+                   // if there is no current target, this is NULL.
+                   // Also, this is NULL for the user players
 } player_t;
 
 /**

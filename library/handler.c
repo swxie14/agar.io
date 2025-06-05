@@ -240,13 +240,24 @@ void bot_action_generator(scenepp_t *scenepp) {
   list_t *player_list = scenepp->player_list;
   for (size_t i = NUM_USERS; i < NUM_PLAYERS; i++) {
     player_t *bot = list_get(player_list, i);
+
+    // If the bot has no planets, it cannot do anything
     if (list_size(bot->planet_list) == 0) {
-      // If the bot has no planets, it cannot do anything
       continue;
     }
+
+    // If the target of the bot is marked for removal, make sure to not point
+    // to it any further. Otherwise, accessing bot->target after it's freed by 
+    // scenepp_tickwill cause a heap-use-after-free error.
+    // Since this is the only way to prevent the above issue, there must be
+    // no further body removals between bot_action_generator and scenepp_tick.
+    if (bot->target != NULL && body_is_removed(bot->target)) {
+      bot->target = NULL;
+    }
+
     body_t *bot_planet = list_get(bot->planet_list, 0);
     if (bot->player_type == DUMB_BOT) {
-      if (bot->target == NULL || body_is_removed(bot->target)) {
+      if (bot->target == NULL) {
         list_t *nearby_players =
             scenepp_get_nearby_players(scenepp, bot_planet);
         size_t num_players = list_size(nearby_players);
@@ -257,40 +268,49 @@ void bot_action_generator(scenepp_t *scenepp) {
           // Target that player if their first planet is smaller than the bot's
           if (list_size(target_player->planet_list) > 0) {
             body_t *target_planet = list_get((target_player)->planet_list, 0);
-            if (body_get_mass(target_planet) < body_get_mass(bot_planet)) {
+            if (body_get_mass(target_planet) < body_get_mass(bot_planet) && !body_is_removed(target_planet)) {
               bot->target = target_planet;
             }
           }
         }
       }
-      if (bot->target == NULL || body_is_removed(bot->target)) {
+
+      // If the above didn't produce a valid target, then:
+      if (bot->target == NULL) {
         // If the target is too big or no nearby players, go to a nearby pellet
         // instead
         body_t *pellet = scenepp_get_nearby_pellet(scenepp, bot_planet);
-        if (pellet != NULL) {
+        if (pellet != NULL && !body_is_removed(pellet)) {
           bot->target = pellet;
         } else {
           // If no pellet is found, just set target to user
           player_t *user = list_get(player_list, rand() % NUM_USERS);
-          // If the user has planets, target their first planet
-          if (list_size(user->planet_list) > 0 &&
-              !body_is_removed(list_get(user->planet_list, 0))) {
-            bot->target = list_get(user->planet_list, 0);
-          } else {
-            // If the user has no planets, don't move
-            bot->target = bot_planet;
+          // If the user has planets and planet 0 is not removed, target
+          // planet 0.
+          if (list_size(user->planet_list) > 0) {
+            body_t *planet0 = list_get(user->planet_list, 0);
+            if (!body_is_removed(planet0)) {
+              bot->target = planet0;
+            }
           }
         }
       }
-      // Move towards the target
-      vector_t target_pos = body_get_centroid(bot->target);
-      vector_t bot_pos = body_get_centroid(bot_planet);
-      vector_t direction = vec_subtract(target_pos, bot_pos);
-      double len = vec_get_length(direction);
-      if (len > 0) {
-        direction = vec_multiply(1 / len, direction); // Normalize the direction
+
+      // If all three potential targets (target_planet, pellet, user's planet0)
+      // are somehow all simultaneously marked for removal on the same frame,
+      // then just leave the target as NULL.
+
+      // Move towards the target (if it exists)
+      if (bot->target != NULL){
+        vector_t target_pos = body_get_centroid(bot->target);
+        vector_t bot_pos = body_get_centroid(bot_planet);
+        vector_t direction = vec_subtract(target_pos, bot_pos);
+        double len = vec_get_length(direction);
+        if (len > 0) {
+          direction = vec_multiply(1 / len, direction); // Normalize the direction
+        }
+        *(bot->player_direction) = direction; // Set new direction
       }
-      *(bot->player_direction) = direction; // Set new direction
     }
   }
 }

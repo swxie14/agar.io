@@ -26,7 +26,7 @@ player_t *player_init(size_t player_ID, color_t player_color,
   *player_direction = VEC_ZERO;
   player->player_direction = player_direction;
   player->player_type = player_type;
-  player->target = NULL; // no target by default
+  player->target = NULL; // no target to begin with
 
   return player;
 }
