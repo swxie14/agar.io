@@ -119,11 +119,11 @@ bool emscripten_main(state_t *state) {
   cover_detector(state->scenepp);
 
   // update bots
-  bot_action_generator(scenepp);  // bot logic relies on this being the last
-                                  // thing called by emscripten_main before
-                                  // scenepp_tick runs to prevent any of the
-                                  // bots' targets from being freed without it
-                                  // knowing
+  bot_action_generator(scenepp); // bot logic relies on this being the last
+                                 // thing called by emscripten_main before
+                                 // scenepp_tick runs to prevent any of the
+                                 // bots' targets from being freed without it
+                                 // knowing
 
   // update scenepp
   scenepp_tick(scenepp, dt);

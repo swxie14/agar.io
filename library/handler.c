@@ -247,7 +247,7 @@ void bot_action_generator(scenepp_t *scenepp) {
     }
 
     // If the target of the bot is marked for removal, make sure to not point
-    // to it any further. Otherwise, accessing bot->target after it's freed by 
+    // to it any further. Otherwise, accessing bot->target after it's freed by
     // scenepp_tickwill cause a heap-use-after-free error.
     // Since this is the only way to prevent the above issue, there must be
     // no further body removals between bot_action_generator and scenepp_tick.
@@ -268,7 +268,8 @@ void bot_action_generator(scenepp_t *scenepp) {
           // Target that player if their first planet is smaller than the bot's
           if (list_size(target_player->planet_list) > 0) {
             body_t *target_planet = list_get((target_player)->planet_list, 0);
-            if (body_get_mass(target_planet) < body_get_mass(bot_planet) && !body_is_removed(target_planet)) {
+            if (body_get_mass(target_planet) < body_get_mass(bot_planet) &&
+                !body_is_removed(target_planet)) {
               bot->target = target_planet;
             }
           }
@@ -301,13 +302,14 @@ void bot_action_generator(scenepp_t *scenepp) {
       // then just leave the target as NULL.
 
       // Move towards the target (if it exists)
-      if (bot->target != NULL){
+      if (bot->target != NULL) {
         vector_t target_pos = body_get_centroid(bot->target);
         vector_t bot_pos = body_get_centroid(bot_planet);
         vector_t direction = vec_subtract(target_pos, bot_pos);
         double len = vec_get_length(direction);
         if (len > 0) {
-          direction = vec_multiply(1 / len, direction); // Normalize the direction
+          direction =
+              vec_multiply(1 / len, direction); // Normalize the direction
         }
         *(bot->player_direction) = direction; // Set new direction
       }
