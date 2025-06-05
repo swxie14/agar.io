@@ -58,4 +58,21 @@ void cover_detector(scenepp_t *scenepp);
  */
 void player_respawn_if_needed(scenepp_t *scenepp);
 
+/**
+ * @brief loops through all the bots and generates their actions, including
+ * movement and abilities
+ *
+ * This function looks at the target field of each player_t that describes a
+ * bot, a value of NULL being interpreted as either no target. If there is
+ * currently a target, the bot continues to follow that target. If there is
+ * not, a new target is found via the following precedence:
+ *    1. a random player that happens to have a planet0 smaller than the bot's
+ *       player0
+ *    2. nearby pellet
+ *    3. its own player0
+ * This function then updates the player_direction field of the player_t to
+ * go towards the target's centroid.
+ */
+void bot_action_generator(scenepp_t *scenepp);
+
 #endif // #ifndef __HANDLER_H__

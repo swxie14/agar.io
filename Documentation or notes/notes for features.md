@@ -339,10 +339,34 @@ Note: separate to the thrust, all planets are assigned a force_creator at the st
     - yes
     - Done
 
-## Issue log
-- Issue: game crashes with error "Cannot enlarge memory, requested 2147819520 bytes, but the limit is 2147483648 bytes!" and "AddressSanitizer: out of memory: allocator is trying to allocate 0x10 bytes" after about 3 mins
-    - 2100000000 bytes / 3 minutes / 60 seconds / 60 frames per second = 194000 bytes/frame
-    - memory leak? I feel like the cover algorithm is the only thing that would be running so much
-    - 5:48 time before exception thrown;
-    - 5:50 time before exception thrown; only eating and devouring
 
+- Bug found in bots functionality
+    - Error message 1:
+        ==42==ERROR: AddressSanitizer: heap-use-after-free on address 0x622c4670 at pc 0x00006c9c bp 0x12974b80 sp 0x12974b8c
+        game.js:2725 READ of size 1 at 0x622c4670 thread T0
+            #0 0x6c9c in body_is_removed ../../../../mfchen/cs3-25/project06-draft/library/body.c:212:51
+        
+        game.js:2725 0x622c4670 is located 112 bytes inside of 128-byte region [0x622c4600,0x622c4680)
+        game.js:2725 freed by thread T0 here:
+            #0 0xbd34d in free ../../../../blank/emsdk/upstream/emscripten/system/lib/compiler-rt/lib/asan/asan_malloc_linux.cpp:52:3
+            #1 0x6f80 in body_free ../../../../mfchen/cs3-25/project06-draft/library/body.c:220:3
+            ...
+
+        game.js:2725 previously allocated by thread T0 here:
+        #0 0xbd4de in malloc ../../../../blank/emsdk/upstream/emscripten/system/lib/compiler-rt/lib/asan/asan_malloc_linux.cpp:68:3
+        #1 0x4523 in body_init_with_info ../../../../mfchen/cs3-25/project06-draft/library/body.c:105:18
+        #2 0x9412f in planet_spawn ../library/util.c:48:7
+        #3 0x936a0 in player_spawn ../library/player.c:38:3
+        #4 0x91eb9 in player_respawn_if_needed ../library/handler.c:234:7
+        ...
+
+    - Seems like some planet that was respqwned has been freed, but some function called body_is_removed on the old pointer. The debug output gave no trace as to what called body_is_removed. I will look through all calls of body_is_removed.
+    - Problem identified: in handler.c in bot_action_generator, the body pointed to by bot->target can be freed by scene_tick. However, there is no logic to in bot_action_generator to reset the bot->target to NULL when it detects that the target is about to be removed. Therefore, add that to fix the issue.
+    - Implemented those changed and ran game.
+    - When one bot ate both user0 and another bot at the same time (not sure if they were very close or in the exact same frame), errors came back.
+    - Error message 2:
+        - Error 2.1: "library/sdl_wrapper.c:214:19: runtime error: 105194 is outside the range of representable values of type 'short'", so something to do with colour
+        - Error 2.2: same error as Error message 1.
+            - problem identified: picking new target does not check if body removed. Therefore, add checks for body_removed before setting it as the target
+            - That seems to have fixed the issue
+            - Couldnt reproduce error 2.1 after this

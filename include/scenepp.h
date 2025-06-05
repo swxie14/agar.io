@@ -105,6 +105,28 @@ void scenepp_add_body(scenepp_t *scenepp, body_t *body);
 void scenepp_remove_body(scenepp_t *scenepp, body_t *body);
 
 /**
+ * @brief Gets a list of all nearby players in the scenepp.
+ *
+ * TODO: implement collision region list
+ *
+ * @param scenepp a pointer to a scenepp returned from scenepp_init()
+ * @param body the body for which to find nearby players
+ * @return a pointer to nearby players in the scenepp.
+ */
+list_t *scenepp_get_nearby_players(scenepp_t *scenepp, body_t *body);
+
+/**
+ * @brief Gets a list of all nearby pellets to a player.
+ *
+ * TODO: implement collision region list
+ *
+ * @param scenepp a pointer to a scenepp returned from scenepp_init()
+ * @param body the body for which to find nearby pellets
+ * @return a pointer to a single nearby pellet.
+ */
+body_t *scenepp_get_nearby_pellet(scenepp_t *scenepp, body_t *body);
+
+/**
  * @brief Adds a force creator to a scenepp, to be invoked every time
  * scenepp_tick() is called.
  *

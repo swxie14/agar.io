@@ -31,10 +31,11 @@ extern const double VIRUS_RATE;
 extern const size_t MAX_VIRUS_THRESHOLD;
 
 // Player constants
+extern const size_t NUM_USERS; // Human controlled players
+extern const size_t NUM_BOTS;  // Bot players
 extern const size_t NUM_PLAYERS;
 extern const color_t PLAYER_0_COLOR;
 extern const color_t PLAYER_1_COLOR;
-extern const color_t PLAYER_COLORS[2];
 extern const double INITIAL_PLAYER_MASS;
 
 // Player movement constants
@@ -53,7 +54,7 @@ extern const double INITIAL_LIST_CAPACITY;
 extern const double RADIUS_SCALE;
 
 extern const vector_t UNIT_VEC_UP;
-;
+
 extern const vector_t UNIT_VEC_LEFT;
 extern const vector_t UNIT_VEC_DOWN;
 extern const vector_t UNIT_VEC_RIGHT;
