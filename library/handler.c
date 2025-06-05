@@ -263,29 +263,27 @@ void user_key_updater(state_t *state) {
   *(player0->player_direction) = user0_direction;
 
   // calculate user1 direction
-  if (NUM_USERS == 2) {
-    vector_t user1_direction = VEC_ZERO;
-    if ((state->movement_key_register)[UP_ARROW]) {
-      user1_direction = vec_add(user1_direction, UNIT_VEC_UP);
-    }
-    if ((state->movement_key_register)[LEFT_ARROW]) {
-      user1_direction = vec_add(user1_direction, UNIT_VEC_LEFT);
-    }
-    if ((state->movement_key_register)[DOWN_ARROW]) {
-      user1_direction = vec_add(user1_direction, UNIT_VEC_DOWN);
-    }
-    if ((state->movement_key_register)[RIGHT_ARROW]) {
-      user1_direction = vec_add(user1_direction, UNIT_VEC_RIGHT);
-    }
-    double len_1 = vec_get_length(user1_direction);
-    if (len_1 > 1) {
-      user1_direction = vec_multiply(1 / len_1, user1_direction);
-    }
-    // save user1 direction
-    player_t *player1 = list_get(player_list, 1);
-    *(player1->player_direction) = user1_direction;
+  vector_t user1_direction = VEC_ZERO;
+  if ((state->key_register)[UP_ARROW]) {
+    user1_direction = vec_add(user1_direction, UNIT_VEC_UP);
   }
-}
+  if ((state->key_register)[LEFT_ARROW]) {
+    user1_direction = vec_add(user1_direction, UNIT_VEC_LEFT);
+  }
+  if ((state->key_register)[DOWN_ARROW]) {
+    user1_direction = vec_add(user1_direction, UNIT_VEC_DOWN);
+  }
+  if ((state->key_register)[RIGHT_ARROW]) {
+    user1_direction = vec_add(user1_direction, UNIT_VEC_RIGHT);
+  }
+  double len_1 = vec_get_length(user1_direction);
+  if (len_1 > 1) {
+    user1_direction = vec_multiply(1 / len_1, user1_direction);
+  }
+  // save user1 direction
+  player_t *player1 = list_get(player_list, 1);
+  *(player1->player_direction) = user1_direction;
+
 
   // call key activated abilities upon the release of that key
   // split

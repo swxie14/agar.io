@@ -339,7 +339,12 @@ Note: separate to the thrust, all planets are assigned a force_creator at the st
     - yes
     - Done
 
-
+## Issue log
+- Issue: game crashes with error "Cannot enlarge memory, requested 2147819520 bytes, but the limit is 2147483648 bytes!" and "AddressSanitizer: out of memory: allocator is trying to allocate 0x10 bytes" after about 3 mins
+    - 2100000000 bytes / 3 minutes / 60 seconds / 60 frames per second = 194000 bytes/frame
+    - memory leak? I feel like the cover algorithm is the only thing that would be running so much
+    - 5:48 time before exception thrown;
+    - 5:50 time before exception thrown; only eating and devouring
 - Bug found in bots functionality
     - Error message 1:
         ==42==ERROR: AddressSanitizer: heap-use-after-free on address 0x622c4670 at pc 0x00006c9c bp 0x12974b80 sp 0x12974b8c
