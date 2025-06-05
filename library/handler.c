@@ -104,7 +104,6 @@ void new_virus_handler(scenepp_t *scenepp) {
  * @return a pointer to the updated planet body_t
  */
 
-
 void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
   body_info_t *info = (body_info_t *)body_get_info(planet);
   if (info->type != PLANET) {
@@ -196,11 +195,9 @@ void eject_handler(scenepp_t *scenepp, player_t *player) {
     body_t *planet = scenepp_get_body(scenepp, i);
     double planet_mass = body_get_mass(planet);
     body_info_t *planet_info = (body_info_t *)body_get_info(planet);
-    if (!body_is_removed(planet) &&
-      planet_info->type == PLANET && 
+    if (!body_is_removed(planet) && planet_info->type == PLANET &&
         ((planet_info_t *)planet_info)->player_ID == player_ID &&
-        planet_mass > MIN_EJECT_MASS) { 
-
+        planet_mass > MIN_EJECT_MASS) {
 
       // make pellet to be ejected
       double radius = mass_to_radius(EJECT_MASS);
@@ -223,18 +220,18 @@ void eject_handler(scenepp_t *scenepp, player_t *player) {
         unit_velocity = vec_multiply(1 / speed, velocity);
       }
 
-      vector_t eject_velocity =
-          vec_multiply(EJECT_VELOCITY, unit_velocity); 
+      vector_t eject_velocity = vec_multiply(EJECT_VELOCITY, unit_velocity);
       body_set_velocity(pellet, eject_velocity);
 
       vector_t planet_centroid = body_get_centroid(planet);
-      vector_t eject_direction = vec_multiply(((body_info_t *)body_get_info(planet))->radius, unit_velocity);
+      vector_t eject_direction = vec_multiply(
+          ((body_info_t *)body_get_info(planet))->radius, unit_velocity);
       vector_t eject_disp = vec_add(planet_centroid, eject_direction);
       body_set_centroid(pellet, eject_disp);
 
       // add
       scenepp_add_body(scenepp, pellet);
-      create_drag(scenepp->scene, EJECT_DRAG_CONSTANT , pellet); 
+      create_drag(scenepp->scene, EJECT_DRAG_CONSTANT, pellet);
 
       // remove mass from original body
       ((planet_info_t *)body_get_info(planet))->mass_to_add = -EJECT_MASS;

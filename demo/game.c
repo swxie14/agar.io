@@ -31,8 +31,8 @@ const size_t INITIAL_PELLET_NUM = 70; // Initiasl number of pellets
 const double PELLET_RATE = 5; // Rate of pellet spawning in seconds/pellet
 const double EJECT_MASS = 10.0;
 const double EJECT_DRAG_CONSTANT = 20.0;
-const double EJECT_VELOCITY = 300.0; 
-const double MIN_EJECT_MASS = 3*EJECT_MASS;
+const double EJECT_VELOCITY = 300.0;
+const double MIN_EJECT_MASS = 3 * EJECT_MASS;
 const vector_t DEFAULT_EJECT_DIR = {1, 0};
 
 // Planet constants
