@@ -186,13 +186,19 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
 void eject_handler(scenepp_t *scenepp, player_t *player) {
   size_t num_bodies = scenepp_bodies(scenepp);
 
+  // must loop over scenepp, not planet list, because planet_update_mass
+  // changes the index of planets within the player's planet list
   for (size_t i = 0; i < num_bodies; i++) {
+
+    // check if ejecting is appropriate and possible
     body_t *planet = (body_t *)scenepp_get_body(scenepp, i);
     double planet_mass = body_get_mass(planet);
     body_info_t *planet_info = body_get_info(planet);
     if (planet_info->type == PLANET &&
         ((planet_info_t *)planet_info)->player_ID == player->player_ID &&
-        planet_mass > 3 * INITIAL_PLAYER_MASS) {
+        planet_mass > 3 * INITIAL_PLAYER_MASS) {    // TODO: magic number
+
+      // make pellet to be ejected
       double radius = mass_to_radius(EJECT_MASS);
       list_t *circle_shape = make_circle(VEC_ZERO, radius);
 
@@ -203,6 +209,7 @@ void eject_handler(scenepp_t *scenepp, player_t *player) {
       body_t *pellet = body_init_with_info(circle_shape, EJECT_MASS,
                                            player->player_color, info, free);
 
+      // assign pellet's position and velocity
       vector_t velocity = body_get_velocity(planet);
       double speed = vec_get_length(velocity);
       vector_t unit_velocity;
@@ -223,9 +230,11 @@ void eject_handler(scenepp_t *scenepp, player_t *player) {
       vector_t eject_disp = vec_add(planet_centroid, eject_direction);
       body_set_centroid(pellet, eject_disp);
 
+      // add
       scenepp_add_body(scenepp, pellet);
       create_drag(scenepp->scene, 20.0, pellet); // TODO: magic number
 
+      // remove mass from original body
       ((planet_info_t *)body_get_info(planet))->mass_to_add = -EJECT_MASS;
       planet_update_mass(scenepp, planet);
     }
