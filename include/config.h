@@ -17,6 +17,10 @@ extern const vector_t MAX;
 // Pellet constants
 extern const double PELLET_MASS;
 extern const double EJECT_MASS;
+extern const double EJECT_DRAG_CONSTANT;
+extern const double EJECT_VELOCITY;
+extern const double MIN_EJECT_MASS;
+extern const vector_t DEFAULT_EJECT_DIR;
 
 // Planet constants
 extern const double INITIAL_RECOMBINATION_TIMER;
