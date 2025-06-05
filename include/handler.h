@@ -7,7 +7,7 @@
 
 /**
  * Function to be called on every key event. Performs the following:
- * - If the key is a movement key, updates, the movement_key_register within
+ * - If the key is a movement key, updates, the key_register within
  *   the state
  * - Else, calls the appropriate handler function based on the key
  *
@@ -26,11 +26,19 @@ void on_key(char key, key_event_type_t type, double held_time, state_t *state);
 void new_pellet_handler(scenepp_t *scenepp);
 
 /**
- * Updates the player_direction of the users based onthe movement_key_register
+ * @brief Creates and adds a new virus to the scenepp
+ *
+ * Generates a virus at a random location within the game boundaries
+ * and adds it to the provided scenepp.
+ */
+void new_virus_handler(scenepp_t *scenepp);
+
+/**
+ * Updates the player_direction of the users based onthe key_register
  * within the scene
  * TODO: move to another file?
  */
-void user_movement_updater(state_t *state);
+void user_key_updater(state_t *state);
 
 /**
  * @brief detects all coverings of planets over other bodies and calls the

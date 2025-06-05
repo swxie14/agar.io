@@ -29,9 +29,19 @@ const vector_t MAX = {1000, 500}; // Top right corner of the scene
 const double PELLET_MASS = 1.0;       // The fixed pellet mass
 const size_t INITIAL_PELLET_NUM = 70; // Initiasl number of pellets
 const double PELLET_RATE = 5; // Rate of pellet spawning in seconds/pellet
+const double EJECT_MASS = 10.0;
+const double EJECT_DRAG_CONSTANT = 20.0;
+const double EJECT_VELOCITY = 300.0;
+const double MIN_EJECT_MASS = 3 * EJECT_MASS;
+const vector_t DEFAULT_EJECT_DIR = {1, 0};
 
 // Planet constants
 const double INITIAL_RECOMBINATION_TIMER = 0;
+
+// Virus constants
+const double VIRUS_MASS = 80.0;
+const double VIRUS_RATE = 10;
+const size_t MAX_VIRUS_THRESHOLD = 5;
 
 // Player constants
 const size_t NUM_USERS = 2; // Human controlled players
@@ -48,9 +58,11 @@ const double PLAYER_ACCELERATION = 300;
 const double TERMINAL_VELOCITY_BASE = 50;
 const double TERMINAL_VELOCITY_DROPOFF = 10;
 const double WALL_REPULSION_SCALE = 200;
+const double SPLIT_SPEED = 400;
 
 // control constants
-const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users
+const size_t NUM_MOVEMENT_KEYS = 8; // number of movement keys
+const size_t NUM_KEYS = 16; // The number of keys that have functionality
 
 // Additional constants
 const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for all lists
@@ -64,7 +76,7 @@ const vector_t UNIT_VEC_RIGHT = {1, 0};
 /**
  * Initialises the game of agario, storing all objects in the returned state_t.
  * Performs, in order: sdl_init, scenepp_init, state->time init,
- * state->movement_key_register init, pellets init (makes various pellets
+ * state->key_register init, pellets init (makes various pellets
  * at random locations), player spawn (makes one planet per player at a random
  * location).
  */
@@ -78,8 +90,9 @@ state_t *emscripten_init() {
   scenepp_t *scenepp = scenepp_init();
   state->scenepp = scenepp;
   state->pellet_timer = 0;
-  for (size_t i = 0; i < NUM_MOVEMENT_KEYS; i++) {
-    state->movement_key_register[i] = false;
+  state->virus_timer = 0;
+  for (size_t i = 0; i < NUM_KEYS; i++) {
+    state->key_register[i] = false;
   }
   state->clock = 0;
 
@@ -104,6 +117,7 @@ bool emscripten_main(state_t *state) {
   // update times
   double dt = time_since_last_tick();
   state->pellet_timer += dt;
+  state->virus_timer += dt;
   state->clock += dt;
 
   // generate new pellet if needed
@@ -112,8 +126,22 @@ bool emscripten_main(state_t *state) {
     state->pellet_timer = 0;
   }
 
+  if (state->virus_timer >= VIRUS_RATE) {
+    size_t num_bodies = scenepp_bodies(state->scenepp);
+    size_t num_viruses = 0;
+    for (size_t i = 0; i < num_bodies; i++) {
+      body_t *body = scenepp_get_body(scenepp, i);
+      if (((body_info_t *)body_get_info(body))->type == VIRUS) {
+        num_viruses++;
+      }
+    }
+    if (num_viruses < MAX_VIRUS_THRESHOLD) {
+      new_virus_handler(state->scenepp);
+      state->virus_timer = 0;
+    }
+  }
   // apply player movement controls
-  user_movement_updater(state);
+  user_key_updater(state);
 
   // eat, devour, recombine, virus
   cover_detector(state->scenepp);

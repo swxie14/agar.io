@@ -16,6 +16,8 @@
         "config.h": "c",
         "stdlib.h": "c",
         "custom_forces.h": "c",
-        "sdl_wrapper.h": "c"
+        "sdl_wrapper.h": "c",
+        "handler.h": "c",
+        "collision.h": "c"
     }
 }

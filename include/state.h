@@ -14,12 +14,17 @@
  * Use this to store any variable needed every 'tick' of your demo
  */
 typedef struct state {
-  scenepp_t *scenepp;            // see scenepp.h for explanation
-  double pellet_timer;           // Time since last pellet was generated
-  bool movement_key_register[8]; // this array can be indexed by the arrow_key_t
-                                 // enum because the first 8 keys in that enum
-                                 // correspond to movement keys
-  double clock;                  // time since start in seconds
+  scenepp_t *scenepp;  // see scenepp.h for explanation
+  double pellet_timer; // Time since last pellet was generated
+  double virus_timer;
+  bool key_register[16]; // this array can be indexed by the
+                         // arrow_key_t enum because the first 8 keys
+                         // in that enum correspond to movement keys
+                         // For the movement keys, a value of true
+                         // means that key is being held down. For the
+                         // other keys, the value is only true during
+                         // the one frame when the key is released.
+  double clock;          // time since start in seconds
 } state_t;
 
 /**

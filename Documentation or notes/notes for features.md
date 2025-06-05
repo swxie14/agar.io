@@ -116,7 +116,7 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
             vector_t current_position = body_get_centroid(current_planet);
             vector_t current_velocity = body_get_velocity(current_planet);
             vector_t current_direction = vec_normalize(current_velocity);
-            body_set_velocity(daughter_planet, vec_multiply(SPLIT_SPEED, current_direction));
+            //body_set_velocity(daughter_planet, vec_multiply(SPLIT_SPEED, current_direction));
             // need a displacement, otherwise there would be instant recombination (actually, make recombination not happen unless recombination_timer is 0?)
             body_set_centroid(daughter_planet, vec_add(current_position, vec_multiply(SPLIT_DISPLACEMENT, current_direction))); 
             
@@ -259,7 +259,7 @@ void emscripten_init(state_t *state) {
     
     // movement key detector
     movement_key_detector()
-        // applies thrusts to the planets based on movement_key_register
+        // applies thrusts to the planets based on key_register
 
     scenepp_tick(scenepp_t *scenepp)
         scene_tick
@@ -283,7 +283,7 @@ void emscripten_main(state_t *state) {
     
     // movement key detector
     movement_key_detector()
-        // applies thrusts to the planets based on movement_key_register
+        // applies thrusts to the planets based on key_register
 
     scenepp_tick(scenepp_t *scenepp)
         scene_tick
@@ -315,7 +315,7 @@ Note: separate to the thrust, all planets are assigned a force_creator at the st
     3. Use force creators
         - Whenever a new planet is made, it is assigned a force_creator which generates thrust (as a function of mass or radius) every frame. The force_creator knows the thrust direction because it somehow has access to the movement key register within state
             - How to give force creator that access? maybe passed in as a pointer to the register as aux?
-            - What about bots? They don't have a movement_key_register, so create a separate thing in state to somehow indicate to the force    creators what to do with bots? A list of vectors indicating direction for each bot?
+            - What about bots? They don't have a key_register, so create a separate thing in state to somehow indicate to the force    creators what to do with bots? A list of vectors indicating direction for each bot?
 
 - conclusion after discussion with Zach: A mixture of option 2 and 3
     - For users, a function in emscripten_main looks at the key register and calls player_set_direction. For bots, the bot algorithms call call player_set_direction. 
