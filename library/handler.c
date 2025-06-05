@@ -196,7 +196,7 @@ void eject_handler(scenepp_t *scenepp, player_t *player) {
     body_info_t *planet_info = body_get_info(planet);
     if (planet_info->type == PLANET &&
         ((planet_info_t *)planet_info)->player_ID == player->player_ID &&
-        planet_mass > 3 * INITIAL_PLAYER_MASS) {    // TODO: magic number
+        planet_mass > 3 * INITIAL_PLAYER_MASS) { // TODO: magic number
 
       // make pellet to be ejected
       double radius = mass_to_radius(EJECT_MASS);
