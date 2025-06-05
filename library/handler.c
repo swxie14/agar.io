@@ -11,6 +11,7 @@
 #include "scenepp.h"
 #include "util.h"
 #include "vector.h"
+#include "asset.h"
 
 // to be called on any key press
 void on_key(char key, key_event_type_t type, double held_time, state_t *state) {
@@ -110,24 +111,26 @@ void user_movement_updater(state_t *state) {
  * @return a pointer to the updated planet body_t
  */
 void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
-  body_info_t *info = (body_info_t *)body_get_info(planet);
-  if (info->type != PLANET) {
-    printf("ERROR: planet_update_mass in handler.c recevied incorrect body of "
-           "type %d\n",
-           info->type);
-    return;
+  if (!body_is_removed(planet)) {
+    body_info_t *info = (body_info_t *)body_get_info(planet);
+    if (info->type != PLANET) {
+      printf("ERROR: planet_update_mass in handler.c recevied incorrect body of "
+            "type %d\n",
+            info->type);
+      return;
+    }
+
+    planet_info_t *planet_info = (planet_info_t *)info;
+    double new_mass = body_get_mass(planet) + planet_info->mass_to_add;
+
+    // create copy of the inputted planet, except with the new mass
+    planet_spawn(scenepp, new_mass, planet_info->player_ID,
+                planet_info->recombination_timer, 0, body_get_color(planet),
+                body_get_centroid(planet), body_get_velocity(planet));
+
+    // mark the old one for removal
+    scenepp_remove_body(scenepp, planet);
   }
-
-  planet_info_t *planet_info = (planet_info_t *)info;
-  double new_mass = body_get_mass(planet) + planet_info->mass_to_add;
-
-  // create copy of the inputted planet, except with the new mass
-  planet_spawn(scenepp, new_mass, planet_info->player_ID,
-               planet_info->recombination_timer, 0, body_get_color(planet),
-               body_get_centroid(planet), body_get_velocity(planet));
-
-  // mark the old one for removal
-  scenepp_remove_body(scenepp, planet);
 }
 
 /**
@@ -135,10 +138,12 @@ void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
  * mass. Calls scenepp_remove_body on the consumed.
  */
 void consume(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
-  double consumed_mass = body_get_mass(consumed);
-  planet_info_t *consumer_info = (planet_info_t *)body_get_info(consumer);
-  consumer_info->mass_to_add += consumed_mass;
-  scenepp_remove_body(scenepp, consumed);
+  if (!body_is_removed(consumer) && !body_is_removed(consumed)) {
+    double consumed_mass = body_get_mass(consumed);
+    planet_info_t *consumer_info = (planet_info_t *)body_get_info(consumer);
+    consumer_info->mass_to_add += consumed_mass;
+    scenepp_remove_body(scenepp, consumed);
+  }
 }
 
 /**
@@ -193,34 +198,36 @@ void cover_detector(scenepp_t *scenepp) {
 
   for (size_t i = 0; i < scenepp_bodies(scenepp); i++) {
     body_t *body_i = scenepp_get_body(scenepp, i);
-    body_info_t *body_i_info = (body_info_t *)body_get_info(body_i);
-    if (body_i_info->type == PLANET) {
-      double radius_i = body_i_info->radius;
-      planet_info_t *planet_i_info = (planet_info_t *)body_i_info;
+    if (!body_is_removed(body_i)) {
+      body_info_t *body_i_info = (body_info_t *)body_get_info(body_i);
+      if (body_i_info->type == PLANET) {
+        double radius_i = body_i_info->radius;
+        planet_info_t *planet_i_info = (planet_info_t *)body_i_info;
 
-      // now, loop through all bodies in the scene and consider them as
-      // candidates for being covered by body_i
-      for (size_t j = 0; j < scenepp_bodies(scenepp); j++) {
-        body_t *body_j = scenepp_get_body(scenepp, j);
-        if (!body_is_removed(body_i) && !body_is_removed(body_j) &&
-            body_i != body_j) {
-          body_info_t *body_j_info = (body_info_t *)body_get_info(body_j);
+        // now, loop through all bodies in the scene and consider them as
+        // candidates for being covered by body_i
+        for (size_t j = 0; j < scenepp_bodies(scenepp); j++) {
+          body_t *body_j = scenepp_get_body(scenepp, j);
+          if (!body_is_removed(body_i) && !body_is_removed(body_j) &&
+              body_i != body_j) {
+            body_info_t *body_j_info = (body_info_t *)body_get_info(body_j);
 
-          // now, compute whether body i coveres body j using their radii
-          double radius_j = body_j_info->radius;
-          double radius_diff = (radius_i - radius_j);
-          vector_t s = vec_subtract(body_get_centroid(body_i),
-                                    body_get_centroid(body_j));
-          double dist_squared = s.x * s.x + s.y * s.y;
-          if (radius_diff > 0 && dist_squared < radius_diff * radius_diff) {
-            cover_handler(scenepp, body_i, body_j, body_j_info);
+            // now, compute whether body i coveres body j using their radii
+            double radius_j = body_j_info->radius;
+            double radius_diff = (radius_i - radius_j);
+            vector_t s = vec_subtract(body_get_centroid(body_i),
+                                      body_get_centroid(body_j));
+            double dist_squared = s.x * s.x + s.y * s.y;
+            if (radius_diff > 0 && dist_squared < radius_diff * radius_diff) {
+              cover_handler(scenepp, body_i, body_j, body_j_info);
+            }
           }
         }
-      }
 
-      // create new body and enact mass changes only if mass change is nonzero.
-      if (planet_i_info->mass_to_add > PELLET_MASS / 2) {
-        planet_update_mass(scenepp, body_i);
+        // create new body and enact mass changes only if mass change is nonzero.
+        if (planet_i_info->mass_to_add > PELLET_MASS / 2) {
+          planet_update_mass(scenepp, body_i);
+        }
       }
     }
   }
@@ -293,4 +300,32 @@ void bot_action_generator(scenepp_t *scenepp) {
       *(bot->player_direction) = direction; // Set new direction
     }
   }
+}
+
+int compare_players(const void *a, const void *b) {
+  // Compare players based on their total mass
+  // a and b are pointers to player_t*
+  // This function is used for sorting players in descending order of mass (in update_leaderboard)
+  player_t *player_a = *(player_t **)a;
+  player_t *player_b = *(player_t **)b;
+  size_t mass_a = player_get_mass(player_a);
+  size_t mass_b = player_get_mass(player_b);
+  return (mass_b > mass_a) - (mass_a > mass_b);
+}
+
+void update_leaderboard(SDL_Rect *leaderboard_rect, scenepp_t *scenepp) {
+  size_t size = list_size(scenepp->player_list);
+  player_t *players[size];
+  // Sort players by mass
+  for (size_t i = 0; i < size; i++) {
+    players[i] = list_get(scenepp->player_list, i);
+  }
+  qsort(players, size, sizeof(player_t *), compare_players);
+  
+  // print leaderboard
+  printf("\n\n\n\n\nLeaderboard:\n");
+  for (size_t i = 0; i < size; i++) {
+    printf("Player %zu: %zu\n", players[i]->player_ID, player_get_mass(players[i]));
+  }
+  return;
 }

@@ -16,6 +16,11 @@
         "config.h": "c",
         "stdlib.h": "c",
         "custom_forces.h": "c",
-        "sdl_wrapper.h": "c"
+        "sdl_wrapper.h": "c",
+        "array": "c",
+        "string": "c",
+        "string_view": "c",
+        "initializer_list": "c",
+        "utility": "c"
     }
 }

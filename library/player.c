@@ -40,6 +40,17 @@ void player_spawn(scenepp_t *scenepp, player_t *player) {
                VEC_ZERO);
 }
 
+size_t player_get_mass(player_t *player) {
+  size_t total_mass = 0;
+  for (size_t i = 0; i < list_size(player->planet_list); i++) {
+    body_t *planet = list_get(player->planet_list, i);
+    if (!body_is_removed(planet)) {
+      total_mass += body_get_mass(planet);
+    }
+  }
+  return total_mass;
+}
+
 void player_free(player_t *player) {
   free(player->player_direction);
   list_free(player->planet_list);

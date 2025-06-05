@@ -37,38 +37,40 @@ void create_modified_drag(scenepp_t *scenepp, body_t *body) {
 void wall_repulsion_creator(void *aux, list_t *bodies) {
   // retrieve information
   body_t *body = (body_t *)list_get(bodies, 0);
-  vector_t centroid = body_get_centroid(body);
-  body_info_t *info = body_get_info(body);
-  double radius = info->radius;
+  if (!body_is_removed(body)) {
+    vector_t centroid = body_get_centroid(body);
+    body_info_t *info = body_get_info(body);
+    double radius = info->radius;
 
-  // compute necessary acceleration
-  vector_t a = VEC_ZERO;     // repulsion acceleration
-  vector_t a_add = VEC_ZERO; // what needs to be added for each wall
-  if (centroid.x - radius < MIN.x) {
-    double distance_in = MIN.x - (centroid.x - radius);
-    a_add = vec_multiply(WALL_REPULSION_SCALE * distance_in, UNIT_VEC_RIGHT);
-    a = vec_add(a, a_add);
-  }
-  if (centroid.x + radius > MAX.x) {
-    double distance_in = (centroid.x + radius) - MAX.x;
-    a_add = vec_multiply(WALL_REPULSION_SCALE * distance_in, UNIT_VEC_LEFT);
-    a = vec_add(a, a_add);
-  }
-  if (centroid.y - radius < MIN.y) {
-    double distance_in = MIN.y - (centroid.y - radius);
-    a_add = vec_multiply(WALL_REPULSION_SCALE * distance_in, UNIT_VEC_UP);
-    a = vec_add(a, a_add);
-  }
-  if (centroid.y + radius > MAX.y) {
-    double distance_in = (centroid.y + radius) - MAX.y;
-    a_add = vec_multiply(WALL_REPULSION_SCALE * distance_in, UNIT_VEC_DOWN);
-    a = vec_add(a, a_add);
-  }
+    // compute necessary acceleration
+    vector_t a = VEC_ZERO;     // repulsion acceleration
+    vector_t a_add = VEC_ZERO; // what needs to be added for each wall
+    if (centroid.x - radius < MIN.x) {
+      double distance_in = MIN.x - (centroid.x - radius);
+      a_add = vec_multiply(WALL_REPULSION_SCALE * distance_in, UNIT_VEC_RIGHT);
+      a = vec_add(a, a_add);
+    }
+    if (centroid.x + radius > MAX.x) {
+      double distance_in = (centroid.x + radius) - MAX.x;
+      a_add = vec_multiply(WALL_REPULSION_SCALE * distance_in, UNIT_VEC_LEFT);
+      a = vec_add(a, a_add);
+    }
+    if (centroid.y - radius < MIN.y) {
+      double distance_in = MIN.y - (centroid.y - radius);
+      a_add = vec_multiply(WALL_REPULSION_SCALE * distance_in, UNIT_VEC_UP);
+      a = vec_add(a, a_add);
+    }
+    if (centroid.y + radius > MAX.y) {
+      double distance_in = (centroid.y + radius) - MAX.y;
+      a_add = vec_multiply(WALL_REPULSION_SCALE * distance_in, UNIT_VEC_DOWN);
+      a = vec_add(a, a_add);
+    }
 
-  // convert acceleration to force and apply
-  double mass = body_get_mass(body);
-  vector_t repulsive_force = vec_multiply(mass, a);
-  body_add_force(body, repulsive_force);
+    // convert acceleration to force and apply
+    double mass = body_get_mass(body);
+    vector_t repulsive_force = vec_multiply(mass, a);
+    body_add_force(body, repulsive_force);
+  }
 }
 
 /**

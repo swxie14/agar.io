@@ -52,6 +52,11 @@ const double WALL_REPULSION_SCALE = 200;
 // control constants
 const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users
 
+// Leaderboard constants
+const vector_t LEADERBOARD_POS = {950, 400}; // Bottom Left Position of the leaderboard
+const char *LEADERBOARD_FONT_PATH = "assets/Roboto-Regular.ttf";
+const color_t LEADERBOARD_FONT_COLOR = {0, 0, 255};
+
 // Additional constants
 const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for all lists
 const double RADIUS_SCALE = 3;           // coefficient used in mass_to_radius
@@ -69,7 +74,7 @@ const vector_t UNIT_VEC_RIGHT = {1, 0};
  * location).
  */
 state_t *emscripten_init() {
-  // asset_cache_init(); uncomment this?
+  asset_cache_init();
   asset_reset_asset_list(); // this is required to make body remove work
   sdl_init(MIN, MAX);
   sdl_on_key((key_handler_t)on_key);
@@ -93,6 +98,10 @@ state_t *emscripten_init() {
     player_t *player = (player_t *)list_get(state->scenepp->player_list, i);
     player_spawn(state->scenepp, player);
   }
+
+  // Set up leaderboard
+  asset_make_text(LEADERBOARD_FONT_PATH, *sdl_get_rect(MIN.x, MAX.y, MAX.x, MAX.y), "Hello World", LEADERBOARD_FONT_COLOR);
+  // state->leaderboard_rect = sdl_get_rect(MIN.x, MAX.y, MAX.x, MAX.y);
 
   return state;
 }
@@ -121,8 +130,16 @@ bool emscripten_main(state_t *state) {
   // update bots
   bot_action_generator(scenepp);
 
+  // update leaderboard
+  update_leaderboard(state->leaderboard_rect, scenepp);
+
   // update scenepp
   scenepp_tick(scenepp, dt);
+  list_t *body_assets = asset_get_asset_list();
+  for (size_t i = 0; i < list_size(body_assets); i++) {
+    printf("Rendering asset: %zu\n", i);
+    asset_render(list_get(body_assets, i));
+  }
   sdl_render_scene(scenepp->scene);
 
   player_respawn_if_needed(scenepp);

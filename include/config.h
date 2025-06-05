@@ -5,6 +5,7 @@
 
 #include "color.h"
 #include "vector.h"
+#include "sdl_wrapper.h"
 
 // This file exists to allow constants to be accessed by various files
 // See game.c for values and meanings
@@ -36,6 +37,11 @@ extern const double WALL_REPULSION_SCALE;
 
 // control constants
 extern const size_t NUM_MOVEMENT_KEYS;
+
+// leaderboard constants
+extern const vector_t LEADERBOARD_POS;
+extern const char *LEADERBOARD_FONT_PATH;
+extern const color_t LEADERBOARD_FONT_COLOR;
 
 // Additional constants
 extern const double INITIAL_LIST_CAPACITY;

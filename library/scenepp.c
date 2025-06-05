@@ -88,14 +88,17 @@ list_t *scenepp_get_nearby_players(scenepp_t *scenepp, body_t *body) {
 
 body_t *scenepp_get_nearby_pellet(scenepp_t *scenepp, body_t *body) {
   // TODO: implement collision region list
-  // For now, just return the first pellet found in the scene
+  // TODO: just return the closest pellet to the body rather than a random one
+  // For now, just return a random pellet from the scenepp
   size_t num_bodies = scenepp_bodies(scenepp);
   list_t *pellet_list = list_init(INITIAL_LIST_CAPACITY, NULL);
   for (size_t i = 0; i < num_bodies; i++) {
     body_t *candidate = scenepp_get_body(scenepp, i);
-    body_info_t *info = (body_info_t *)body_get_info(candidate);
-    if (info->type == PELLET && !body_is_removed(candidate)) {
-      list_add(pellet_list, candidate);
+    if (!body_is_removed(candidate)) {
+      body_info_t *info = (body_info_t *)body_get_info(candidate);
+      if (info->type == PELLET && !body_is_removed(candidate)) {
+        list_add(pellet_list, candidate);
+      }
     }
   }
   size_t num_pellets = list_size(pellet_list);
@@ -104,7 +107,7 @@ body_t *scenepp_get_nearby_pellet(scenepp_t *scenepp, body_t *body) {
     pellet = list_get(pellet_list, rand() % num_pellets);
   }
   list_free(pellet_list);
-  return pellet; // no pellet found
+  return pellet;
 }
 
 void scenepp_add_force_creator(scenepp_t *scenepp,
