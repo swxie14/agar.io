@@ -10,8 +10,8 @@
 #include "list.h"
 #include "math.h"
 #include "player.h"
-#include "state.h"
 #include "scenepp.h"
+#include "state.h"
 #include "string.h"
 #include "util.h"
 #include "vector.h"
@@ -319,7 +319,8 @@ int compare_players(const void *a, const void *b) {
   return (mass_b > mass_a) - (mass_a > mass_b);
 }
 
-void update_leaderboard(SDL_Rect **leaderboard_rect, TTF_Font *font, scenepp_t *scenepp) {
+void update_leaderboard(SDL_Rect **leaderboard_rect, TTF_Font *font,
+                        scenepp_t *scenepp) {
   size_t size = list_size(scenepp->player_list);
   player_t *players[size];
   // Sort players by mass
@@ -330,27 +331,39 @@ void update_leaderboard(SDL_Rect **leaderboard_rect, TTF_Font *font, scenepp_t *
 
   // Render leaderboard background
   SDL_Texture *leaderboard_texture =
-      (SDL_Texture *)asset_cache_obj_get_or_create(ASSET_IMAGE, LEADERBOARD_IMG_PATH);
+      (SDL_Texture *)asset_cache_obj_get_or_create(ASSET_IMAGE,
+                                                   LEADERBOARD_IMG_PATH);
   SDL_Rect *leaderboard_rect_full = leaderboard_rect[0];
   sdl_render_image(leaderboard_texture, leaderboard_rect_full);
 
   // Form leaderboard message
-  size_t leaderboard_size = size < LEADERBOARD_MAX_PLAYERS ? size : LEADERBOARD_MAX_PLAYERS;
+  size_t leaderboard_size =
+      size < LEADERBOARD_MAX_PLAYERS ? size : LEADERBOARD_MAX_PLAYERS;
   for (size_t i = 0; i < leaderboard_size; i++) {
     SDL_Rect *rect = leaderboard_rect[i + 1];
     player_t *player = players[i];
     size_t mass = player_get_mass(player);
-    char *player_text = malloc(50 * sizeof(char)); // 50 characters should be enough
+    char *player_text =
+        malloc(50 * sizeof(char)); // 50 characters should be enough
     char *player_type;
     switch (player->player_type) {
-      case USER: player_type = "User"; break;
-      case DUMB_BOT: player_type = "Dumb Bot"; break;
-      case SMART_BOT: player_type = "Smart Bot"; break;
-      default: player_type = "Player"; break;
+    case USER:
+      player_type = "User";
+      break;
+    case DUMB_BOT:
+      player_type = "Dumb Bot";
+      break;
+    case SMART_BOT:
+      player_type = "Smart Bot";
+      break;
+    default:
+      player_type = "Player";
+      break;
     }
-    snprintf(player_text, 50, "%zu. %s %zu: %zu", i+1, player_type, player->player_ID, mass);
-    SDL_Texture *message =
-        sdl_get_text_texture(font, player_text, (SDL_Color){255, 255, 255, 255});
+    snprintf(player_text, 50, "%zu. %s %zu: %zu", i + 1, player_type,
+             player->player_ID, mass);
+    SDL_Texture *message = sdl_get_text_texture(
+        font, player_text, (SDL_Color){255, 255, 255, 255});
     sdl_render_text(message, rect);
     free(player_text);
     SDL_DestroyTexture(message);

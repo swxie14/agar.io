@@ -62,17 +62,18 @@ void bot_action_generator(scenepp_t *scenepp);
  * Computes total mass of every player and sorts the on-screen leaderboard
  * accordingly. The leaderboard consists of a list of SDL_Rect pointers.
  * The first element is the rectangle for the full leaderboard, which contains
- * a background image, and the rest are rectangles for each player, which contain
- * the font rendered text of the player's ID, type, and mass.
- * 
- * This function must be called after rendering all other bodies and images so that
- * it is on top of everything else.
+ * a background image, and the rest are rectangles for each player, which
+ * contain the font rendered text of the player's ID, type, and mass.
  *
- * @param leaderboard_rect - a pointer to an array of SDL_Rect pointers that specify 
- *                              the location of the leaderboard and player positions
+ * This function must be called after rendering all other bodies and images so
+ * that it is on top of everything else.
+ *
+ * @param leaderboard_rect - a pointer to an array of SDL_Rect pointers that
+ * specify the location of the leaderboard and player positions
  * @param font - the TTF_Font used to render the leaderboard text
  * @param scenepp - the scenepp containing all the players and bodies
  */
-void update_leaderboard(SDL_Rect **leaderboard_rect, TTF_Font *font, scenepp_t *scenepp);
+void update_leaderboard(SDL_Rect **leaderboard_rect, TTF_Font *font,
+                        scenepp_t *scenepp);
 
 #endif // #ifndef __HANDLER_H__

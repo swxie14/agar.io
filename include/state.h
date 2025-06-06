@@ -21,9 +21,9 @@ typedef struct state {
                                  // correspond to movement keys
   double clock;                  // time since start in seconds
   SDL_Rect **leaderboard;        // leaderboard is a list of SDL_Rect pointers,
-                                 // the first element is the rectangle for the full leaderboard
-                                 // the rest are rectangles for each player
-  TTF_Font *leaderboard_font;    // font used for leaderboard text
+                          // the first element is the rectangle for the full
+                          // leaderboard the rest are rectangles for each player
+  TTF_Font *leaderboard_font; // font used for leaderboard text
 } state_t;
 
 /**
