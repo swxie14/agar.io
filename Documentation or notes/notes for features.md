@@ -116,7 +116,7 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
             vector_t current_position = body_get_centroid(current_planet);
             vector_t current_velocity = body_get_velocity(current_planet);
             vector_t current_direction = vec_normalize(current_velocity);
-            body_set_velocity(daughter_planet, vec_multiply(SPLIT_SPEED, current_direction));
+            //body_set_velocity(daughter_planet, vec_multiply(SPLIT_SPEED, current_direction));
             // need a displacement, otherwise there would be instant recombination (actually, make recombination not happen unless recombination_timer is 0?)
             body_set_centroid(daughter_planet, vec_add(current_position, vec_multiply(SPLIT_DISPLACEMENT, current_direction))); 
             
@@ -259,7 +259,7 @@ void emscripten_init(state_t *state) {
     
     // movement key detector
     movement_key_detector()
-        // applies thrusts to the planets based on movement_key_register
+        // applies thrusts to the planets based on key_register
 
     scenepp_tick(scenepp_t *scenepp)
         scene_tick
@@ -283,7 +283,7 @@ void emscripten_main(state_t *state) {
     
     // movement key detector
     movement_key_detector()
-        // applies thrusts to the planets based on movement_key_register
+        // applies thrusts to the planets based on key_register
 
     scenepp_tick(scenepp_t *scenepp)
         scene_tick
@@ -315,7 +315,7 @@ Note: separate to the thrust, all planets are assigned a force_creator at the st
     3. Use force creators
         - Whenever a new planet is made, it is assigned a force_creator which generates thrust (as a function of mass or radius) every frame. The force_creator knows the thrust direction because it somehow has access to the movement key register within state
             - How to give force creator that access? maybe passed in as a pointer to the register as aux?
-            - What about bots? They don't have a movement_key_register, so create a separate thing in state to somehow indicate to the force    creators what to do with bots? A list of vectors indicating direction for each bot?
+            - What about bots? They don't have a key_register, so create a separate thing in state to somehow indicate to the force    creators what to do with bots? A list of vectors indicating direction for each bot?
 
 - conclusion after discussion with Zach: A mixture of option 2 and 3
     - For users, a function in emscripten_main looks at the key register and calls player_set_direction. For bots, the bot algorithms call call player_set_direction. 
@@ -338,3 +338,44 @@ Note: separate to the thrust, all planets are assigned a force_creator at the st
 - delete force_creator_t in scenepp.h?
     - yes
     - Done
+
+## Issue log
+- Issue: game crashes with error "Cannot enlarge memory, requested 2147819520 bytes, but the limit is 2147483648 bytes!" and "AddressSanitizer: out of memory: allocator is trying to allocate 0x10 bytes" after about 3 mins
+    - 2100000000 bytes / 3 minutes / 60 seconds / 60 frames per second = 194000 bytes/frame
+    - memory leak? I feel like the cover algorithm is the only thing that would be running so much
+    - 5:48 time before exception thrown;
+    - 5:50 time before exception thrown; only eating and devouring
+- Bug found in bots functionality
+    - Error message 1:
+        ==42==ERROR: AddressSanitizer: heap-use-after-free on address 0x622c4670 at pc 0x00006c9c bp 0x12974b80 sp 0x12974b8c
+        game.js:2725 READ of size 1 at 0x622c4670 thread T0
+            #0 0x6c9c in body_is_removed ../../../../mfchen/cs3-25/project06-draft/library/body.c:212:51
+        
+        game.js:2725 0x622c4670 is located 112 bytes inside of 128-byte region [0x622c4600,0x622c4680)
+        game.js:2725 freed by thread T0 here:
+            #0 0xbd34d in free ../../../../blank/emsdk/upstream/emscripten/system/lib/compiler-rt/lib/asan/asan_malloc_linux.cpp:52:3
+            #1 0x6f80 in body_free ../../../../mfchen/cs3-25/project06-draft/library/body.c:220:3
+            ...
+
+        game.js:2725 previously allocated by thread T0 here:
+        #0 0xbd4de in malloc ../../../../blank/emsdk/upstream/emscripten/system/lib/compiler-rt/lib/asan/asan_malloc_linux.cpp:68:3
+        #1 0x4523 in body_init_with_info ../../../../mfchen/cs3-25/project06-draft/library/body.c:105:18
+        #2 0x9412f in planet_spawn ../library/util.c:48:7
+        #3 0x936a0 in player_spawn ../library/player.c:38:3
+        #4 0x91eb9 in player_respawn_if_needed ../library/handler.c:234:7
+        ...
+
+    - Seems like some planet that was respqwned has been freed, but some function called body_is_removed on the old pointer. The debug output gave no trace as to what called body_is_removed. I will look through all calls of body_is_removed.
+    - Problem identified: in handler.c in bot_action_generator, the body pointed to by bot->target can be freed by scene_tick. However, there is no logic to in bot_action_generator to reset the bot->target to NULL when it detects that the target is about to be removed. Therefore, add that to fix the issue.
+    - Implemented those changed and ran game.
+    - When one bot ate both user0 and another bot at the same time (not sure if they were very close or in the exact same frame), errors came back.
+    - Error message 2:
+        - Error 2.1: "library/sdl_wrapper.c:214:19: runtime error: 105194 is outside the range of representable values of type 'short'", so something to do with colour
+        - Error 2.2: same error as Error message 1.
+            - problem identified: picking new target does not check if body removed. Therefore, add checks for body_removed before setting it as the target
+            - That seems to have fixed the issue
+            - Couldnt reproduce error 2.1 after this
+
+    - Nevermind. Merged and the exact same error happens. It happens preciesly when a bot (?or player in general?) devours two bodies (? or two distict players? or one user and one bot?) at once. See my (Daniel's) video evidence from Jun 5.
+        - New hypothesis: Consider a bot that has a user at its target and hovers over it but does not have enough radius to devour it. When a bigger planet comes to devour both players, devouring them in the same frame, the usual resetting of the bot's target when its target is removed does not happen. This is because of the continue statement when the planet list size of the bot is 0, skipping the nullification of its target. Therefore, move the target nullification to above the continue statement.
+        - Yes, that fixed it. See my "bot devour fixed.mov" screen recording
