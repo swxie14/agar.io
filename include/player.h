@@ -61,8 +61,8 @@ void player_spawn(scenepp_t *scenepp, player_t *player);
 /**
  * @brief Returns the total mass of all planets in the player's planet_list.
  *
- * This function should be used to determine the size of the player, e.g. for
- * leaderboard purposes.
+ * @param player the player whose planets' mass should be summed
+ * @return the total mass of all planets in the player's planet_list
  */
 size_t player_get_mass(player_t *player);
 
