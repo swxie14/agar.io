@@ -42,6 +42,8 @@ extern const size_t NUM_MOVEMENT_KEYS;
 extern const vector_t LEADERBOARD_POS;
 extern const char *LEADERBOARD_FONT_PATH;
 extern const color_t LEADERBOARD_FONT_COLOR;
+extern const char *LEADERBOARD_IMG_PATH;
+extern const size_t LEADERBOARD_MAX_PLAYERS;
 
 // Additional constants
 extern const double INITIAL_LIST_CAPACITY;

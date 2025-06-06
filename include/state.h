@@ -20,8 +20,10 @@ typedef struct state {
                                  // enum because the first 8 keys in that enum
                                  // correspond to movement keys
   double clock;                  // time since start in seconds
-  SDL_Rect
-      *leaderboard_rect; // portion of the screen that contains the leaderboard
+  SDL_Rect **leaderboard;        // leaderboard is a list of SDL_Rect pointers,
+                                 // the first element is the rectangle for the full leaderboard
+                                 // the rest are rectangles for each player
+  TTF_Font *leaderboard_font;    // font used for leaderboard text
 } state_t;
 
 /**

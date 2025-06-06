@@ -53,10 +53,12 @@ const double WALL_REPULSION_SCALE = 200;
 const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users
 
 // Leaderboard constants
-const vector_t LEADERBOARD_POS = {
-    950, 400}; // Bottom Left Position of the leaderboard
+const vector_t LEADERBOARD_POS = {900, 0}; // Top Right
+const vector_t LEADERBOARD_SIZE = {100, 200}; // Size of the leaderboard rectangle
 const char *LEADERBOARD_FONT_PATH = "assets/Roboto-Regular.ttf";
 const color_t LEADERBOARD_FONT_COLOR = {0, 0, 255};
+const char *LEADERBOARD_IMG_PATH = "assets/leaderboard.png";
+const size_t LEADERBOARD_MAX_PLAYERS = 10; // Maximum number of players to display on leaderboard
 
 // Additional constants
 const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for all lists
@@ -101,17 +103,29 @@ state_t *emscripten_init() {
   }
 
   // Set up leaderboard
-  asset_make_text(LEADERBOARD_FONT_PATH,
-                  *sdl_get_rect(MIN.x, MAX.y, MAX.x, MAX.y), "Hello World",
-                  LEADERBOARD_FONT_COLOR);
-  // state->leaderboard_rect = sdl_get_rect(MIN.x, MAX.y, MAX.x, MAX.y);
+  size_t num_leaderboard_players = NUM_PLAYERS < LEADERBOARD_MAX_PLAYERS ? 
+                                    NUM_PLAYERS : LEADERBOARD_MAX_PLAYERS;
+  state->leaderboard = malloc(sizeof(SDL_Rect *) * (num_leaderboard_players + 1));
+  // First element is the full leaderboard rectangle
+  state->leaderboard[0] = sdl_get_rect(LEADERBOARD_POS.x, LEADERBOARD_POS.y, 
+                                        LEADERBOARD_SIZE.x, LEADERBOARD_SIZE.y);
+  asset_make_image(LEADERBOARD_IMG_PATH, *state->leaderboard[0]);
+
+  // The rest are rectangles for each player
+  size_t size_per_player = (LEADERBOARD_SIZE.y) / num_leaderboard_players;
+  for (size_t i = 1; i <= num_leaderboard_players; i++) {
+    state->leaderboard[i] = sdl_get_rect(LEADERBOARD_POS.x,
+                                         LEADERBOARD_POS.y + (i - 1) * size_per_player,
+                                         MAX.x - LEADERBOARD_POS.x, 20);
+  }
+
+  state->leaderboard_font = TTF_OpenFont(LEADERBOARD_FONT_PATH, 24);
 
   return state;
 }
 
 bool emscripten_main(state_t *state) {
   scenepp_t *scenepp = state->scenepp;
-  sdl_clear();
 
   // update times
   double dt = time_since_last_tick();
@@ -133,17 +147,13 @@ bool emscripten_main(state_t *state) {
   // update bots
   bot_action_generator(scenepp);
 
-  // update leaderboard
-  update_leaderboard(state->leaderboard_rect, scenepp);
-
   // update scenepp
   scenepp_tick(scenepp, dt);
-  list_t *body_assets = asset_get_asset_list();
-  for (size_t i = 0; i < list_size(body_assets); i++) {
-    printf("Rendering asset: %zu\n", i);
-    asset_render(list_get(body_assets, i));
-  }
+  
   sdl_render_scene(scenepp->scene);
+
+  // update leaderboard display
+  update_leaderboard(state->leaderboard, state->leaderboard_font, scenepp);
 
   player_respawn_if_needed(scenepp);
 
@@ -153,15 +163,15 @@ bool emscripten_main(state_t *state) {
 
 void emscripten_free(state_t *state) {
   scenepp_free(state->scenepp);
-  // list_free(asset_get_asset_list());
-  // asset_cache_destroy();
+  asset_cache_destroy();
+  TTF_CloseFont(state->leaderboard_font);
+  for (size_t i = 0; i < list_size(state->leaderboard); i++) {
+    SDL_Rect *rect = state->leaderboard[i];
+    if (rect != NULL) {
+      free(rect); // Free each rectangle
+    }
+  }
+  free(state->leaderboard); // Free the leaderboard array
+
   free(state);
 }
-
-// void reset_user(body_t *body) { body_set_centroid(body, RESET_POS); }
-
-// void reset_user_handler(body_t *body1, body_t *body2, vector_t axis, void
-// *aux,
-//                         double force_const) {
-//   reset_user(body1);
-// }
