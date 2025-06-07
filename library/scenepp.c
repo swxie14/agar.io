@@ -94,11 +94,9 @@ body_t *scenepp_get_nearby_pellet(scenepp_t *scenepp, body_t *body) {
   list_t *pellet_list = list_init(INITIAL_LIST_CAPACITY, NULL);
   for (size_t i = 0; i < num_bodies; i++) {
     body_t *candidate = scenepp_get_body(scenepp, i);
-    if (!body_is_removed(candidate)) {
-      body_info_t *info = (body_info_t *)body_get_info(candidate);
-      if (info->type == PELLET && !body_is_removed(candidate)) {
-        list_add(pellet_list, candidate);
-      }
+    body_info_t *info = (body_info_t *)body_get_info(candidate);
+    if (info->type == PELLET && !body_is_removed(candidate)) {
+      list_add(pellet_list, candidate);
     }
   }
   size_t num_pellets = list_size(pellet_list);

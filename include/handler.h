@@ -45,7 +45,7 @@ void user_key_updater(state_t *state);
  * appropriate handler functions.
  *
  * This function loops over all the bodies within the scenepp, focusing only on
- * the planets, and, with a second loop, detects whether they completely cover
+ * the planets, and, with an inner loop, detects whether they completely cover
  * any of the other bodies. If so, the appropriate handling is performed. Note
  * that any removed bodies (including those whose mass and thus radius have
  * increased) still remain in the scene until the next call of scenepp_tick.

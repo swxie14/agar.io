@@ -112,7 +112,7 @@ void new_virus_handler(scenepp_t *scenepp) {
 }
 /**
  * @brief Updates the planet's mass and radius according to the planet's info's
- * mass_to_add field.
+ * mass_to_add field as long as it is not marked for removal.
  *
  * Since the shape of a body cannot be editted, this function spawns a new
  * planet with the exact same parameters as the original one and adds it to the
@@ -208,7 +208,6 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
 }
 
 void eject_handler(scenepp_t *scenepp, player_t *player) {
-
   size_t num_bodies = scenepp_bodies(scenepp);
   size_t player_ID = player->player_ID;
 
@@ -339,14 +338,14 @@ void user_key_updater(state_t *state) {
 /**
  * Increases the consumer's mass_to_add by an amount equal to the consumed's
  * mass. Calls scenepp_remove_body on the consumed.
+ * 
+ * @pre !body_is_removed(consumer) && !body_is_removed(consumed)
  */
 void consume(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
-  if (!body_is_removed(consumer) && !body_is_removed(consumed)) {
-    double consumed_mass = body_get_mass(consumed);
-    planet_info_t *consumer_info = (planet_info_t *)body_get_info(consumer);
-    consumer_info->mass_to_add += consumed_mass;
-    scenepp_remove_body(scenepp, consumed);
-  }
+  double consumed_mass = body_get_mass(consumed);
+  planet_info_t *consumer_info = (planet_info_t *)body_get_info(consumer);
+  consumer_info->mass_to_add += consumed_mass;
+  scenepp_remove_body(scenepp, consumed);
 }
 
 void infect(scenepp_t *scenepp, body_t *consumer) {
@@ -421,37 +420,37 @@ void cover_detector(scenepp_t *scenepp) {
 
   for (size_t i = 0; i < scenepp_bodies(scenepp); i++) {
     body_t *body_i = scenepp_get_body(scenepp, i);
-    if (!body_is_removed(body_i)) {
-      body_info_t *body_i_info = (body_info_t *)body_get_info(body_i);
-      if (body_i_info->type == PLANET) {
-        double radius_i = body_i_info->radius;
-        planet_info_t *planet_i_info = (planet_info_t *)body_i_info;
+    body_info_t *body_i_info = (body_info_t *)body_get_info(body_i);
+    if (body_i_info->type == PLANET) {
+      double radius_i = body_i_info->radius;
+      planet_info_t *planet_i_info = (planet_info_t *)body_i_info;
 
-        // now, loop through all bodies in the scene and consider them as
-        // candidates for being covered by body_i
-        for (size_t j = 0; j < scenepp_bodies(scenepp); j++) {
-          body_t *body_j = scenepp_get_body(scenepp, j);
-          if (!body_is_removed(body_i) && !body_is_removed(body_j) &&
-              body_i != body_j) {
-            body_info_t *body_j_info = (body_info_t *)body_get_info(body_j);
+      // now, loop through all bodies in the scene and consider them as
+      // candidates for being covered by body_i
+      for (size_t j = 0; j < scenepp_bodies(scenepp); j++) {
+        body_t *body_j = scenepp_get_body(scenepp, j);
+        // must check body_i again because the virus handler (infect) might
+        // be executed, marking body_i for removal
+        if (!body_is_removed(body_i) && !body_is_removed(body_j) &&
+            body_i != body_j) {
+          body_info_t *body_j_info = (body_info_t *)body_get_info(body_j);
 
-            // now, compute whether body i coveres body j using their radii
-            double radius_j = body_j_info->radius;
-            double radius_diff = (radius_i - radius_j);
-            vector_t s = vec_subtract(body_get_centroid(body_i),
-                                      body_get_centroid(body_j));
-            double dist_squared = s.x * s.x + s.y * s.y;
-            if (radius_diff > 0 && dist_squared < radius_diff * radius_diff) {
-              cover_handler(scenepp, body_i, body_j, body_j_info);
-            }
+          // now, compute whether body i coveres body j using their radii
+          double radius_j = body_j_info->radius;
+          double radius_diff = (radius_i - radius_j);
+          vector_t s = vec_subtract(body_get_centroid(body_i),
+                                    body_get_centroid(body_j));
+          double dist_squared = s.x * s.x + s.y * s.y;
+          if (radius_diff > 0 && dist_squared < radius_diff * radius_diff) {
+            cover_handler(scenepp, body_i, body_j, body_j_info);
           }
         }
+      }
 
-        // create new body and enact mass changes only if mass change is
-        // nonzero.
-        if (planet_i_info->mass_to_add > PELLET_MASS / 2) {
-          planet_update_mass(scenepp, body_i);
-        }
+      // create new body and enact mass changes only if mass change is
+      // nonzero.
+      if (planet_i_info->mass_to_add > PELLET_MASS / 2) {
+        planet_update_mass(scenepp, body_i);
       }
     }
   }
