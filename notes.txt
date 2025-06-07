@@ -1,2 +1,0 @@
-- fixed several bugs caused by bodies being accessed without checking if they have been removed first
-- added leaderboard text & text font to assets

@@ -379,3 +379,8 @@ Note: separate to the thrust, all planets are assigned a force_creator at the st
     - Nevermind. Merged and the exact same error happens. It happens preciesly when a bot (?or player in general?) devours two bodies (? or two distict players? or one user and one bot?) at once. See my (Daniel's) video evidence from Jun 5.
         - New hypothesis: Consider a bot that has a user at its target and hovers over it but does not have enough radius to devour it. When a bigger planet comes to devour both players, devouring them in the same frame, the usual resetting of the bot's target when its target is removed does not happen. This is because of the continue statement when the planet list size of the bot is 0, skipping the nullification of its target. Therefore, move the target nullification to above the continue statement.
         - Yes, that fixed it. See my "bot devour fixed.mov" screen recording
+
+
+## Zach Jun 6 notes
+- fixed several bugs caused by bodies being accessed without checking if they have been removed first
+- added leaderboard text & text font to assets

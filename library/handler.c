@@ -548,11 +548,13 @@ void bot_action_generator(scenepp_t *scenepp) {
   }
 }
 
+/**
+ * Compare players based on their total mass
+ * a and b are pointers to player_t*
+ * This function is used for sorting players in descending order of mass (in
+ * update_leaderboard)
+ */
 int compare_players(const void *a, const void *b) {
-  // Compare players based on their total mass
-  // a and b are pointers to player_t*
-  // This function is used for sorting players in descending order of mass (in
-  // update_leaderboard)
   player_t *player_a = *(player_t **)a;
   player_t *player_b = *(player_t **)b;
   size_t mass_a = player_get_mass(player_a);
