@@ -56,7 +56,7 @@ void asset_make_text(const char *filepath, SDL_Rect bounding_box,
  * @param filepath the filepath to the .ttf file
  * @param bounding_box the bounding box containing the location and dimensions
  * of the text when it is rendered
- * @param text the text to render
+ * @param text the text to render - must be freed by user
  * @param color the color of the text
  * @return a pointer to the newly created asset
  */
