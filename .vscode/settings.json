@@ -18,6 +18,13 @@
         "custom_forces.h": "c",
         "sdl_wrapper.h": "c",
         "handler.h": "c",
-        "collision.h": "c"
+        "collision.h": "c",
+        "array": "c",
+        "string": "c",
+        "string_view": "c",
+        "initializer_list": "c",
+        "utility": "c",
+        "system_error": "c",
+        "time.h": "c"
     }
 }

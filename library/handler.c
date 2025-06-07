@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "asset.h"
+#include "asset_cache.h"
 #include "body.h"
 #include "config.h"
 #include "custom_forces.h"
@@ -11,6 +13,8 @@
 #include "player.h"
 #include "scenepp.h"
 #include "sdl_wrapper.h"
+#include "state.h"
+#include "string.h"
 #include "util.h"
 #include "vector.h"
 
@@ -108,7 +112,7 @@ void new_virus_handler(scenepp_t *scenepp) {
 }
 /**
  * @brief Updates the planet's mass and radius according to the planet's info's
- * mass_to_add field.
+ * mass_to_add field as long as it is not marked for removal.
  *
  * Since the shape of a body cannot be editted, this function spawns a new
  * planet with the exact same parameters as the original one and adds it to the
@@ -123,24 +127,27 @@ void new_virus_handler(scenepp_t *scenepp) {
  */
 
 void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
-  body_info_t *info = (body_info_t *)body_get_info(planet);
-  if (info->type != PLANET) {
-    printf("ERROR: planet_update_mass in handler.c recevied incorrect body of "
-           "type %d\n",
-           info->type);
-    return;
+  if (!body_is_removed(planet)) {
+    body_info_t *info = (body_info_t *)body_get_info(planet);
+    if (info->type != PLANET) {
+      printf(
+          "ERROR: planet_update_mass in handler.c recevied incorrect body of "
+          "type %d\n",
+          info->type);
+      return;
+    }
+
+    planet_info_t *planet_info = (planet_info_t *)info;
+    double new_mass = body_get_mass(planet) + planet_info->mass_to_add;
+
+    // create copy of the inputted planet, except with the new mass
+    planet_spawn(scenepp, new_mass, planet_info->player_ID,
+                 planet_info->recombination_timer, 0, body_get_color(planet),
+                 body_get_centroid(planet), body_get_velocity(planet));
+
+    // mark the old one for removal
+    scenepp_remove_body(scenepp, planet);
   }
-
-  planet_info_t *planet_info = (planet_info_t *)info;
-  double new_mass = body_get_mass(planet) + planet_info->mass_to_add;
-
-  // create copy of the inputted planet, except with the new mass
-  planet_spawn(scenepp, new_mass, planet_info->player_ID,
-               planet_info->recombination_timer, 0, body_get_color(planet),
-               body_get_centroid(planet), body_get_velocity(planet));
-
-  // mark the old one for removal
-  scenepp_remove_body(scenepp, planet);
 }
 
 // ejects a planet of a new mass out of the original body
@@ -201,7 +208,6 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
 }
 
 void eject_handler(scenepp_t *scenepp, player_t *player) {
-
   size_t num_bodies = scenepp_bodies(scenepp);
   size_t player_ID = player->player_ID;
 
@@ -332,6 +338,8 @@ void user_key_updater(state_t *state) {
 /**
  * Increases the consumer's mass_to_add by an amount equal to the consumed's
  * mass. Calls scenepp_remove_body on the consumed.
+ *
+ * @pre !body_is_removed(consumer) && !body_is_removed(consumed)
  */
 void consume(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
   double consumed_mass = body_get_mass(consumed);
@@ -421,6 +429,8 @@ void cover_detector(scenepp_t *scenepp) {
       // candidates for being covered by body_i
       for (size_t j = 0; j < scenepp_bodies(scenepp); j++) {
         body_t *body_j = scenepp_get_body(scenepp, j);
+        // must check body_i again because the virus handler (infect) might
+        // be executed, marking body_i for removal
         if (!body_is_removed(body_i) && !body_is_removed(body_j) &&
             body_i != body_j) {
           body_info_t *body_j_info = (body_info_t *)body_get_info(body_j);
@@ -437,7 +447,8 @@ void cover_detector(scenepp_t *scenepp) {
         }
       }
 
-      // create new body and enact mass changes only if mass change is nonzero.
+      // create new body and enact mass changes only if mass change is
+      // nonzero.
       if (!body_is_removed(body_i) &&
           planet_i_info->mass_to_add > PELLET_MASS / 2) {
         planet_update_mass(scenepp, body_i);
@@ -535,4 +546,63 @@ void bot_action_generator(scenepp_t *scenepp) {
       }
     }
   }
+}
+
+/**
+ * Compare players based on their total mass
+ * a and b are pointers to player_t*
+ * This function is used for sorting players in descending order of mass (in
+ * update_leaderboard)
+ */
+int compare_players(const void *a, const void *b) {
+  player_t *player_a = *(player_t **)a;
+  player_t *player_b = *(player_t **)b;
+  size_t mass_a = player_get_mass(player_a);
+  size_t mass_b = player_get_mass(player_b);
+  return (mass_b > mass_a) - (mass_a > mass_b);
+}
+
+void update_leaderboard(SDL_Rect **leaderboard_rect, scenepp_t *scenepp) {
+  size_t size = list_size(scenepp->player_list);
+  player_t *players[size];
+  // Sort players by mass
+  for (size_t i = 0; i < size; i++) {
+    players[i] = list_get(scenepp->player_list, i);
+  }
+  qsort(players, size, sizeof(player_t *), compare_players);
+
+  // Form leaderboard message
+  size_t leaderboard_size =
+      size < LEADERBOARD_MAX_PLAYERS ? size : LEADERBOARD_MAX_PLAYERS;
+  for (size_t i = 0; i < leaderboard_size; i++) {
+    SDL_Rect *rect = leaderboard_rect[i + 1];
+    player_t *player = players[i];
+    size_t mass = player_get_mass(player);
+    size_t max_text_len = LEADERBOARD_MAX_TEXT_LENGTH;
+    char *player_text = malloc(max_text_len * sizeof(char));
+    char *player_type;
+    switch (player->player_type) {
+    case USER:
+      player_type = "User";
+      break;
+    case DUMB_BOT:
+      player_type = "Dumb Bot";
+      break;
+    case SMART_BOT:
+      player_type = "Smart Bot";
+      break;
+    default:
+      player_type = "Player";
+      break;
+    }
+    snprintf(player_text, max_text_len, "%zu. %s %zu: %zu", i + 1, player_type,
+             player->player_ID, mass);
+
+    asset_show_text(LEADERBOARD_FONT_PATH, *rect, player_text,
+                    LEADERBOARD_FONT_COLOR);
+    free(player_text);
+  }
+
+  sdl_show();
+  return;
 }

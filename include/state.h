@@ -25,6 +25,9 @@ typedef struct state {
                          // other keys, the value is only true during
                          // the one frame when the key is released.
   double clock;          // time since start in seconds
+  SDL_Rect **leaderboard;        // leaderboard is a list of SDL_Rect pointers,
+                          // the first element is the rectangle for the full
+                          // leaderboard the rest are rectangles for each player
 } state_t;
 
 /**

@@ -60,6 +60,14 @@ player_t *player_init(size_t player_ID, color_t player_color,
 void player_spawn(scenepp_t *scenepp, player_t *player);
 
 /**
+ * @brief Returns the total mass of all planets in the player's planet_list.
+ *
+ * @param player the player whose planets' mass should be summed
+ * @return the total mass of all planets in the player's planet_list
+ */
+size_t player_get_mass(player_t *player);
+
+/**
  * @brief frees the provided player_t without freeing the bodies which its
  * planet_list points to.
  *
