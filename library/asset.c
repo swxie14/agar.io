@@ -9,6 +9,8 @@
 
 static list_t *ASSET_LIST = NULL;
 const size_t INIT_CAPACITY = 5;
+const size_t COLOR_CONVERSION = 255;
+const size_t ALPHA_OPAQUE = 255;
 SDL_Rect ARBITRARY_RECT = {.x = 0, .y = 500, .w = 50, .h = 50};
 
 typedef struct asset {
@@ -84,10 +86,10 @@ void asset_make_text(const char *filepath, SDL_Rect bounding_box,
 void asset_show_text(const char *filepath, SDL_Rect bounding_box,
                      const char *text, color_t color) {
   TTF_Font *font = asset_cache_obj_get_or_create(ASSET_TEXT, filepath);
-  SDL_Color sdl_color = (SDL_Color){.r = color.red * 255,
-                                    .g = color.green * 255,
-                                    .b = color.blue * 255,
-                                    .a = 255};
+  SDL_Color sdl_color = (SDL_Color){.r = color.red * COLOR_CONVERSION,
+                                    .g = color.green * COLOR_CONVERSION,
+                                    .b = color.blue * COLOR_CONVERSION,
+                                    .a = ALPHA_OPAQUE};
   SDL_Texture *message = sdl_get_text_texture(font, text, sdl_color);
   sdl_render_text(message, &bounding_box);
   SDL_DestroyTexture(message);
