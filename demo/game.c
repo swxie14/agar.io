@@ -73,6 +73,14 @@ const vector_t UNIT_VEC_LEFT = {-1, 0};
 const vector_t UNIT_VEC_DOWN = {0, -1};
 const vector_t UNIT_VEC_RIGHT = {1, 0};
 
+// Image paths
+const char *PLAYER0_PATH = "assets/planet0.png";
+const char *PLAYER1_PATH = "assets/planet1.png";
+const char *BOT_PATH = "assets/bot.png";
+const char *STAR_PATH = "assets/star.png";
+const char *VIRUS_PATH = "assets/virus.png";
+const char *BACKGROUND_PATH = "assets/agario-background.png";
+
 /**
  * Initialises the game of agario, storing all objects in the returned state_t.
  * Performs, in order: sdl_init, scenepp_init, state->time init,
@@ -81,7 +89,7 @@ const vector_t UNIT_VEC_RIGHT = {1, 0};
  * location).
  */
 state_t *emscripten_init() {
-  // asset_cache_init(); uncomment this?
+  asset_cache_init(); 
   asset_reset_asset_list(); // this is required to make body remove work
   sdl_init(MIN, MAX);
   sdl_on_key((key_handler_t)on_key);
@@ -96,6 +104,9 @@ state_t *emscripten_init() {
   }
   state->clock = 0;
 
+  SDL_Rect rect = (SDL_Rect){.x = MIN.x, .y = MIN.y, .w = MAX.x, .h = MAX.y};
+  asset_make_image(BACKGROUND_PATH, rect);
+
   // Generate many random pellets
   for (size_t i = 0; i < INITIAL_PELLET_NUM; i++) {
     new_pellet_handler(state->scenepp);
@@ -106,6 +117,10 @@ state_t *emscripten_init() {
     player_t *player = (player_t *)list_get(state->scenepp->player_list, i);
     player_spawn(state->scenepp, player);
   }
+
+
+
+  
 
   return state;
 }
@@ -153,11 +168,24 @@ bool emscripten_main(state_t *state) {
                                  // bots' targets from being freed without it
                                  // knowing
 
-  // update scenepp
-  scenepp_tick(scenepp, dt);
+
   sdl_render_scene(scenepp->scene);
 
+  //render assets
+  list_t *body_assets = asset_get_asset_list();
+  for (size_t i = 0; i < list_size(body_assets); i++) {
+    asset_render(list_get(body_assets, i));
+  }
+  sdl_show();
+
+  // update scenepp
+  scenepp_tick(scenepp, dt);
+
+
   player_respawn_if_needed(scenepp);
+
+
+  
 
   // game never ends
   return false;
@@ -165,8 +193,8 @@ bool emscripten_main(state_t *state) {
 
 void emscripten_free(state_t *state) {
   scenepp_free(state->scenepp);
-  // list_free(asset_get_asset_list());
-  // asset_cache_destroy();
+  list_free(asset_get_asset_list());
+  asset_cache_destroy();
   free(state);
 }
 

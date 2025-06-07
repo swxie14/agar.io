@@ -59,4 +59,12 @@ extern const vector_t UNIT_VEC_LEFT;
 extern const vector_t UNIT_VEC_DOWN;
 extern const vector_t UNIT_VEC_RIGHT;
 
+// Image paths
+extern const char *PLAYER0_PATH;
+extern const char *PLAYER1_PATH;
+extern const char *BOT_PATH;
+extern const char *STAR_PATH;
+extern const char *VIRUS_PATH;
+extern const char *BACKGROUND_PATH;
+
 #endif // CONFIG_H
