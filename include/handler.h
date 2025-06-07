@@ -64,16 +64,15 @@ void bot_action_generator(scenepp_t *scenepp);
  * The first element is the rectangle for the full leaderboard, which contains
  * a background image, and the rest are rectangles for each player, which
  * contain the font rendered text of the player's ID, type, and mass.
- *
- * This function must be called after rendering all other bodies and images so
- * that it is on top of everything else.
+ * 
+ * This function does not modify the asset_list, but rather directly displays
+ * the text to the screen. Therefore this function must be called after rendering 
+ * all other bodies and images so that it is on top of everything else.
  *
  * @param leaderboard_rect - a pointer to an array of SDL_Rect pointers that
  * specify the location of the leaderboard and player positions
- * @param font - the TTF_Font used to render the leaderboard text
  * @param scenepp - the scenepp containing all the players and bodies
  */
-void update_leaderboard(SDL_Rect **leaderboard_rect, TTF_Font *font,
-                        scenepp_t *scenepp);
+void update_leaderboard(SDL_Rect **leaderboard_rect, scenepp_t *scenepp);
 
 #endif // #ifndef __HANDLER_H__

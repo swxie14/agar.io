@@ -53,14 +53,16 @@ const double WALL_REPULSION_SCALE = 200;
 const size_t NUM_MOVEMENT_KEYS = 8; // The movement keys of the users
 
 // Leaderboard constants
-const vector_t LEADERBOARD_POS = {900, 0}; // Top Right
-const vector_t LEADERBOARD_SIZE = {100,
+const vector_t LEADERBOARD_POS = {850, 0};
+const vector_t LEADERBOARD_SIZE = {150,
                                    200}; // Size of the leaderboard rectangle
 const char *LEADERBOARD_FONT_PATH = "assets/Roboto-Regular.ttf";
-const color_t LEADERBOARD_FONT_COLOR = {0, 0, 255};
+const color_t LEADERBOARD_FONT_COLOR = (color_t){1, 1, 1};
 const char *LEADERBOARD_IMG_PATH = "assets/leaderboard.png";
 const size_t LEADERBOARD_MAX_PLAYERS =
     10; // Maximum number of players to display on leaderboard
+const size_t LEADERBOARD_FONT_SIZE = 24; // Font size for leaderboard text
+const size_t LEADERBOARD_MAX_TEXT_LENGTH = 50; // Max length of text in leaderboard per player
 
 // Additional constants
 const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for all lists
@@ -120,10 +122,8 @@ state_t *emscripten_init() {
   for (size_t i = 1; i <= num_leaderboard_players; i++) {
     state->leaderboard[i] = sdl_get_rect(
         LEADERBOARD_POS.x, LEADERBOARD_POS.y + (i - 1) * size_per_player,
-        MAX.x - LEADERBOARD_POS.x, 20);
+        MAX.x - LEADERBOARD_POS.x, size_per_player);
   }
-
-  state->leaderboard_font = TTF_OpenFont(LEADERBOARD_FONT_PATH, 24);
 
   return state;
 }
@@ -157,7 +157,7 @@ bool emscripten_main(state_t *state) {
   sdl_render_scene(scenepp->scene);
 
   // update leaderboard display
-  update_leaderboard(state->leaderboard, state->leaderboard_font, scenepp);
+  update_leaderboard(state->leaderboard, scenepp);
 
   player_respawn_if_needed(scenepp);
 
@@ -168,14 +168,19 @@ bool emscripten_main(state_t *state) {
 void emscripten_free(state_t *state) {
   scenepp_free(state->scenepp);
   asset_cache_destroy();
-  TTF_CloseFont(state->leaderboard_font);
-  for (size_t i = 0; i < list_size(state->leaderboard); i++) {
+  list_free(asset_get_asset_list()); // Free the asset list
+
+  // Free the leaderboard
+  size_t leaderboard_size = NUM_PLAYERS < LEADERBOARD_MAX_PLAYERS
+                               ? NUM_PLAYERS
+                               : LEADERBOARD_MAX_PLAYERS;
+  for (size_t i = 0; i < leaderboard_size + 1; i++) {
     SDL_Rect *rect = state->leaderboard[i];
     if (rect != NULL) {
       free(rect); // Free each rectangle
     }
   }
-  free(state->leaderboard); // Free the leaderboard array
+  free(state->leaderboard);
 
   free(state);
 }

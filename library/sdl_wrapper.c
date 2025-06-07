@@ -1,3 +1,4 @@
+#include "asset.h"
 #include "sdl_wrapper.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL2_gfxPrimitives.h>
@@ -311,6 +312,11 @@ void sdl_render_scene(scene_t *scene) {
   for (size_t i = 0; i < body_count; i++) {
     body_t *body = scene_get_body(scene, i);
     sdl_draw_body(body);
+  }
+  list_t *asset_list = asset_get_asset_list();
+  for (size_t i = 0; i < list_size(asset_list); i++) {
+    asset_t *asset = list_get(asset_list, i);
+    asset_render(asset);
   }
   sdl_show();
 }

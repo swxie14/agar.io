@@ -55,7 +55,7 @@ void *asset_cache_obj_get_or_create(asset_type_t ty, const char *filepath) {
       SDL_Texture *texture = sdl_get_image_texture(filepath);
       entry->obj = texture;
     } else if (ty == ASSET_TEXT) {
-      TTF_Font *font = TTF_OpenFont("assets/Cascadia.ttf", FONT_SIZE);
+      TTF_Font *font = TTF_OpenFont(filepath, FONT_SIZE);
       entry->obj = font;
     }
     list_add(ASSET_CACHE, entry);

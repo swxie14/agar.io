@@ -319,8 +319,7 @@ int compare_players(const void *a, const void *b) {
   return (mass_b > mass_a) - (mass_a > mass_b);
 }
 
-void update_leaderboard(SDL_Rect **leaderboard_rect, TTF_Font *font,
-                        scenepp_t *scenepp) {
+void update_leaderboard(SDL_Rect **leaderboard_rect, scenepp_t *scenepp) {
   size_t size = list_size(scenepp->player_list);
   player_t *players[size];
   // Sort players by mass
@@ -329,13 +328,6 @@ void update_leaderboard(SDL_Rect **leaderboard_rect, TTF_Font *font,
   }
   qsort(players, size, sizeof(player_t *), compare_players);
 
-  // Render leaderboard background
-  SDL_Texture *leaderboard_texture =
-      (SDL_Texture *)asset_cache_obj_get_or_create(ASSET_IMAGE,
-                                                   LEADERBOARD_IMG_PATH);
-  SDL_Rect *leaderboard_rect_full = leaderboard_rect[0];
-  sdl_render_image(leaderboard_texture, leaderboard_rect_full);
-
   // Form leaderboard message
   size_t leaderboard_size =
       size < LEADERBOARD_MAX_PLAYERS ? size : LEADERBOARD_MAX_PLAYERS;
@@ -343,8 +335,8 @@ void update_leaderboard(SDL_Rect **leaderboard_rect, TTF_Font *font,
     SDL_Rect *rect = leaderboard_rect[i + 1];
     player_t *player = players[i];
     size_t mass = player_get_mass(player);
-    char *player_text =
-        malloc(50 * sizeof(char)); // 50 characters should be enough
+    size_t max_text_len = LEADERBOARD_MAX_TEXT_LENGTH;
+    char *player_text = malloc(max_text_len * sizeof(char));
     char *player_type;
     switch (player->player_type) {
     case USER:
@@ -360,13 +352,12 @@ void update_leaderboard(SDL_Rect **leaderboard_rect, TTF_Font *font,
       player_type = "Player";
       break;
     }
-    snprintf(player_text, 50, "%zu. %s %zu: %zu", i + 1, player_type,
+    snprintf(player_text, max_text_len, "%zu. %s %zu: %zu", i + 1, player_type,
              player->player_ID, mass);
-    SDL_Texture *message = sdl_get_text_texture(
-        font, player_text, (SDL_Color){255, 255, 255, 255});
-    sdl_render_text(message, rect);
+
+    asset_show_text(LEADERBOARD_FONT_PATH, *rect, player_text, 
+                    LEADERBOARD_FONT_COLOR);
     free(player_text);
-    SDL_DestroyTexture(message);
   }
 
   sdl_show();
