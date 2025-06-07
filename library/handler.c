@@ -355,7 +355,7 @@ void update_leaderboard(SDL_Rect **leaderboard_rect, scenepp_t *scenepp) {
     snprintf(player_text, max_text_len, "%zu. %s %zu: %zu", i + 1, player_type,
              player->player_ID, mass);
 
-    asset_show_text(LEADERBOARD_FONT_PATH, *rect, player_text, 
+    asset_show_text(LEADERBOARD_FONT_PATH, *rect, player_text,
                     LEADERBOARD_FONT_COLOR);
     free(player_text);
   }

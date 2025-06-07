@@ -82,14 +82,13 @@ void asset_make_text(const char *filepath, SDL_Rect bounding_box,
 }
 
 void asset_show_text(const char *filepath, SDL_Rect bounding_box,
-                         const char *text, color_t color) {
+                     const char *text, color_t color) {
   TTF_Font *font = asset_cache_obj_get_or_create(ASSET_TEXT, filepath);
   SDL_Color sdl_color = (SDL_Color){.r = color.red * 255,
-                                      .g = color.green * 255,
-                                      .b = color.blue * 255,
-                                      .a = 255};
-  SDL_Texture *message = sdl_get_text_texture(
-      font, text, sdl_color);
+                                    .g = color.green * 255,
+                                    .b = color.blue * 255,
+                                    .a = 255};
+  SDL_Texture *message = sdl_get_text_texture(font, text, sdl_color);
   sdl_render_text(message, &bounding_box);
   SDL_DestroyTexture(message);
 }

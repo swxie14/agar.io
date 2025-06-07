@@ -62,7 +62,8 @@ const char *LEADERBOARD_IMG_PATH = "assets/leaderboard.png";
 const size_t LEADERBOARD_MAX_PLAYERS =
     10; // Maximum number of players to display on leaderboard
 const size_t LEADERBOARD_FONT_SIZE = 24; // Font size for leaderboard text
-const size_t LEADERBOARD_MAX_TEXT_LENGTH = 50; // Max length of text in leaderboard per player
+const size_t LEADERBOARD_MAX_TEXT_LENGTH =
+    50; // Max length of text in leaderboard per player
 
 // Additional constants
 const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for all lists
@@ -172,8 +173,8 @@ void emscripten_free(state_t *state) {
 
   // Free the leaderboard
   size_t leaderboard_size = NUM_PLAYERS < LEADERBOARD_MAX_PLAYERS
-                               ? NUM_PLAYERS
-                               : LEADERBOARD_MAX_PLAYERS;
+                                ? NUM_PLAYERS
+                                : LEADERBOARD_MAX_PLAYERS;
   for (size_t i = 0; i < leaderboard_size + 1; i++) {
     SDL_Rect *rect = state->leaderboard[i];
     if (rect != NULL) {

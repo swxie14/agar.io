@@ -1,5 +1,5 @@
-#include "asset.h"
 #include "sdl_wrapper.h"
+#include "asset.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL2_gfxPrimitives.h>
 #include <SDL2/SDL_image.h>

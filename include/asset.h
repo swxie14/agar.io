@@ -47,12 +47,12 @@ void asset_make_text(const char *filepath, SDL_Rect bounding_box,
                      const char *text, color_t color);
 
 /**
- * Allocates memory for a text asset with the given parameters and displays it on
- * the screen.
- * 
+ * Allocates memory for a text asset with the given parameters and displays it
+ * on the screen.
+ *
  * This function does not add the asset to the asset list; therefore,
  * it should be used when the asset only exists for one frame.
- * 
+ *
  * @param filepath the filepath to the .ttf file
  * @param bounding_box the bounding box containing the location and dimensions
  * of the text when it is rendered
@@ -61,7 +61,7 @@ void asset_make_text(const char *filepath, SDL_Rect bounding_box,
  * @return a pointer to the newly created asset
  */
 void asset_show_text(const char *filepath, SDL_Rect bounding_box,
-                          const char *text, color_t color);
+                     const char *text, color_t color);
 
 /**
  * Resets the internal asset list by freeing all assets and creating a new empty
