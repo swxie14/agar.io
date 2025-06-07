@@ -89,7 +89,7 @@ const char *BACKGROUND_PATH = "assets/agario-background.png";
  * location).
  */
 state_t *emscripten_init() {
-  asset_cache_init(); 
+  asset_cache_init();
   asset_reset_asset_list(); // this is required to make body remove work
   sdl_init(MIN, MAX);
   sdl_on_key((key_handler_t)on_key);
@@ -117,10 +117,6 @@ state_t *emscripten_init() {
     player_t *player = (player_t *)list_get(state->scenepp->player_list, i);
     player_spawn(state->scenepp, player);
   }
-
-
-
-  
 
   return state;
 }
@@ -168,10 +164,9 @@ bool emscripten_main(state_t *state) {
                                  // bots' targets from being freed without it
                                  // knowing
 
-
   sdl_render_scene(scenepp->scene);
 
-  //render assets
+  // render assets
   list_t *body_assets = asset_get_asset_list();
   for (size_t i = 0; i < list_size(body_assets); i++) {
     asset_render(list_get(body_assets, i));
@@ -181,11 +176,7 @@ bool emscripten_main(state_t *state) {
   // update scenepp
   scenepp_tick(scenepp, dt);
 
-
   player_respawn_if_needed(scenepp);
-
-
-  
 
   // game never ends
   return false;
