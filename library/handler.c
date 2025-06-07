@@ -12,9 +12,9 @@
 #include "math.h"
 #include "player.h"
 #include "scenepp.h"
+#include "sdl_wrapper.h"
 #include "state.h"
 #include "string.h"
-#include "sdl_wrapper.h"
 #include "util.h"
 #include "vector.h"
 
