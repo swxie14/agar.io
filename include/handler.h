@@ -7,7 +7,7 @@
 
 /**
  * Function to be called on every key event. Performs the following:
- * - If the key is a movement key, updates, the movement_key_register within
+ * - If the key is a movement key, updates, the key_register within
  *   the state
  * - Else, calls the appropriate handler function based on the key
  *
@@ -26,11 +26,19 @@ void on_key(char key, key_event_type_t type, double held_time, state_t *state);
 void new_pellet_handler(scenepp_t *scenepp);
 
 /**
- * Updates the player_direction of the users based onthe movement_key_register
+ * @brief Creates and adds a new virus to the scenepp
+ *
+ * Generates a virus at a random location within the game boundaries
+ * and adds it to the provided scenepp.
+ */
+void new_virus_handler(scenepp_t *scenepp);
+
+/**
+ * Updates the player_direction of the users based onthe key_register
  * within the scene
  * TODO: move to another file?
  */
-void user_movement_updater(state_t *state);
+void user_key_updater(state_t *state);
 
 /**
  * @brief detects all coverings of planets over other bodies and calls the
@@ -51,10 +59,19 @@ void cover_detector(scenepp_t *scenepp);
 void player_respawn_if_needed(scenepp_t *scenepp);
 
 /**
- * Loops through all bots and determines their actions based on the current
- * state of the game. This function is called once per frame.
+ * @brief loops through all the bots and generates their actions, including
+ * movement and abilities
  *
- * @param scenepp the scenepp containing all the players and bodies
+ * This function looks at the target field of each player_t that describes a
+ * bot, a value of NULL being interpreted as either no target. If there is
+ * currently a target, the bot continues to follow that target. If there is
+ * not, a new target is found via the following precedence:
+ *    1. a random player that happens to have a planet0 smaller than the bot's
+ *       player0
+ *    2. nearby pellet
+ *    3. its own player0
+ * This function then updates the player_direction field of the player_t to
+ * go towards the target's centroid.
  */
 void bot_action_generator(scenepp_t *scenepp);
 

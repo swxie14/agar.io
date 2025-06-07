@@ -123,6 +123,7 @@ void scenepp_tick(scenepp_t *scenepp, double dt) {
 
 void scenepp_free(scenepp_t *scenepp) {
   // pure wrapper
+  list_free(scenepp->player_list);
   scene_free(scenepp->scene);
   free(scenepp);
 }

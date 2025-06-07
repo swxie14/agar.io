@@ -72,19 +72,19 @@ Samuel: Points, adjust planet radius with mass (DONE)  \
 Zach:  Dumb bots (DONE)
 
 ### Priority 2
-Daniel: Eat ability (DONE) Recombine ability \
-Samuel: Viruses \
+Daniel: Eat ability (DONE)  \
+Samuel: Viruses (DONE) \
 Zach: Devour ability (DONE)
 
 ### Priority 3
-Daniel: Split ability \
-Samuel: Eject ability \
+Daniel: Split ability (DONE) \
+Samuel: Eject ability (DONE) \
 Zach: Multiplayer: 2 players on same keyboard (WASD, arrows) (DONE)
 
 ### Priority 4
-Daniel: smarter collision logic \
-Samuel: Skins/Themes, leaderboard \
-Zach:  Smart bots
+Daniel: Recombine ability \
+Samuel: Skins/Themes \
+Zach:  leaderboard, Smart bots
 
 
 ## Section 3: Three week timeline
