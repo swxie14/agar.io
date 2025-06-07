@@ -447,18 +447,11 @@ void cover_detector(scenepp_t *scenepp) {
           }
         }
 
-<<<<<<< library/handler.c
         // create new body and enact mass changes only if mass change is
         // nonzero.
         if (planet_i_info->mass_to_add > PELLET_MASS / 2) {
           planet_update_mass(scenepp, body_i);
         }
-=======
-      // create new body and enact mass changes only if mass change is nonzero.
-      if (!body_is_removed(body_i) &&
-          planet_i_info->mass_to_add > PELLET_MASS / 2) {
-        planet_update_mass(scenepp, body_i);
->>>>>>> library/handler.c
       }
     }
   }
