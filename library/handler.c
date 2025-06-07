@@ -338,7 +338,7 @@ void user_key_updater(state_t *state) {
 /**
  * Increases the consumer's mass_to_add by an amount equal to the consumed's
  * mass. Calls scenepp_remove_body on the consumed.
- * 
+ *
  * @pre !body_is_removed(consumer) && !body_is_removed(consumed)
  */
 void consume(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
