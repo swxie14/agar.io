@@ -166,13 +166,6 @@ bool emscripten_main(state_t *state) {
 
   sdl_render_scene(scenepp->scene);
 
-  // render assets
-  list_t *body_assets = asset_get_asset_list();
-  for (size_t i = 0; i < list_size(body_assets); i++) {
-    asset_render(list_get(body_assets, i));
-  }
-  sdl_show();
-
   // update scenepp
   scenepp_tick(scenepp, dt);
 
