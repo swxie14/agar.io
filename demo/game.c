@@ -145,14 +145,13 @@ state_t *emscripten_init() {
   size_t num_leaderboard_players = NUM_PLAYERS < LEADERBOARD_MAX_PLAYERS
                                        ? NUM_PLAYERS
                                        : LEADERBOARD_MAX_PLAYERS;
-  state->leaderboard =
-      malloc(sizeof(SDL_Rect *) * (num_leaderboard_players));
+  state->leaderboard = malloc(sizeof(SDL_Rect *) * (num_leaderboard_players));
   // The elements are rectangles for each player
   size_t size_per_player = (LEADERBOARD_SIZE.y) / num_leaderboard_players;
   for (size_t i = 0; i < num_leaderboard_players; i++) {
-    state->leaderboard[i] = sdl_get_rect(
-        LEADERBOARD_POS.x, LEADERBOARD_POS.y + i * size_per_player,
-        MAX.x - LEADERBOARD_POS.x, size_per_player);
+    state->leaderboard[i] =
+        sdl_get_rect(LEADERBOARD_POS.x, LEADERBOARD_POS.y + i * size_per_player,
+                     MAX.x - LEADERBOARD_POS.x, size_per_player);
   }
 
   return state;
