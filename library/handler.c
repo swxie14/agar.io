@@ -617,7 +617,7 @@ void update_leaderboard(SDL_Rect **leaderboard_rect, scenepp_t *scenepp) {
   size_t leaderboard_size =
       size < LEADERBOARD_MAX_PLAYERS ? size : LEADERBOARD_MAX_PLAYERS;
   for (size_t i = 0; i < leaderboard_size; i++) {
-    SDL_Rect *rect = leaderboard_rect[i + 1];
+    SDL_Rect *rect = leaderboard_rect[i];
     player_t *player = players[i];
     size_t mass = player_get_mass(player);
     size_t max_text_len = LEADERBOARD_MAX_TEXT_LENGTH;

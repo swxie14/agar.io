@@ -28,7 +28,7 @@ const vector_t MAX = {1000, 500}; // Top right corner of the scene
 // Pellet constants
 const double PELLET_MASS = 1.0;       // The fixed pellet mass
 const size_t INITIAL_PELLET_NUM = 70; // Initiasl number of pellets
-const double PELLET_RATE = 1; // Rate of pellet spawning in seconds/pellet
+const double PELLET_RATE = 0.5; // Rate of pellet spawning in seconds/pellet
 const double EJECT_MASS = 10.0;
 const double EJECT_DRAG_CONSTANT = 20.0;
 const double EJECT_VELOCITY = 300.0;
@@ -81,7 +81,6 @@ const vector_t LEADERBOARD_SIZE = {150,
                                    200}; // Size of the leaderboard rectangle
 const char *LEADERBOARD_FONT_PATH = "assets/Roboto-Regular.ttf";
 const color_t LEADERBOARD_FONT_COLOR = (color_t){1, 1, 1};
-const char *LEADERBOARD_IMG_PATH = "assets/leaderboard.png";
 const size_t LEADERBOARD_MAX_PLAYERS =
     7; // Maximum number of players to display on leaderboard
 const size_t LEADERBOARD_FONT_SIZE = 24; // Font size for leaderboard text
@@ -147,17 +146,12 @@ state_t *emscripten_init() {
                                        ? NUM_PLAYERS
                                        : LEADERBOARD_MAX_PLAYERS;
   state->leaderboard =
-      malloc(sizeof(SDL_Rect *) * (num_leaderboard_players + 1));
-  // First element is the full leaderboard rectangle
-  state->leaderboard[0] = sdl_get_rect(LEADERBOARD_POS.x, LEADERBOARD_POS.y,
-                                       LEADERBOARD_SIZE.x, LEADERBOARD_SIZE.y);
-  asset_make_image(LEADERBOARD_IMG_PATH, *state->leaderboard[0]);
-
-  // The rest are rectangles for each player
+      malloc(sizeof(SDL_Rect *) * (num_leaderboard_players));
+  // The elements are rectangles for each player
   size_t size_per_player = (LEADERBOARD_SIZE.y) / num_leaderboard_players;
-  for (size_t i = 1; i <= num_leaderboard_players; i++) {
+  for (size_t i = 0; i < num_leaderboard_players; i++) {
     state->leaderboard[i] = sdl_get_rect(
-        LEADERBOARD_POS.x, LEADERBOARD_POS.y + (i - 1) * size_per_player,
+        LEADERBOARD_POS.x, LEADERBOARD_POS.y + i * size_per_player,
         MAX.x - LEADERBOARD_POS.x, size_per_player);
   }
 

@@ -72,7 +72,7 @@ void player_respawn_if_needed(scenepp_t *scenepp);
  *    3. its own player0
  * This function then updates the player_direction field of the player_t to
  * go towards the target's centroid.
- * 
+ *
  * Smart bots, on the other hand:
  * - Consider targeting only the nearest player under a mass threshold
  * - Target the nearest pellet rather than a random one
