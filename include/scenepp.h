@@ -116,7 +116,8 @@ void scenepp_remove_body(scenepp_t *scenepp, body_t *body);
  * @param mass_threshold the maximum mass of the player planet to be considered
  * @return a pointer to the closest player to the body
  */
-body_t *scenepp_get_closest_player_body(scenepp_t *scenepp, body_t *body, double mass_threshold);
+body_t *scenepp_get_closest_player_body(scenepp_t *scenepp, body_t *body,
+                                        double mass_threshold);
 
 /**
  * @brief Gets a single pellet body in the scenepp and returns it.

@@ -41,13 +41,15 @@ const double VIRUS_RATE = 10;
 const size_t MAX_VIRUS_THRESHOLD = 5;
 
 // Bot Constants
-const size_t NUM_DUMB_BOTS = 5;  // Dumb bot players
-const size_t NUM_SMART_BOTS = 3; // Smart bot players
+const size_t NUM_DUMB_BOTS = 5;                         // Dumb bot players
+const size_t NUM_SMART_BOTS = 3;                        // Smart bot players
 const size_t NUM_BOTS = NUM_DUMB_BOTS + NUM_SMART_BOTS; // Total number of bots
-const double SMART_BOT_SPLIT_DISTANCE = 50; // Distance from target for bot to split
-const double SMART_BOT_TARGET_DISTANCE = 150; // Distance from target for bot to target
-const double TARGET_MASS_THRESHOLD = 0.8; // Fraction of bot's mass for bot to consider
-                                          // targetting another player
+const double SMART_BOT_SPLIT_DISTANCE =
+    50; // Distance from target for bot to split
+const double SMART_BOT_TARGET_DISTANCE =
+    150; // Distance from target for bot to target
+const double TARGET_MASS_THRESHOLD = 0.8; // Fraction of bot's mass for bot to
+                                          // consider targetting another player
 
 // Player constants
 const size_t NUM_USERS = 2; // Human controlled players

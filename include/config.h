@@ -31,8 +31,9 @@ extern const size_t MAX_VIRUS_THRESHOLD;
 // Bot Constants
 extern const size_t NUM_DUMB_BOTS;  // Dumb bot players
 extern const size_t NUM_SMART_BOTS; // Smart bot players
-extern const size_t NUM_BOTS;        // Total number of bots
-extern const double SMART_BOT_SPLIT_DISTANCE; // Distance at which smart bots can split
+extern const size_t NUM_BOTS;       // Total number of bots
+extern const double
+    SMART_BOT_SPLIT_DISTANCE; // Distance at which smart bots can split
 extern const double SMART_BOT_TARGET_DISTANCE;
 extern const double TARGET_MASS_THRESHOLD;
 

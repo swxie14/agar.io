@@ -508,8 +508,7 @@ void bot_action_generator(scenepp_t *scenepp) {
           target_planet = scenepp_get_closest_player_body(
               scenepp, bot_planet, bot_mass * TARGET_MASS_THRESHOLD);
         }
-        if (target_planet != NULL && 
-            body_get_mass(target_planet) < bot_mass &&
+        if (target_planet != NULL && body_get_mass(target_planet) < bot_mass &&
             !body_is_removed(target_planet)) {
           // Smart bots will only target planets if they are nearby
           if (bot->player_type == SMART_BOT) {
@@ -566,8 +565,7 @@ void bot_action_generator(scenepp_t *scenepp) {
       vector_t direction = vec_subtract(target_pos, bot_pos);
       double len = vec_get_length(direction);
       if (len > 0) {
-        direction =
-            vec_multiply(1 / len, direction); // Normalize the direction
+        direction = vec_multiply(1 / len, direction); // Normalize the direction
       }
       *(bot->player_direction) = direction; // Set new direction
     }
@@ -586,16 +584,14 @@ void bot_action_generator(scenepp_t *scenepp) {
           body_get_mass(bot_planet); // Get the mass of the bot's planet
       size_t num_bot_planets =
           list_size(bot->planet_list); // Get the number of planets the bot has
-      if (len < SMART_BOT_SPLIT_DISTANCE && 
-          target_mass < bot_mass / 2 &&
+      if (len < SMART_BOT_SPLIT_DISTANCE && target_mass < bot_mass / 2 &&
           target_mass > EJECT_MASS && // Ensure the target is not just a pellet
           bot_mass > MIN_EJECT_MASS &&
           num_bot_planets < 4 // Bots should only split twice
-          ) {
+      ) {
         // If the target is within the split distance and mass, split
         split_handler(scenepp, bot);
       }
-
     }
   }
 }

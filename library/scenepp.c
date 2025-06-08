@@ -105,7 +105,7 @@ void scenepp_remove_body(scenepp_t *scenepp, body_t *body) {
   // TODO: remove body from collision region list, regardless of body's type
 }
 
-body_t *scenepp_get_closest_player_body(scenepp_t *scenepp, body_t *body, 
+body_t *scenepp_get_closest_player_body(scenepp_t *scenepp, body_t *body,
                                         double mass_threshold) {
   double closest_distance = __DBL_MAX__;
   body_t *closest_player = NULL;
@@ -120,7 +120,8 @@ body_t *scenepp_get_closest_player_body(scenepp_t *scenepp, body_t *body,
     if (player_planet != NULL && !body_is_removed(player_planet) &&
         body_get_mass(player_planet) < mass_threshold) {
       vector_t player_centroid = body_get_centroid(player_planet);
-      double distance = vec_get_length(vec_subtract(body_centroid, player_centroid));
+      double distance =
+          vec_get_length(vec_subtract(body_centroid, player_centroid));
       if (distance < closest_distance) {
         closest_distance = distance;
         closest_player = player_planet;
@@ -142,14 +143,13 @@ body_t *scenepp_get_pellet(scenepp_t *scenepp, body_t *body, bool closest) {
     if (info->type == PELLET && !body_is_removed(candidate)) {
       if (closest) {
         // If closest flag set, check if this pellet is the closest
-        double distance = vec_get_length(
-            vec_subtract(body_get_centroid(candidate), body_get_centroid(body)));
+        double distance = vec_get_length(vec_subtract(
+            body_get_centroid(candidate), body_get_centroid(body)));
         if (distance < closest_distance) {
           closest_distance = distance;
           closest_pellet = candidate;
         }
-      }
-      else {
+      } else {
         // If not closest, just add to the list for random selection
         list_add(pellet_list, candidate);
       }
@@ -160,8 +160,7 @@ body_t *scenepp_get_pellet(scenepp_t *scenepp, body_t *body, bool closest) {
   body_t *pellet = NULL;
   if (closest) {
     pellet = closest_pellet;
-  }
-  else if (num_pellets > 0) {
+  } else if (num_pellets > 0) {
     pellet = list_get(pellet_list, rand() % num_pellets);
   }
   list_free(pellet_list);
