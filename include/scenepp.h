@@ -105,26 +105,32 @@ void scenepp_add_body(scenepp_t *scenepp, body_t *body);
 void scenepp_remove_body(scenepp_t *scenepp, body_t *body);
 
 /**
- * @brief Gets a list of all nearby players in the scenepp.
+ * @brief Gets the closest player's body to a given body.
  *
- * TODO: implement collision region list
+ * This function loops through all players in the scenepp's player_list and
+ * returns the first planet that is closest to the given body under a given
+ * mass threshold. Returns NULL if there are no planets.
  *
  * @param scenepp a pointer to a scenepp returned from scenepp_init()
- * @param body the body for which to find nearby players
- * @return a pointer to nearby players in the scenepp.
+ * @param body the body for which to find the closest player
+ * @param mass_threshold the maximum mass of the player planet to be considered
+ * @return a pointer to the closest player to the body
  */
-list_t *scenepp_get_nearby_players(scenepp_t *scenepp, body_t *body);
+body_t *scenepp_get_closest_player_body(scenepp_t *scenepp, body_t *body,
+                                        double mass_threshold);
 
 /**
- * @brief Gets a list of all nearby pellets to a player.
- *
- * TODO: implement collision region list
+ * @brief Gets a single pellet body in the scenepp and returns it.
+ * This pellet can either be a random pellet, or the closest pellet
+ * to the given body, depending on the `closest` parameter.
+ * If there are no pellets in the scenepp, this function returns NULL.
  *
  * @param scenepp a pointer to a scenepp returned from scenepp_init()
  * @param body the body for which to find nearby pellets
+ * @param closet whether to return the closest pellet to the body
  * @return a pointer to a single nearby pellet.
  */
-body_t *scenepp_get_nearby_pellet(scenepp_t *scenepp, body_t *body);
+body_t *scenepp_get_pellet(scenepp_t *scenepp, body_t *body, bool closet);
 
 /**
  * @brief Adds a force creator to a scenepp, to be invoked every time

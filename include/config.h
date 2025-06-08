@@ -23,21 +23,30 @@ extern const double EJECT_VELOCITY;
 extern const double MIN_EJECT_MASS;
 extern const vector_t DEFAULT_EJECT_DIR;
 
-// Planet constants
-extern const double INITIAL_RECOMBINATION_TIMER;
-
 // Virus constants
 extern const double VIRUS_MASS;
 extern const double VIRUS_RATE;
 extern const size_t MAX_VIRUS_THRESHOLD;
 
+// Bot Constants
+extern const size_t NUM_DUMB_BOTS;  // Dumb bot players
+extern const size_t NUM_SMART_BOTS; // Smart bot players
+extern const size_t NUM_BOTS;       // Total number of bots
+extern const double
+    SMART_BOT_SPLIT_DISTANCE; // Distance at which smart bots can split
+extern const double SMART_BOT_TARGET_DISTANCE;
+extern const double TARGET_MASS_THRESHOLD;
+
 // Player constants
 extern const size_t NUM_USERS; // Human controlled players
-extern const size_t NUM_BOTS;  // Bot players
 extern const size_t NUM_PLAYERS;
 extern const color_t PLAYER_0_COLOR;
 extern const color_t PLAYER_1_COLOR;
 extern const double INITIAL_PLAYER_MASS;
+
+// Planet constants
+extern const double INITIAL_RECOMBINATION_TIMER;
+extern const double MIN_SPLIT_MASS;
 
 // Player movement constants
 extern const double PLAYER_ACCELERATION;

@@ -23,7 +23,11 @@ scenepp_t *scenepp_init() {
 
   // Generate the bots
   for (size_t i = NUM_USERS; i < NUM_PLAYERS; i++) {
-    player_t *player = player_init(i, color_get_random(), DUMB_BOT);
+    player_type_t bot_type = DUMB_BOT;
+    if (i >= NUM_USERS + NUM_DUMB_BOTS) {
+      bot_type = SMART_BOT; // The last few players are smart bots
+    }
+    player_t *player = player_init(i, color_get_random(), bot_type);
     list_add(scenepp->player_list, player);
   }
 
@@ -101,26 +105,62 @@ void scenepp_remove_body(scenepp_t *scenepp, body_t *body) {
   // TODO: remove body from collision region list, regardless of body's type
 }
 
-list_t *scenepp_get_nearby_players(scenepp_t *scenepp, body_t *body) {
-  return scenepp->player_list; // TODO: implement collision region list
+body_t *scenepp_get_closest_player_body(scenepp_t *scenepp, body_t *body,
+                                        double mass_threshold) {
+  double closest_distance = __DBL_MAX__;
+  body_t *closest_player = NULL;
+  size_t num_players = list_size(scenepp->player_list);
+  vector_t body_centroid = body_get_centroid(body);
+  for (size_t i = 0; i < num_players; i++) {
+    player_t *player = (player_t *)list_get(scenepp->player_list, i);
+    if (list_size(player->planet_list) == 0) {
+      continue; // skip players with no planets
+    }
+    body_t *player_planet = list_get(player->planet_list, 0);
+    if (player_planet != NULL && !body_is_removed(player_planet) &&
+        body_get_mass(player_planet) < mass_threshold) {
+      vector_t player_centroid = body_get_centroid(player_planet);
+      double distance =
+          vec_get_length(vec_subtract(body_centroid, player_centroid));
+      if (distance < closest_distance) {
+        closest_distance = distance;
+        closest_player = player_planet;
+      }
+    }
+  }
+  return closest_player;
 }
 
-body_t *scenepp_get_nearby_pellet(scenepp_t *scenepp, body_t *body) {
-  // TODO: implement collision region list
-  // TODO: just return the closest pellet to the body rather than a random one
+body_t *scenepp_get_pellet(scenepp_t *scenepp, body_t *body, bool closest) {
   // For now, just return a random pellet from the scenepp
   size_t num_bodies = scenepp_bodies(scenepp);
   list_t *pellet_list = list_init(INITIAL_LIST_CAPACITY, NULL);
+  double closest_distance = __DBL_MAX__;
+  body_t *closest_pellet = NULL;
   for (size_t i = 0; i < num_bodies; i++) {
     body_t *candidate = scenepp_get_body(scenepp, i);
     body_info_t *info = (body_info_t *)body_get_info(candidate);
     if (info->type == PELLET && !body_is_removed(candidate)) {
-      list_add(pellet_list, candidate);
+      if (closest) {
+        // If closest flag set, check if this pellet is the closest
+        double distance = vec_get_length(vec_subtract(
+            body_get_centroid(candidate), body_get_centroid(body)));
+        if (distance < closest_distance) {
+          closest_distance = distance;
+          closest_pellet = candidate;
+        }
+      } else {
+        // If not closest, just add to the list for random selection
+        list_add(pellet_list, candidate);
+      }
     }
   }
+
   size_t num_pellets = list_size(pellet_list);
   body_t *pellet = NULL;
-  if (num_pellets > 0) {
+  if (closest) {
+    pellet = closest_pellet;
+  } else if (num_pellets > 0) {
     pellet = list_get(pellet_list, rand() % num_pellets);
   }
   list_free(pellet_list);
