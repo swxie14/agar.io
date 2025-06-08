@@ -172,7 +172,7 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
     body_info_t *body_info = (body_info_t *)body_get_info(body);
 
     double mass = body_get_mass(body);
-    if (mass < 2 * INITIAL_PLAYER_MASS) {
+    if (mass < MIN_SPLIT_MASS) {
       continue;
     }
 
@@ -487,63 +487,115 @@ void bot_action_generator(scenepp_t *scenepp) {
     }
 
     body_t *bot_planet = list_get(bot->planet_list, 0);
-    if (bot->player_type == DUMB_BOT) {
-      if (bot->target == NULL) {
-        list_t *nearby_players =
-            scenepp_get_nearby_players(scenepp, bot_planet);
-        size_t num_players = list_size(nearby_players);
-        if (num_players != 0) {
-          // Pick a random player to target
+    double bot_mass = body_get_mass(bot_planet);
+    if (bot->target == NULL) {
+      size_t num_players = list_size(scenepp->player_list);
+      player_t *target_player = NULL;
+      if (num_players != 0) {
+        body_t *target_planet = NULL;
+
+        // Dumb bots target random players
+        if (bot->player_type == DUMB_BOT) {
           size_t target_index = rand() % num_players;
-          player_t *target_player = list_get(nearby_players, target_index);
+          target_player = list_get(scenepp->player_list, target_index);
           // Target that player if their first planet is smaller than the bot's
           if (list_size(target_player->planet_list) > 0) {
-            body_t *target_planet = list_get((target_player)->planet_list, 0);
-            if (body_get_mass(target_planet) < body_get_mass(bot_planet) &&
-                !body_is_removed(target_planet)) {
+            target_planet = list_get((target_player)->planet_list, 0);
+          }
+        }
+        // Smart bots target the closest player
+        else {
+          target_planet = scenepp_get_closest_player_body(
+              scenepp, bot_planet, bot_mass * TARGET_MASS_THRESHOLD);
+        }
+        if (target_planet != NULL && 
+            body_get_mass(target_planet) < bot_mass &&
+            !body_is_removed(target_planet)) {
+          // Smart bots will only target planets if they are nearby
+          if (bot->player_type == SMART_BOT) {
+            vector_t target_pos = body_get_centroid(target_planet);
+            vector_t bot_pos = body_get_centroid(bot_planet);
+            double distance = vec_get_length(vec_subtract(target_pos, bot_pos));
+            if (distance < SMART_BOT_TARGET_DISTANCE) {
               bot->target = target_planet;
             }
+          } else { // Dumb bots will target any planet
+            bot->target = target_planet;
           }
         }
       }
+    }
 
-      // If the above didn't produce a valid target, then:
-      if (bot->target == NULL) {
-        // If the target is too big or no nearby players, go to a nearby pellet
-        // instead
-        body_t *pellet = scenepp_get_nearby_pellet(scenepp, bot_planet);
-        if (pellet != NULL && !body_is_removed(pellet)) {
-          bot->target = pellet;
-        } else {
-          // If no pellet is found, just set target to user
-          player_t *user = list_get(player_list, rand() % NUM_USERS);
-          // If the user has planets and planet 0 is not removed, target
-          // planet 0.
-          if (list_size(user->planet_list) > 0) {
-            body_t *planet0 = list_get(user->planet_list, 0);
-            if (!body_is_removed(planet0)) {
-              bot->target = planet0;
-            }
+    // If the above didn't produce a valid target, then:
+    if (bot->target == NULL) {
+      // If the target is too big or no nearby players, go to a nearby pellet
+      // instead
+
+      // Dumb bots eat random pellets
+      body_t *pellet = NULL;
+      if (bot->player_ID == DUMB_BOT) {
+        pellet = scenepp_get_pellet(scenepp, bot_planet, false);
+      } else { // Smart bots eat the closest pellets
+        pellet = scenepp_get_pellet(scenepp, bot_planet, true);
+      }
+
+      if (pellet != NULL && !body_is_removed(pellet)) {
+        bot->target = pellet;
+      } else {
+        // If no pellet is found, just set target to user
+        player_t *user = list_get(player_list, rand() % NUM_USERS);
+        // If the user has planets and planet 0 is not removed, target
+        // planet 0.
+        if (list_size(user->planet_list) > 0) {
+          body_t *planet0 = list_get(user->planet_list, 0);
+          if (!body_is_removed(planet0)) {
+            bot->target = planet0;
           }
         }
       }
+    }
 
-      // If all three potential targets (target_planet, pellet, user's planet0)
-      // are somehow all simultaneously marked for removal on the same frame,
-      // then just leave the target as NULL.
+    // If all three potential targets (target_planet, pellet, user's planet0)
+    // are somehow all simultaneously marked for removal on the same frame,
+    // then just leave the target as NULL.
 
-      // Move towards the target (if it exists)
-      if (bot->target != NULL) {
-        vector_t target_pos = body_get_centroid(bot->target);
-        vector_t bot_pos = body_get_centroid(bot_planet);
-        vector_t direction = vec_subtract(target_pos, bot_pos);
-        double len = vec_get_length(direction);
-        if (len > 0) {
-          direction =
-              vec_multiply(1 / len, direction); // Normalize the direction
-        }
-        *(bot->player_direction) = direction; // Set new direction
+    // Move towards the target (if it exists)
+    if (bot->target != NULL) {
+      vector_t target_pos = body_get_centroid(bot->target);
+      vector_t bot_pos = body_get_centroid(bot_planet);
+      vector_t direction = vec_subtract(target_pos, bot_pos);
+      double len = vec_get_length(direction);
+      if (len > 0) {
+        direction =
+            vec_multiply(1 / len, direction); // Normalize the direction
       }
+      *(bot->player_direction) = direction; // Set new direction
+    }
+
+    // If the bot is smart, it has the ability to split
+    // to catch up to the target if the target is nearby
+    if (bot->player_type == SMART_BOT && bot->target != NULL) {
+      // If the target is within a certain distance and mass, split
+      vector_t target_pos = body_get_centroid(bot->target);
+      vector_t bot_pos = body_get_centroid(bot_planet);
+      vector_t direction = vec_subtract(target_pos, bot_pos);
+      double len = vec_get_length(direction);
+      double target_mass =
+          body_get_mass(bot->target); // Get the mass of the target
+      double bot_mass =
+          body_get_mass(bot_planet); // Get the mass of the bot's planet
+      size_t num_bot_planets =
+          list_size(bot->planet_list); // Get the number of planets the bot has
+      if (len < SMART_BOT_SPLIT_DISTANCE && 
+          target_mass < bot_mass / 2 &&
+          target_mass > EJECT_MASS && // Ensure the target is not just a pellet
+          bot_mass > MIN_EJECT_MASS &&
+          num_bot_planets < 4 // Bots should only split twice
+          ) {
+        // If the target is within the split distance and mass, split
+        split_handler(scenepp, bot);
+      }
+
     }
   }
 }

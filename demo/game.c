@@ -28,30 +28,39 @@ const vector_t MAX = {1000, 500}; // Top right corner of the scene
 // Pellet constants
 const double PELLET_MASS = 1.0;       // The fixed pellet mass
 const size_t INITIAL_PELLET_NUM = 70; // Initiasl number of pellets
-const double PELLET_RATE = 5; // Rate of pellet spawning in seconds/pellet
+const double PELLET_RATE = 1; // Rate of pellet spawning in seconds/pellet
 const double EJECT_MASS = 10.0;
 const double EJECT_DRAG_CONSTANT = 20.0;
 const double EJECT_VELOCITY = 300.0;
 const double MIN_EJECT_MASS = 3 * EJECT_MASS;
 const vector_t DEFAULT_EJECT_DIR = {1, 0};
 
-// Planet constants
-const double INITIAL_RECOMBINATION_TIMER = 0;
-
 // Virus constants
 const double VIRUS_MASS = 80.0;
 const double VIRUS_RATE = 10;
 const size_t MAX_VIRUS_THRESHOLD = 5;
 
+// Bot Constants
+const size_t NUM_DUMB_BOTS = 5;  // Dumb bot players
+const size_t NUM_SMART_BOTS = 3; // Smart bot players
+const size_t NUM_BOTS = NUM_DUMB_BOTS + NUM_SMART_BOTS; // Total number of bots
+const double SMART_BOT_SPLIT_DISTANCE = 50; // Distance from target for bot to split
+const double SMART_BOT_TARGET_DISTANCE = 150; // Distance from target for bot to target
+const double TARGET_MASS_THRESHOLD = 0.8; // Fraction of bot's mass for bot to consider
+                                          // targetting another player
+
 // Player constants
 const size_t NUM_USERS = 2; // Human controlled players
-const size_t NUM_BOTS = 5;  // Bot players
 const size_t NUM_PLAYERS =
     NUM_USERS + NUM_BOTS; // Total number of players in the game
 const color_t PLAYER_0_COLOR = {.red = 0.8, .green = 0.0, .blue = 0.0};
 const color_t PLAYER_1_COLOR = {.red = 0.0, .green = 0.0, .blue = 0.8};
 const double INITIAL_PLAYER_MASS =
     10; // The initial mass of the singular planet when a player spawns
+
+// Planet constants
+const double INITIAL_RECOMBINATION_TIMER = 0;
+const double MIN_SPLIT_MASS = 2 * INITIAL_PLAYER_MASS; // Minimum mass to split
 
 // Player movement constants
 const double PLAYER_ACCELERATION = 300;
@@ -72,7 +81,7 @@ const char *LEADERBOARD_FONT_PATH = "assets/Roboto-Regular.ttf";
 const color_t LEADERBOARD_FONT_COLOR = (color_t){1, 1, 1};
 const char *LEADERBOARD_IMG_PATH = "assets/leaderboard.png";
 const size_t LEADERBOARD_MAX_PLAYERS =
-    10; // Maximum number of players to display on leaderboard
+    7; // Maximum number of players to display on leaderboard
 const size_t LEADERBOARD_FONT_SIZE = 24; // Font size for leaderboard text
 const size_t LEADERBOARD_MAX_TEXT_LENGTH =
     50; // Max length of text in leaderboard per player
