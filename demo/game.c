@@ -21,13 +21,13 @@
 // to allow any file which includes it to access theses constants
 
 // Visualization constants
-const size_t CIRC_NPOINTS = 20;   // Number of points to draw circle
+const size_t CIRC_NPOINTS = 6;   // Number of points to draw circle. Bodies are not visible and not used for any collision logic, so low number is fine
 const vector_t MIN = {0, 0};      // Bottom left corner of the scene
 const vector_t MAX = {1000, 500}; // Top right corner of the scene
 
 // Pellet constants
 const double PELLET_MASS = 1.0;       // The fixed pellet mass
-const size_t INITIAL_PELLET_NUM = 70; // Initiasl number of pellets
+const size_t INITIAL_PELLET_NUM = 70; // Initial number of pellets
 const double PELLET_RATE = 0.5; // Rate of pellet spawning in seconds/pellet
 const double EJECT_MASS = 10.0;
 const double EJECT_DRAG_CONSTANT = 20.0;
@@ -70,6 +70,8 @@ const double TERMINAL_VELOCITY_BASE = 50;
 const double TERMINAL_VELOCITY_DROPOFF = 10;
 const double WALL_REPULSION_SCALE = 200;
 const double SPLIT_SPEED = 400;
+const double RECOMBINATION_ATTRACTION = 50;
+const double RECOMBINATION_REPULSION = 300;
 
 // control constants
 const size_t NUM_MOVEMENT_KEYS = 8; // number of movement keys

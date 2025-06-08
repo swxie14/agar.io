@@ -142,13 +142,15 @@ void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
     planet_info_t *planet_info = (planet_info_t *)info;
     double new_mass = body_get_mass(planet) + planet_info->mass_to_add;
 
+    // mark the old one for removal. The removal must happen before the creation
+    // of the new one otherwise there will incorreclty be a recombination force
+    // between the old and the new
+    scenepp_remove_body(scenepp, planet);
+
     // create copy of the inputted planet, except with the new mass
     planet_spawn(scenepp, new_mass, planet_info->player_ID,
                  planet_info->recombination_timer, 0, body_get_color(planet),
                  body_get_centroid(planet), body_get_velocity(planet));
-
-    // mark the old one for removal
-    scenepp_remove_body(scenepp, planet);
   }
 }
 
@@ -189,7 +191,10 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
     }
   }
 
-  // update mass of original body with half the original mass
+  // TODO: change order of creation (of new one) and updating (removal of old one).
+  // old must be removed before new is added
+
+  // update mass of original body to half the original mass
   for (size_t i = 0; i < num_init_planets; i++) {
     body_t *body = scenepp_get_body(scenepp, i);
     body_info_t *body_info = (body_info_t *)body_get_info(body);

@@ -43,4 +43,17 @@ void create_modified_drag(scenepp_t *scenepp, body_t *body);
  */
 void create_wall_repulsion(scenepp_t *scenepp, body_t *body);
 
+/**
+ * @brief Depending on the recombination timers of the two bodies (belonging to
+ * the same player), applies either a slight attractive or strong repulsive
+ * force.
+ *
+ * - If the max of the two recombination timers is above 0, there's a slight
+ * attractive force if the bodies don't overlap but a strong repulsive force
+ * if they do.
+ * - If both recombination timers are 0, there's a slight attractive force to
+ * encourage recombination.
+ */
+void create_recombination_force(scenepp_t *scenepp, body_t *body1, body_t *body2);
+
 #endif // CUSTOM_FORCES_H
