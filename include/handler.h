@@ -65,13 +65,18 @@ void player_respawn_if_needed(scenepp_t *scenepp);
  * This function looks at the target field of each player_t that describes a
  * bot, a value of NULL being interpreted as either no target. If there is
  * currently a target, the bot continues to follow that target. If there is
- * not, a new target is found via the following precedence:
+ * not, a dumb bots finds a new target via the following precedence:
  *    1. a random player that happens to have a planet0 smaller than the bot's
  *       player0
  *    2. nearby pellet
  *    3. its own player0
  * This function then updates the player_direction field of the player_t to
  * go towards the target's centroid.
+ * 
+ * Smart bots, on the other hand:
+ * - Consider targeting only the nearest player under a mass threshold
+ * - Target the nearest pellet rather than a random one
+ * - Have the ability to split to catch up to the target if the target is nearby
  */
 void bot_action_generator(scenepp_t *scenepp);
 

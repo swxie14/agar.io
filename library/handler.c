@@ -19,6 +19,8 @@
 #include "vector.h"
 
 /*
+TODO: update this list
+
 handler.c function list:
 public functions:
   on_key
@@ -265,7 +267,6 @@ void eject_handler(scenepp_t *scenepp, player_t *player) {
 }
 
 void user_key_updater(state_t *state) {
-
   // calculate user0 direction
   vector_t user0_direction = VEC_ZERO;
   if ((state->key_register)[W]) {
@@ -407,13 +408,6 @@ void cover_handler(scenepp_t *scenepp, body_t *consumer, body_t *consumed,
   }
 }
 
-/**
- * TODO: when implementing collision list, move the actual removal of body
- * pointers from planet_list and collison region list out from
- * scenepp_remove_body and into scenepp_tick. This way, the whole cover
- * detection function can iterate through the collision region list without
- * having to worry about indicies.
- */
 void cover_detector(scenepp_t *scenepp) {
   // loop through all bodies in the scene and consider them as candidates for
   // being able to cover another body.
