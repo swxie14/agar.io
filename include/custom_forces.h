@@ -54,6 +54,7 @@ void create_wall_repulsion(scenepp_t *scenepp, body_t *body);
  * - If both recombination timers are 0, there's a slight attractive force to
  * encourage recombination.
  */
-void create_recombination_force(scenepp_t *scenepp, body_t *body1, body_t *body2);
+void create_recombination_force(scenepp_t *scenepp, body_t *body1,
+                                body_t *body2);
 
 #endif // CUSTOM_FORCES_H

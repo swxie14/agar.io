@@ -21,7 +21,9 @@
 // to allow any file which includes it to access theses constants
 
 // Visualization constants
-const size_t CIRC_NPOINTS = 6;   // Number of points to draw circle. Bodies are not visible and not used for any collision logic, so low number is fine
+const size_t CIRC_NPOINTS =
+    6; // Number of points to draw circle. Bodies are not visible and not used
+       // for any collision logic, so low number is fine
 const vector_t MIN = {0, 0};      // Bottom left corner of the scene
 const vector_t MAX = {1000, 500}; // Top right corner of the scene
 

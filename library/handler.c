@@ -191,8 +191,8 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
     }
   }
 
-  // TODO: change order of creation (of new one) and updating (removal of old one).
-  // old must be removed before new is added
+  // TODO: change order of creation (of new one) and updating (removal of old
+  // one). old must be removed before new is added
 
   // update mass of original body to half the original mass
   for (size_t i = 0; i < num_init_planets; i++) {

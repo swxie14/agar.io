@@ -1,8 +1,8 @@
 #include <assert.h>
 
-#include "custom_forces.h"
 #include "body.h"
 #include "config.h"
+#include "custom_forces.h"
 #include "forces.h"
 #include "math.h"
 #include "scenepp.h"
@@ -11,7 +11,7 @@
 
 // Creates a thrust in the direction pointed to by aux to achieve the same
 // acceleration for all mass. To be asssinged by create_wall_repulsion to
-// bodies in the scene 
+// bodies in the scene
 void thrust_creator(void *aux, list_t *bodies) {
   vector_t *direction = (vector_t *)aux;
   body_t *body = (body_t *)list_get(bodies, 0);
@@ -37,7 +37,7 @@ void create_modified_drag(scenepp_t *scenepp, body_t *body) {
   create_drag(scenepp->scene, gamma, body);
 }
 
-// to be asssinged by create_wall_repulsion to bodies in the scene 
+// to be asssinged by create_wall_repulsion to bodies in the scene
 void wall_repulsion_creator(void *aux, list_t *bodies) {
   // retrieve information
   body_t *body = (body_t *)list_get(bodies, 0);
@@ -82,7 +82,7 @@ void create_wall_repulsion(scenepp_t *scenepp, body_t *body) {
                             NULL);
 }
 
-// to be asssinged by create_recombination_force to bodies in the scene 
+// to be asssinged by create_recombination_force to bodies in the scene
 // asserts both bodies are planets
 void recombination_force_creator(void *aux, list_t *bodies) {
   // get planet1 and its information
@@ -101,19 +101,21 @@ void recombination_force_creator(void *aux, list_t *bodies) {
 
   // see how much the planets overlap
   // (overlap > 0 means overlap. overlap < 0 means they don't)
-  vector_t s = vec_subtract(body_get_centroid(planet2), body_get_centroid(planet1));
+  vector_t s =
+      vec_subtract(body_get_centroid(planet2), body_get_centroid(planet1));
   double distance = vec_get_length(s);
   double r_sum = planet1_body_info->radius + planet2_body_info->radius;
   double overlap = r_sum - distance;
-  vector_t u12 = vec_multiply(1/distance, s); // calculate unit vector from body1 to body2, which relies on body1 != body2
+  vector_t u12 =
+      vec_multiply(1 / distance, s); // calculate unit vector from body1 to
+                                     // body2, which relies on body1 != body2
 
   // decide on acceleration magnitude and direction
   double attraction_accel;
   if (overlap < 0) {
     // if no overlap, apply attractive force regarless of recombination timer
     attraction_accel = RECOMBINATION_ATTRACTION; // constant accel
-  }
-  else {
+  } else {
     // if overlap, make force depending on the max recombination timer
     double max_timer = timer1 > timer2 ? timer1 : timer2;
     if (max_timer > 0) {
@@ -140,7 +142,8 @@ void recombination_force_creator(void *aux, list_t *bodies) {
   body_add_force(planet2, f2);
 }
 
-void create_recombination_force(scenepp_t *scenepp, body_t *body1, body_t *body2) {
+void create_recombination_force(scenepp_t *scenepp, body_t *body1,
+                                body_t *body2) {
   list_t *bodies = list_init(2, NULL); // Create a list to hold the body
   list_add(bodies, body1);             // Add the bodies to the list
   list_add(bodies, body2);
