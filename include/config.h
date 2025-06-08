@@ -4,6 +4,7 @@
 #include <stddef.h>
 
 #include "color.h"
+#include "sdl_wrapper.h"
 #include "vector.h"
 
 // This file exists to allow constants to be accessed by various files
@@ -48,6 +49,15 @@ extern const double SPLIT_SPEED;
 // control constants
 extern const size_t NUM_MOVEMENT_KEYS;
 extern const size_t NUM_KEYS;
+
+// leaderboard constants
+extern const vector_t LEADERBOARD_POS;
+extern const char *LEADERBOARD_FONT_PATH;
+extern const color_t LEADERBOARD_FONT_COLOR;
+extern const char *LEADERBOARD_IMG_PATH;
+extern const size_t LEADERBOARD_MAX_PLAYERS;
+extern const size_t LEADERBOARD_FONT_SIZE;
+extern const size_t LEADERBOARD_MAX_TEXT_LENGTH;
 
 // Additional constants
 extern const double INITIAL_LIST_CAPACITY;
