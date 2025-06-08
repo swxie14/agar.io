@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "asset.h"
 #include "body.h"
 #include "config.h"
 #include "list.h"
@@ -47,6 +48,23 @@ void scenepp_add_body(scenepp_t *scenepp, body_t *body) {
     player_t *player = (player_t *)list_get(scenepp->player_list, player_idx);
     list_add(player->planet_list, body);
   }
+
+  body_info_t *body_info = body_get_info(body);
+  if (body_info->type == PLANET) {
+    planet_info_t *planet_info = (planet_info_t *)body_info;
+    size_t player_ID = planet_info->player_ID;
+    if (player_ID == 0) {
+      asset_make_image_with_body(PLAYER0_PATH, body);
+    } else if (player_ID == 1) {
+      asset_make_image_with_body(PLAYER1_PATH, body);
+    } else if (player_ID > 1) {
+      asset_make_image_with_body(BOT_PATH, body);
+    }
+  } else if (body_info->type == PELLET) {
+    asset_make_image_with_body(STAR_PATH, body);
+  } else if (body_info->type == VIRUS) {
+    asset_make_image_with_body(VIRUS_PATH, body);
+  }
 }
 
 void scenepp_remove_body(scenepp_t *scenepp, body_t *body) {
@@ -79,6 +97,7 @@ void scenepp_remove_body(scenepp_t *scenepp, body_t *body) {
     }
   }
 
+  asset_remove_body(body);
   // TODO: remove body from collision region list, regardless of body's type
 }
 

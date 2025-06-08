@@ -86,6 +86,14 @@ const vector_t UNIT_VEC_LEFT = {-1, 0};
 const vector_t UNIT_VEC_DOWN = {0, -1};
 const vector_t UNIT_VEC_RIGHT = {1, 0};
 
+// Image paths
+const char *PLAYER0_PATH = "assets/planet0.png";
+const char *PLAYER1_PATH = "assets/planet1.png";
+const char *BOT_PATH = "assets/bot.png";
+const char *STAR_PATH = "assets/star.png";
+const char *VIRUS_PATH = "assets/virus.png";
+const char *BACKGROUND_PATH = "assets/agario-background.png";
+
 /**
  * Initialises the game of agario, storing all objects in the returned state_t.
  * Performs, in order: sdl_init, scenepp_init, state->time init,
@@ -108,6 +116,9 @@ state_t *emscripten_init() {
     state->key_register[i] = false;
   }
   state->clock = 0;
+
+  SDL_Rect rect = (SDL_Rect){.x = MIN.x, .y = MIN.y, .w = MAX.x, .h = MAX.y};
+  asset_make_image(BACKGROUND_PATH, rect);
 
   // Generate many random pellets
   for (size_t i = 0; i < INITIAL_PELLET_NUM; i++) {
@@ -183,6 +194,8 @@ bool emscripten_main(state_t *state) {
                                  // scenepp_tick runs to prevent any of the
                                  // bots' targets from being freed without it
                                  // knowing
+
+  sdl_render_scene(scenepp->scene);
 
   // update scenepp
   scenepp_tick(scenepp, dt);
