@@ -397,7 +397,11 @@ void cover_handler(scenepp_t *scenepp, body_t *consumer, body_t *consumed,
         (planet_info_t *)body_get_info(consumer);
     planet_info_t *consumed_planet_info = (planet_info_t *)consumed_info;
     if (consumer_planet_info->player_ID == consumed_planet_info->player_ID) {
-      // recombine
+      // recombine (only if both are ready)
+      if (consumer_planet_info->recombination_timer == 0 &&
+          consumed_planet_info->recombination_timer == 0) {
+            consume(scenepp, consumer, consumed);
+          }
     } else {
       // devour
       consume(scenepp, consumer, consumed);

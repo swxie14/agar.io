@@ -126,7 +126,6 @@ void recombination_force_creator(void *aux, list_t *bodies) {
     } else {
       // attract if ready to recombine
       attraction_accel = RECOMBINATION_ATTRACTION; // constant accel
-      
     }
   }
 
