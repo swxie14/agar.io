@@ -121,10 +121,12 @@ void recombination_force_creator(void *aux, list_t *bodies) {
     // if overlap, make force depending on the max recombination timer
     double max_timer = timer1 > timer2 ? timer1 : timer2;
     if (max_timer > 0) {
-      attraction_accel = RECOMBINATION_ATTRACTION; // constant accel
-    } else {
-      // create repulsive acceleration (negative attraction)
+      // repel if not yet ready to recombine (negative attraction)
       attraction_accel = -RECOMBINATION_REPULSION * overlap;
+    } else {
+      // attract if ready to recombine
+      attraction_accel = RECOMBINATION_ATTRACTION; // constant accel
+      
     }
   }
 

@@ -166,7 +166,8 @@ void planet_eject(scenepp_t *scenepp, body_t *planet, double new_mass,
 
   // offset new centroid to avoid initial overlap
   double centroid_offset = planet_info->base.radius + mass_to_radius(new_mass);
-  vector_t new_centroid = vec_add(centroid, vec_multiply(centroid_offset, direction));
+  vector_t new_centroid =
+      vec_add(centroid, vec_multiply(centroid_offset, direction));
   planet_spawn(scenepp, new_mass, planet_info->player_ID,
                INITIAL_RECOMBINATION_TIMER, 0, planet_color, new_centroid,
                split_velocity);

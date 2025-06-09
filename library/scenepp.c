@@ -176,6 +176,21 @@ void scenepp_add_force_creator(scenepp_t *scenepp,
 
 void scenepp_tick(scenepp_t *scenepp, double dt) {
   scene_tick(scenepp->scene, dt);
+
+  // decrement the recombination_timer of each planet
+  for (size_t i = 0; i < NUM_PLAYERS; i++) {
+    player_t *player = list_get(scenepp->player_list, i);
+    list_t *planets = player->planet_list;
+    size_t num_planets = list_size(planets);
+    for (size_t j = 0; j < num_planets; j++) {
+      body_t *planet = list_get(planets, j);
+      planet_info_t *planet_info = (planet_info_t *)body_get_info(planet);
+      planet_info->recombination_timer -= dt;
+      if (planet_info->recombination_timer < 0) {
+        planet_info->recombination_timer = 0;
+      }
+    }
+  }
 }
 
 void scenepp_free(scenepp_t *scenepp) {

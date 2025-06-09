@@ -160,10 +160,8 @@ void scenepp_add_force_creator(scenepp_t *scenepp,
  * - Call scene_tick on the scenepp's scene, which executes all force creators
  *    - If any bodies are marked for removal, scene_tick also removes them from
  *      the scene along with any force creators acting on them.
- * - Loop through all planets in the player_list, moving them if required to a
- *   different collision region based on their new centroid.
- * TODO: change this to also take in current_time so that recombine_time can
- * be compared to it
+ * - Decrements the recombination_timer of each planet's planet_info_t by dt,
+ *   though not going below 0.
  *
  * @param scenepp a pointer to a scenepp returned from scenepp_init()
  * @param dt the time elapsed since the last tick, in seconds

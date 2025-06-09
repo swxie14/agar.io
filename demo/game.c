@@ -63,7 +63,7 @@ const double INITIAL_PLAYER_MASS =
     10; // The initial mass of the singular planet when a player spawns
 
 // Planet constants
-const double INITIAL_RECOMBINATION_TIMER = 0;
+const double INITIAL_RECOMBINATION_TIMER = 10; //seconds after split until recombination is allowed
 const double MIN_SPLIT_MASS =
     2 * INITIAL_PLAYER_MASS; // Minimum mass before splitting is allowed
 
