@@ -113,7 +113,7 @@ body_t *scenepp_get_closest_player_body(scenepp_t *scenepp, body_t *body,
 
 /**
  * @brief Returns a single pellet body in the scenepp.
- * 
+ *
  * This pellet can either be a random pellet, or the closest pellet
  * to the given body, depending on the `closest` parameter.
  * If there are no pellets in the scenepp, this function returns NULL.
