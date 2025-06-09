@@ -31,12 +31,12 @@ public functions:
   update_leaderboard
 
 private functions:
-  planet_update_mass (TODO: documentation)
+  planet_update_mass
   planet_eject
-  split_handler (TODO: documentation)
-  eject_handler (TODO: documentation)
+  split_handler
+  eject_handler
   consume
-  infect (TODO: documentation)
+  infect
   cover_handler
   compare_players
 */
@@ -52,7 +52,6 @@ void on_key(char key, key_event_type_t type, double held_time, state_t *state) {
   }
 }
 
-// Generate a single pellet at a random location and adds it to the scenepp.
 void new_pellet_handler(scenepp_t *scenepp) {
   // make circle of correct radius
   double radius = mass_to_radius(PELLET_MASS);
@@ -84,13 +83,13 @@ void new_virus_handler(scenepp_t *scenepp) {
 
   list_t *circle_shape = make_circle(virus_pos, radius);
 
-  // make appropriate info and color for the pellet
+  // make appropriate info and color for the virus
   body_info_t *info = malloc(sizeof(body_info_t));
   info->type = VIRUS;
   info->radius = radius;
   color_t color = {.red = 0, .green = 1, .blue = 0};
 
-  // create the pellet body and set it to a random location
+  // create the virus body and set it to a random location
   body_t *virus =
       body_init_with_info(circle_shape, VIRUS_MASS, color, info, free);
 
@@ -114,22 +113,22 @@ void new_virus_handler(scenepp_t *scenepp) {
 }
 
 /**
- * @brief Updates the planet's mass and radius according to the planet's info's
- * mass_to_add field (as long as the planet is not marked for removal) by
+ * @brief As long as the planet is not marked for removal, updates the planet's
+ * mass and radius according to the planet's info's mass_to_add field by
  * deleting the old planet and making a new one.
  *
  * Since the shape of a body cannot be editted, this function spawns a new
  * planet with the exact same parameters as the original one and adds it to the
  * scenepp (which therefore positions the new one at the end of the scene,
- * player_list, and collision region list). This function then calls
- * scenepp_remove_body on the original one. Note that the body doesn't get
- * removed from the scene until scenepp_tick.
+ * and player_list). This function then calls scenepp_remove_body on the
+ * original one. Note that the body doesn't get removed from the scene or freed
+ * until scenepp_tick (this is the reason why there are so many !body_is_removed
+ * checks all throughout this project).
  *
  * @param planet the body_t representing the planet
  * @param new_mass the new mass to set for the planet
  * @return a pointer to the updated planet body_t
  */
-
 void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
   if (!body_is_removed(planet)) {
     body_info_t *info = (body_info_t *)body_get_info(planet);
@@ -145,7 +144,7 @@ void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
     double new_mass = body_get_mass(planet) + planet_info->mass_to_add;
 
     // mark the old one for removal. The removal must happen before the creation
-    // of the new one otherwise there will incorreclty be a recombination force
+    // of the new one, otherwise there will incorrectly be a recombination force
     // between the old and the new
     scenepp_remove_body(scenepp, planet);
 
@@ -156,7 +155,13 @@ void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
   }
 }
 
-// ejects a planet of a new mass out of the original body
+/**
+ * Creates a new planet with the provided mass, placed on the edge of the
+ * original planet and with a velocity specified by the provided unit direction
+ * vector. No change is made by this function to the original planet's mass. 
+ * planet_eject is not to be confused with the eject ability (which ejects a
+ * pellet).
+ */
 void planet_eject(scenepp_t *scenepp, body_t *planet, double new_mass,
                   vector_t direction) {
   vector_t centroid = body_get_centroid(planet);
@@ -173,6 +178,11 @@ void planet_eject(scenepp_t *scenepp, body_t *planet, double new_mass,
                split_velocity);
 }
 
+/**
+ * Causes every sufficient big planet of the provided player to split, shooting
+ * out a new planet with half the original mass in the direction of the original
+ * planet's velocity, and then halves the original planets' masses.
+ */
 void split_handler(scenepp_t *scenepp, player_t *player) {
   size_t player_ID = player->player_ID;
   size_t num_init_bodies = scenepp_bodies(scenepp);
@@ -212,6 +222,12 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
   }
 }
 
+/**
+ * For each of the player's sufficiently large planets, creates a new pellet
+ * with with a velocity matching the planet's direction of travel. The planets
+ * which eject a pellet also have their masses reduced. eject_handler is not to
+ * be confused with the planet_eject (which ejects a planet).
+ */
 void eject_handler(scenepp_t *scenepp, player_t *player) {
   size_t num_bodies = scenepp_bodies(scenepp);
   size_t player_ID = player->player_ID;
@@ -341,9 +357,8 @@ void user_key_updater(state_t *state) {
 
 /**
  * Increases the consumer's mass_to_add by an amount equal to the consumed's
- * mass. Calls scenepp_remove_body on the consumed.
- *
- * @pre !body_is_removed(consumer) && !body_is_removed(consumed)
+ * mass. Calls scenepp_remove_body on the consumed. This function should not be
+ * used unless !body_is_removed(consumer) && !body_is_removed(consumed)
  */
 void consume(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
   double consumed_mass = body_get_mass(consumed);
@@ -352,6 +367,10 @@ void consume(scenepp_t *scenepp, body_t *consumer, body_t *consumed) {
   scenepp_remove_body(scenepp, consumed);
 }
 
+/**
+ * To be called when a virus is consumed. Removes consumer and creates 8 new
+ * planets shooting out in 8 directions, each with 1/8 the original mass.
+ */
 void infect(scenepp_t *scenepp, body_t *consumer) {
   double mass = body_get_mass(consumer);
 
@@ -366,8 +385,9 @@ void infect(scenepp_t *scenepp, body_t *consumer) {
       vec_multiply(1 / len, vec_add(UNIT_VEC_UP, UNIT_VEC_RIGHT)),
       vec_multiply(1 / len, vec_add(UNIT_VEC_DOWN, UNIT_VEC_LEFT)),
       vec_multiply(1 / len, vec_add(UNIT_VEC_DOWN, UNIT_VEC_RIGHT))};
-  for (size_t i = 0; i < sizeof(directions) / sizeof(directions[0]); i++) {
-    planet_eject(scenepp, consumer, mass / 8, directions[i]);
+  size_t num_directions = sizeof(directions) / sizeof(directions[0]);
+  for (size_t i = 0; i < num_directions; i++) {
+    planet_eject(scenepp, consumer, mass / num_directions, directions[i]);
   }
   scenepp_remove_body(scenepp, consumer);
 }
@@ -377,7 +397,7 @@ void infect(scenepp_t *scenepp, body_t *consumer) {
  * on the type/player of the consumed body.
  *
  * Note that the handler functions called by this function will mark the
- * consumed as removed and will add to the consumer's info's mass_to_add but
+ * consumed as removed and will add to the consumer's info's mass_to_add, but
  * will not actually call planet_update_mass. It is the responsibility of
  * cover_detector to actually call planet_update_mass on body_i once it has
  * finished looping through all the body_j.
@@ -598,8 +618,8 @@ void bot_action_generator(scenepp_t *scenepp) {
 }
 
 /**
- * Compare players based on their total mass
- * a and b are pointers to player_t*
+ * Compare players based on their total mass.
+ * a and b are pointers to player_t *
  * This function is used for sorting players in descending order of mass (in
  * update_leaderboard)
  */
