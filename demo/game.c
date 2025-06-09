@@ -109,7 +109,6 @@ const char *STAR_PATH = "assets/star.png";
 const char *VIRUS_PATH = "assets/virus.png";
 const char *BACKGROUND_PATH = "assets/agario-background.png";
 
-
 state_t *emscripten_init() {
   asset_cache_init();
   asset_reset_asset_list(); // this is required to make body remove work
