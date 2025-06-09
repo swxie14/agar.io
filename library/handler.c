@@ -112,9 +112,11 @@ void new_virus_handler(scenepp_t *scenepp) {
     }
   }
 }
+
 /**
  * @brief Updates the planet's mass and radius according to the planet's info's
- * mass_to_add field as long as it is not marked for removal.
+ * mass_to_add field (as long as the planet is not marked for removal) by
+ * deleting the old planet and making a new one.
  *
  * Since the shape of a body cannot be editted, this function spawns a new
  * planet with the exact same parameters as the original one and adds it to the
@@ -162,56 +164,53 @@ void planet_eject(scenepp_t *scenepp, body_t *planet, double new_mass,
   planet_info_t *planet_info = (planet_info_t *)body_get_info(planet);
   color_t planet_color = body_get_color(planet);
 
+  // Error here with centroid not being offset
   planet_spawn(scenepp, new_mass, planet_info->player_ID,
-               INITIAL_RECOMBINATION_TIMER, 0, planet_color, centroid,
+               INITIAL_RECOMBINATION_TIMER, 0, planet_color, centroid, 
                split_velocity);
 }
 
 void split_handler(scenepp_t *scenepp, player_t *player) {
   size_t player_ID = player->player_ID;
-  size_t num_init_planets = scenepp_bodies(scenepp);
-  // loop through bodies in scene and identify planets of the player
-  for (size_t i = 0; i < num_init_planets; i++) {
+  size_t num_init_bodies = scenepp_bodies(scenepp);
+
+  // loop through bodies in scene and identify planets of the player, calling
+  // body_eject, which spawns a new planet
+  for (size_t i = 0; i < num_init_bodies; i++) {
     body_t *body = scenepp_get_body(scenepp, i);
     body_info_t *body_info = (body_info_t *)body_get_info(body);
 
     double mass = body_get_mass(body);
-    if (mass < MIN_SPLIT_MASS) {
-      continue;
-    }
-
-    if (body_info->type == PLANET &&
+    if (mass >= MIN_SPLIT_MASS && body_info->type == PLANET &&
         (((planet_info_t *)body_info)->player_ID) == player_ID) {
       vector_t planet_vel = body_get_velocity(body);
       double planet_len = vec_get_length(planet_vel);
-      planet_vel = vec_multiply(1 / planet_len, planet_vel);
+      vector_t planet_dir = vec_multiply(1 / planet_len, planet_vel);
 
       double new_mass = body_get_mass(body) / 2;
-      planet_eject(scenepp, body, new_mass, planet_vel);
+      planet_eject(scenepp, body, new_mass, planet_dir);
     }
   }
 
-  // TODO: change order of creation (of new one) and updating (removal of old
+  // TODO?: change order of creation (of new one) and updating (removal of old
   // one). old must be removed before new is added
-
-  // update mass of original body to half the original mass
-  for (size_t i = 0; i < num_init_planets; i++) {
+  // update mass of all planets in player to half the original mass
+  for (size_t i = 0; i < num_init_bodies; i++) {
     body_t *body = scenepp_get_body(scenepp, i);
     body_info_t *body_info = (body_info_t *)body_get_info(body);
 
     double mass = body_get_mass(body);
-    if (mass < 2 * INITIAL_PLAYER_MASS) {
-      continue;
-    }
-
-    if (body_info->type == PLANET &&
-        (((planet_info_t *)body_info)->player_ID) == player_ID) {
-      ((planet_info_t *)body_info)->mass_to_add = -body_get_mass(body) / 2;
-      ((planet_info_t *)body_info)->recombination_timer =
-          INITIAL_RECOMBINATION_TIMER;
-      planet_update_mass(scenepp, body);
+    if (mass >= MIN_SPLIT_MASS && body_info->type == PLANET) {
+      planet_info_t *planet_info = (planet_info_t *)body_info;
+      if (planet_info->player_ID == player_ID) {
+        planet_info->mass_to_add = -body_get_mass(body) / 2;
+        planet_info->recombination_timer = INITIAL_RECOMBINATION_TIMER;
+        planet_update_mass(scenepp, body); // also marks old body for removal
+      }
     }
   }
+
+  
 }
 
 void eject_handler(scenepp_t *scenepp, player_t *player) {
