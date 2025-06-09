@@ -32,8 +32,7 @@ extern const size_t MAX_VIRUS_THRESHOLD;
 extern const size_t NUM_DUMB_BOTS;
 extern const size_t NUM_SMART_BOTS;
 extern const size_t NUM_BOTS;
-extern const double
-    SMART_BOT_SPLIT_DISTANCE;
+extern const double SMART_BOT_SPLIT_DISTANCE;
 extern const double SMART_BOT_TARGET_DISTANCE;
 extern const double TARGET_MASS_THRESHOLD;
 

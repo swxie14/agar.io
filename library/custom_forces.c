@@ -1,5 +1,3 @@
-#include <assert.h>
-
 #include "body.h"
 #include "config.h"
 #include "custom_forces.h"
@@ -9,9 +7,7 @@
 #include "stdio.h"
 #include "vector.h"
 
-// Creates a thrust in the direction pointed to by aux to achieve the same
-// acceleration for all mass. To be asssinged by create_wall_repulsion to
-// bodies in the scene
+// To be asssinged by create_wall_repulsion to bodies in the scene
 void thrust_creator(void *aux, list_t *bodies) {
   vector_t *direction = (vector_t *)aux;
   body_t *body = (body_t *)list_get(bodies, 0);
@@ -37,7 +33,7 @@ void create_modified_drag(scenepp_t *scenepp, body_t *body) {
   create_drag(scenepp->scene, gamma, body);
 }
 
-// to be asssinged by create_wall_repulsion to bodies in the scene
+// To be asssinged by create_wall_repulsion to bodies in the scene
 void wall_repulsion_creator(void *aux, list_t *bodies) {
   // retrieve information
   body_t *body = (body_t *)list_get(bodies, 0);
@@ -82,21 +78,18 @@ void create_wall_repulsion(scenepp_t *scenepp, body_t *body) {
                             NULL);
 }
 
-// to be asssinged by create_recombination_force to bodies in the scene
-// asserts both bodies are planets
+// To be asssinged by create_recombination_force to bodies in the scene.
 void recombination_force_creator(void *aux, list_t *bodies) {
   body_t *planet1 = list_get(bodies, 0);
   body_t *planet2 = list_get(bodies, 1);
 
   // get planet1's information
   body_info_t *planet1_body_info = body_get_info(planet1);
-  assert(planet1_body_info->type == PLANET);
   planet_info_t *planet1_info = (planet_info_t *)planet1_body_info;
   double timer1 = planet1_info->recombination_timer;
 
   // get planet2's information
   body_info_t *planet2_body_info = body_get_info(planet2);
-  assert(planet2_body_info->type == PLANET);
   planet_info_t *planet2_info = (planet_info_t *)planet2_body_info;
   double timer2 = planet2_info->recombination_timer;
 

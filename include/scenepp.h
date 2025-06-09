@@ -10,13 +10,13 @@
  * scene_t. Therefore, most functions in scenepp.h are very similar to those in
  * scene.h. The benefit of the scenepp_t is that it internally keeps track of
  * a player_list, each element of which points to every planet beloing to that
- * player, and a collision_list, each element of which points to a square region
- * of the screen, allowing for more efficient collision detection.
+ * player.
  *
  * With the appropriate implementations of scenepp_add_body,
  * scenepp_remove_body, and scenepp_tick, the various handler functions should
- * all be relatively simple. These three functions, along with planet_set_mass
- * and body_copy, should be sufficient in almost all cases.
+ * all be relatively simple. These three functions, along with
+ * planet_update_mass and planet_spawn, should be sufficient in almost all
+ * cases.
  */
 typedef struct scenepp {
   scene_t *scene; // Internally stores and owns all bodies in the game.
@@ -74,8 +74,6 @@ body_t *scenepp_get_body(scenepp_t *scenepp, size_t index);
  * - Add the body to the scenepp's scene
  * - Based on the body's info's player_ID, add the `body` to the appropriate
  *   player inside the scenepp's player_list
- * - Based on the body's centroid, add the body to the appropriate collision
- *   region inside the scenepp's collision region list
  *
  * @param scenepp a pointer to a scenepp returned from scenepp_init()
  * @param body a pointer to the body to add to the scenepp
@@ -92,9 +90,6 @@ void scenepp_add_body(scenepp_t *scenepp, body_t *body);
  * - Based on the body's info's player_ID, perform a linear search through the
  *   appropriate player inside the scenepp's player_list and remove the pointer
  *   of the body from the player's planet_list.
- * - Based on the body's centroid, perform a linear search through the
- *   appropriate collision region inside the scenepp's collision region list and
- *   remove the pointer of the body from the collision region list
  *
  * @param scenepp a pointer to a scenepp returned from scenepp_init()
  * @param body the body to be removed and freed
@@ -117,15 +112,11 @@ body_t *scenepp_get_closest_player_body(scenepp_t *scenepp, body_t *body,
                                         double mass_threshold);
 
 /**
- * @brief Gets a single pellet body in the scenepp and returns it.
+ * @brief Returns a single pellet body in the scenepp.
+ * 
  * This pellet can either be a random pellet, or the closest pellet
  * to the given body, depending on the `closest` parameter.
  * If there are no pellets in the scenepp, this function returns NULL.
- *
- * @param scenepp a pointer to a scenepp returned from scenepp_init()
- * @param body the body for which to find nearby pellets
- * @param closet whether to return the closest pellet to the body
- * @return a pointer to a single nearby pellet.
  */
 body_t *scenepp_get_pellet(scenepp_t *scenepp, body_t *body, bool closet);
 
