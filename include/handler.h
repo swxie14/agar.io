@@ -71,7 +71,7 @@ void player_respawn_if_needed(scenepp_t *scenepp);
  * - Consider targeting only the nearest player under a mass threshold
  * - Target the nearest pellet rather than a random one
  * - Have the ability to split to catch up to the target if the target is nearby
- * 
+ *
  * NOTE:
  * This function must be the last one called before scenepp_tick(), because each
  * bot must check whether its body is marked for removal (and thus know to find

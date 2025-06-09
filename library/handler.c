@@ -158,7 +158,7 @@ void planet_update_mass(scenepp_t *scenepp, body_t *planet) {
 /**
  * Creates a new planet with the provided mass, placed on the edge of the
  * original planet and with a velocity specified by the provided unit direction
- * vector. No change is made by this function to the original planet's mass. 
+ * vector. No change is made by this function to the original planet's mass.
  * planet_eject is not to be confused with the eject ability (which ejects a
  * pellet).
  */
