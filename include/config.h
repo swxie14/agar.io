@@ -29,16 +29,16 @@ extern const double VIRUS_RATE;
 extern const size_t MAX_VIRUS_THRESHOLD;
 
 // Bot Constants
-extern const size_t NUM_DUMB_BOTS;  // Dumb bot players
-extern const size_t NUM_SMART_BOTS; // Smart bot players
-extern const size_t NUM_BOTS;       // Total number of bots
+extern const size_t NUM_DUMB_BOTS;
+extern const size_t NUM_SMART_BOTS;
+extern const size_t NUM_BOTS;
 extern const double
-    SMART_BOT_SPLIT_DISTANCE; // Distance at which smart bots can split
+    SMART_BOT_SPLIT_DISTANCE;
 extern const double SMART_BOT_TARGET_DISTANCE;
 extern const double TARGET_MASS_THRESHOLD;
 
 // Player constants
-extern const size_t NUM_USERS; // Human controlled players
+extern const size_t NUM_USERS;
 extern const size_t NUM_PLAYERS;
 extern const color_t PLAYER_0_COLOR;
 extern const color_t PLAYER_1_COLOR;

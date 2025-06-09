@@ -7,7 +7,6 @@
 
 #include "asset.h"
 #include "asset_cache.h"
-#include "collision.h"
 #include "config.h"
 #include "forces.h"
 #include "handler.h"
@@ -30,7 +29,7 @@ const vector_t MAX = {1000, 500}; // Top right corner of the scene
 // Pellet constants
 const double PELLET_MASS = 1.0;       // The fixed pellet mass
 const size_t INITIAL_PELLET_NUM = 70; // Initial number of pellets
-const double PELLET_RATE = 0.25; // Rate of pellet spawning in seconds/pellet
+const double PELLET_RATE = 0.25; // Period of pellet spawning in seconds/pellet
 const double EJECT_MASS = 10.0;
 const double EJECT_DRAG_CONSTANT = 20.0;
 const double EJECT_VELOCITY = 200.0;
@@ -39,7 +38,7 @@ const vector_t DEFAULT_EJECT_DIR = {1, 0};
 
 // Virus constants
 const double VIRUS_MASS = 80.0;
-const double VIRUS_RATE = 10;
+const double VIRUS_RATE = 10; // Period of virus spawning in seconds/virus
 const size_t MAX_VIRUS_THRESHOLD = 5;
 
 // Bot Constants
@@ -86,7 +85,7 @@ const vector_t LEADERBOARD_POS = {850, 0};
 const vector_t LEADERBOARD_SIZE = {150,
                                    250}; // Size of the leaderboard rectangle
 const char *LEADERBOARD_FONT_PATH = "assets/Roboto-Regular.ttf";
-const color_t LEADERBOARD_FONT_COLOR = (color_t){1, 1, 1};
+const color_t LEADERBOARD_FONT_COLOR = (color_t){0.8, 0.8, 0.8};
 const size_t LEADERBOARD_MAX_PLAYERS =
     10; // Maximum number of players to display on leaderboard
 const size_t LEADERBOARD_FONT_SIZE = 24; // Font size for leaderboard text
@@ -94,7 +93,7 @@ const size_t LEADERBOARD_MAX_TEXT_LENGTH =
     50; // Max length of text in leaderboard per player
 
 // Additional constants
-const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for all lists
+const double INITIAL_LIST_CAPACITY = 10; // Default initial capacity for lists
 const double RADIUS_SCALE = 4;           // coefficient used in mass_to_radius
 
 const vector_t UNIT_VEC_UP = {0, 1};
