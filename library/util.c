@@ -43,20 +43,27 @@ void planet_spawn(scenepp_t *scenepp, double mass, size_t player_ID,
   planet_info->recombination_timer = recombination_timer;
   planet_info->mass_to_add = mass_to_add;
 
-  // make the body and set it to a random location
+  // make the body
   body_t *planet =
       body_init_with_info(circle_shape, mass, color, planet_info, free);
   body_set_centroid(planet, pos);
   body_set_velocity(planet, vel);
 
-  // add it to the scene (which automatically adds it to the right player)
+  // add it to the scene (which automatically adds it to the correct player)
   scenepp_add_body(scenepp, planet);
 
-  // find player
+  // find player and add all necessary force creators
   player_t *player = list_get(scenepp->player_list, player_ID);
-  // add all necessary force creators
   create_thrust(scenepp, player->player_direction, planet);
   create_modified_drag(scenepp, planet);
   create_wall_repulsion(scenepp, planet);
-  // TODO: add intraplayer repulsion force creator
+  // recombination force creators between each pair of planets in the player
+  list_t *planets = player->planet_list;
+  size_t player_num_planets = list_size(planets);
+  for (size_t i = 0; i < player_num_planets; i++) {
+    body_t *planet_i = list_get(planets, i);
+    if (!body_is_removed(planet_i) && planet_i != planet) {
+      create_recombination_force(scenepp, planet, planet_i);
+    }
+  }
 }

@@ -1,6 +1,8 @@
-#include "custom_forces.h"
+#include <assert.h>
+
 #include "body.h"
 #include "config.h"
+#include "custom_forces.h"
 #include "forces.h"
 #include "math.h"
 #include "scenepp.h"
@@ -8,7 +10,8 @@
 #include "vector.h"
 
 // Creates a thrust in the direction pointed to by aux to achieve the same
-// acceleration for all mass.
+// acceleration for all mass. To be asssinged by create_wall_repulsion to
+// bodies in the scene
 void thrust_creator(void *aux, list_t *bodies) {
   vector_t *direction = (vector_t *)aux;
   body_t *body = (body_t *)list_get(bodies, 0);
@@ -34,6 +37,7 @@ void create_modified_drag(scenepp_t *scenepp, body_t *body) {
   create_drag(scenepp->scene, gamma, body);
 }
 
+// to be asssinged by create_wall_repulsion to bodies in the scene
 void wall_repulsion_creator(void *aux, list_t *bodies) {
   // retrieve information
   body_t *body = (body_t *)list_get(bodies, 0);
@@ -71,16 +75,6 @@ void wall_repulsion_creator(void *aux, list_t *bodies) {
   body_add_force(body, repulsive_force);
 }
 
-/**
- * @brief creates a repulsion between the provided body and the boundaries of
- * the scene.
- *
- * The repulsion begins when any part of the circular body exits the rectangle
- * defined by MIN and MAX. Calculations are based on the body's radius and the
- * WALL_REPULSION_SCALE and the resultant repulsive accelration is independent
- * of the body's mass. The further inside the wall, the larger the repulsion
- * magnitude.
- */
 void create_wall_repulsion(scenepp_t *scenepp, body_t *body) {
   list_t *bodies = list_init(1, NULL); // Create a list to hold the body
   list_add(bodies, body);              // Add the body to the list
@@ -88,8 +82,65 @@ void create_wall_repulsion(scenepp_t *scenepp, body_t *body) {
                             NULL);
 }
 
-// TODO: Forces after splitting
-void player_repulsion_creator(void *aux, list_t *bodies) { return; }
+// to be asssinged by create_recombination_force to bodies in the scene
+// asserts both bodies are planets
+void recombination_force_creator(void *aux, list_t *bodies) {
+  body_t *planet1 = list_get(bodies, 0);
+  body_t *planet2 = list_get(bodies, 1);
 
-// updates recombination timer every tick
-void recombination_timer(scenepp_t *scenepp) {}
+  // get planet1's information
+  body_info_t *planet1_body_info = body_get_info(planet1);
+  assert(planet1_body_info->type == PLANET);
+  planet_info_t *planet1_info = (planet_info_t *)planet1_body_info;
+  double timer1 = planet1_info->recombination_timer;
+
+  // get planet2's information
+  body_info_t *planet2_body_info = body_get_info(planet2);
+  assert(planet2_body_info->type == PLANET);
+  planet_info_t *planet2_info = (planet_info_t *)planet2_body_info;
+  double timer2 = planet2_info->recombination_timer;
+
+  // see how much the planets overlap
+  // (overlap > 0 means overlap. overlap < 0 means they don't)
+  vector_t s =
+      vec_subtract(body_get_centroid(planet2), body_get_centroid(planet1));
+  double distance = vec_get_length(s);
+  double r_sum = planet1_body_info->radius + planet2_body_info->radius;
+  double overlap = r_sum - distance;
+  vector_t u12 =
+      vec_multiply(1 / distance, s); // calculate unit vector from body1 to
+                                     // body2, which relies on body1 != body2
+
+  // decide on acceleration magnitude and direction
+  double attraction_accel;
+  if (overlap < 0) {
+    // if no overlap, apply attractive force regarless of recombination timer
+    attraction_accel = RECOMBINATION_ATTRACTION; // constant accel
+  } else {
+    // if overlap, make force depending on the max recombination timer
+    double max_timer = timer1 > timer2 ? timer1 : timer2;
+    if (max_timer > 0) {
+      // repel if not yet ready to recombine (negative attraction)
+      attraction_accel = -RECOMBINATION_REPULSION * overlap;
+    } else {
+      // attract if ready to recombine
+      attraction_accel = RECOMBINATION_ATTRACTION; // constant accel
+    }
+  }
+
+  // apply final force
+  vector_t f1 = vec_multiply(body_get_mass(planet1) * attraction_accel, u12);
+  vector_t f2 = vec_multiply(-body_get_mass(planet2) * attraction_accel, u12);
+
+  body_add_force(planet1, f1);
+  body_add_force(planet2, f2);
+}
+
+void create_recombination_force(scenepp_t *scenepp, body_t *body1,
+                                body_t *body2) {
+  list_t *bodies = list_init(2, NULL); // Create a list to hold the body
+  list_add(bodies, body1);             // Add the bodies to the list
+  list_add(bodies, body2);
+  scenepp_add_force_creator(scenepp, recombination_force_creator, NULL, bodies,
+                            NULL);
+}
