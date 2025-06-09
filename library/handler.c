@@ -166,7 +166,7 @@ void planet_eject(scenepp_t *scenepp, body_t *planet, double new_mass,
 
   // Error here with centroid not being offset
   planet_spawn(scenepp, new_mass, planet_info->player_ID,
-               INITIAL_RECOMBINATION_TIMER, 0, planet_color, centroid, 
+               INITIAL_RECOMBINATION_TIMER, 0, planet_color, centroid,
                split_velocity);
 }
 
@@ -209,8 +209,6 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
       }
     }
   }
-
-  
 }
 
 void eject_handler(scenepp_t *scenepp, player_t *player) {

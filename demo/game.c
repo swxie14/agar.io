@@ -64,7 +64,8 @@ const double INITIAL_PLAYER_MASS =
 
 // Planet constants
 const double INITIAL_RECOMBINATION_TIMER = 0;
-const double MIN_SPLIT_MASS = 2 * INITIAL_PLAYER_MASS; // Minimum mass before splitting is allowed
+const double MIN_SPLIT_MASS =
+    2 * INITIAL_PLAYER_MASS; // Minimum mass before splitting is allowed
 
 // Player movement constants
 const double PLAYER_ACCELERATION = 300;

@@ -5,10 +5,10 @@
 #include "custom_forces.h"
 #include "forces.h"
 #include "math.h"
+#include "player.h" //TODO: remove
 #include "scenepp.h"
 #include "stdio.h"
 #include "vector.h"
-#include "player.h" //TODO: remove
 
 // Creates a thrust in the direction pointed to by aux to achieve the same
 // acceleration for all mass. To be asssinged by create_wall_repulsion to
@@ -137,7 +137,8 @@ void recombination_force_creator(void *aux, list_t *bodies) {
 
   // DEBUG
   // find player id and planet index
-  player_t *player = list_get(((scenepp_t *)aux)->player_list, planet1_info->player_ID);
+  player_t *player =
+      list_get(((scenepp_t *)aux)->player_list, planet1_info->player_ID);
   list_t *planets = player->planet_list;
   size_t planet1_index = 99;
   size_t planet2_index = 99;
@@ -154,8 +155,10 @@ void recombination_force_creator(void *aux, list_t *bodies) {
   printf("radius1: %f\n", planet1_body_info->radius);
   printf("radius2: %f\n", planet2_body_info->radius);
   printf("attraction_accel: %f\n", attraction_accel);
-  printf("c1: {%f, %f}\n", body_get_centroid(planet1).x, body_get_centroid(planet1).y);
-  printf("c2: {%f, %f}\n", body_get_centroid(planet2).x, body_get_centroid(planet2).y);
+  printf("c1: {%f, %f}\n", body_get_centroid(planet1).x,
+         body_get_centroid(planet1).y);
+  printf("c2: {%f, %f}\n", body_get_centroid(planet2).x,
+         body_get_centroid(planet2).y);
   printf("s: {%f, %f}\n", s.x, s.y);
   printf("f1: {%f, %f}\n", f1.x, f1.y);
   printf("\n");
@@ -169,6 +172,7 @@ void create_recombination_force(scenepp_t *scenepp, body_t *body1,
   list_t *bodies = list_init(2, NULL); // Create a list to hold the body
   list_add(bodies, body1);             // Add the bodies to the list
   list_add(bodies, body2);
-  scenepp_add_force_creator(scenepp, recombination_force_creator, scenepp, bodies, // todo: change aux back to void
+  scenepp_add_force_creator(scenepp, recombination_force_creator, scenepp,
+                            bodies, // todo: change aux back to void
                             NULL);
 }
