@@ -5,7 +5,6 @@
 #include "custom_forces.h"
 #include "forces.h"
 #include "math.h"
-#include "player.h" //TODO: remove
 #include "scenepp.h"
 #include "stdio.h"
 #include "vector.h"
@@ -133,34 +132,6 @@ void recombination_force_creator(void *aux, list_t *bodies) {
   vector_t f1 = vec_multiply(body_get_mass(planet1) * attraction_accel, u12);
   vector_t f2 = vec_multiply(-body_get_mass(planet2) * attraction_accel, u12);
 
-  // DEBUG
-  // find player id and planet index
-  // player_t *player =
-  //     list_get(((scenepp_t *)aux)->player_list, planet1_info->player_ID);
-  // list_t *planets = player->planet_list;
-  // size_t planet1_index = 99;
-  // size_t planet2_index = 99;
-  // for (size_t i = 0; i < list_size(planets); i++) {
-  //   if (list_get(planets, i) == planet1) {
-  //     planet1_index = i;
-  //   }
-  //   if (list_get(planets, i) == planet2) {
-  //     planet2_index = i;
-  //   }
-  // }
-  // printf("planet1_index: %zu\n", planet1_index);
-  // printf("planet2_index: %zu\n", planet2_index);
-  // printf("radius1: %f\n", planet1_body_info->radius);
-  // printf("radius2: %f\n", planet2_body_info->radius);
-  // printf("attraction_accel: %f\n", attraction_accel);
-  // printf("c1: {%f, %f}\n", body_get_centroid(planet1).x,
-  //        body_get_centroid(planet1).y);
-  // printf("c2: {%f, %f}\n", body_get_centroid(planet2).x,
-  //        body_get_centroid(planet2).y);
-  // printf("s: {%f, %f}\n", s.x, s.y);
-  // printf("f1: {%f, %f}\n", f1.x, f1.y);
-  // printf("\n");
-
   body_add_force(planet1, f1);
   body_add_force(planet2, f2);
 }
@@ -170,7 +141,6 @@ void create_recombination_force(scenepp_t *scenepp, body_t *body1,
   list_t *bodies = list_init(2, NULL); // Create a list to hold the body
   list_add(bodies, body1);             // Add the bodies to the list
   list_add(bodies, body2);
-  scenepp_add_force_creator(scenepp, recombination_force_creator, scenepp,
-                            bodies, // todo: change aux back to void
+  scenepp_add_force_creator(scenepp, recombination_force_creator, NULL, bodies,
                             NULL);
 }

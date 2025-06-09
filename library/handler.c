@@ -400,8 +400,8 @@ void cover_handler(scenepp_t *scenepp, body_t *consumer, body_t *consumed,
       // recombine (only if both are ready)
       if (consumer_planet_info->recombination_timer == 0 &&
           consumed_planet_info->recombination_timer == 0) {
-            consume(scenepp, consumer, consumed);
-          }
+        consume(scenepp, consumer, consumed);
+      }
     } else {
       // devour
       consume(scenepp, consumer, consumed);
