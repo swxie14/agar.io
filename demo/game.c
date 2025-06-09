@@ -30,10 +30,10 @@ const vector_t MAX = {1000, 500}; // Top right corner of the scene
 // Pellet constants
 const double PELLET_MASS = 1.0;       // The fixed pellet mass
 const size_t INITIAL_PELLET_NUM = 70; // Initial number of pellets
-const double PELLET_RATE = 0.5; // Rate of pellet spawning in seconds/pellet
+const double PELLET_RATE = 0.25; // Rate of pellet spawning in seconds/pellet
 const double EJECT_MASS = 10.0;
 const double EJECT_DRAG_CONSTANT = 20.0;
-const double EJECT_VELOCITY = 300.0;
+const double EJECT_VELOCITY = 200.0;
 const double MIN_EJECT_MASS = 3 * EJECT_MASS;
 const vector_t DEFAULT_EJECT_DIR = {1, 0};
 
@@ -60,7 +60,7 @@ const size_t NUM_PLAYERS =
 const color_t PLAYER_0_COLOR = {.red = 0.8, .green = 0.0, .blue = 0.0};
 const color_t PLAYER_1_COLOR = {.red = 0.0, .green = 0.0, .blue = 0.8};
 const double INITIAL_PLAYER_MASS =
-    10; // The initial mass of the singular planet when a player spawns
+    4; // The initial mass of the singular planet when a player spawns
 
 // Planet constants
 const double INITIAL_RECOMBINATION_TIMER =
@@ -69,13 +69,13 @@ const double MIN_SPLIT_MASS =
     2 * INITIAL_PLAYER_MASS; // Minimum mass before splitting is allowed
 
 // Player movement constants
-const double PLAYER_ACCELERATION = 300;
+const double PLAYER_ACCELERATION = 200;
 const double TERMINAL_VELOCITY_BASE = 50;
 const double TERMINAL_VELOCITY_DROPOFF = 10;
 const double WALL_REPULSION_SCALE = 200;
-const double SPLIT_SPEED = 400;
+const double SPLIT_SPEED = 200;
 const double RECOMBINATION_ATTRACTION = 50;
-const double RECOMBINATION_REPULSION = 300;
+const double RECOMBINATION_REPULSION = 150;
 
 // control constants
 const size_t NUM_MOVEMENT_KEYS = 8; // number of movement keys
@@ -84,18 +84,18 @@ const size_t NUM_KEYS = 16; // The number of keys that have functionality
 // Leaderboard constants
 const vector_t LEADERBOARD_POS = {850, 0};
 const vector_t LEADERBOARD_SIZE = {150,
-                                   200}; // Size of the leaderboard rectangle
+                                   250}; // Size of the leaderboard rectangle
 const char *LEADERBOARD_FONT_PATH = "assets/Roboto-Regular.ttf";
 const color_t LEADERBOARD_FONT_COLOR = (color_t){1, 1, 1};
 const size_t LEADERBOARD_MAX_PLAYERS =
-    7; // Maximum number of players to display on leaderboard
+    10; // Maximum number of players to display on leaderboard
 const size_t LEADERBOARD_FONT_SIZE = 24; // Font size for leaderboard text
 const size_t LEADERBOARD_MAX_TEXT_LENGTH =
     50; // Max length of text in leaderboard per player
 
 // Additional constants
 const double INITIAL_LIST_CAPACITY = 10; // Initial capacity for all lists
-const double RADIUS_SCALE = 3;           // coefficient used in mass_to_radius
+const double RADIUS_SCALE = 4;           // coefficient used in mass_to_radius
 
 const vector_t UNIT_VEC_UP = {0, 1};
 const vector_t UNIT_VEC_LEFT = {-1, 0};
