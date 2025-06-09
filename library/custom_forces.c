@@ -88,9 +88,6 @@ void create_wall_repulsion(scenepp_t *scenepp, body_t *body) {
 void recombination_force_creator(void *aux, list_t *bodies) {
   body_t *planet1 = list_get(bodies, 0);
   body_t *planet2 = list_get(bodies, 1);
-  if (body_is_removed(planet1) || body_is_removed(planet2)) {
-    return;
-  }
 
   // get planet1's information
   body_info_t *planet1_body_info = body_get_info(planet1);
@@ -137,31 +134,31 @@ void recombination_force_creator(void *aux, list_t *bodies) {
 
   // DEBUG
   // find player id and planet index
-  player_t *player =
-      list_get(((scenepp_t *)aux)->player_list, planet1_info->player_ID);
-  list_t *planets = player->planet_list;
-  size_t planet1_index = 99;
-  size_t planet2_index = 99;
-  for (size_t i = 0; i < list_size(planets); i++) {
-    if (list_get(planets, i) == planet1) {
-      planet1_index = i;
-    }
-    if (list_get(planets, i) == planet2) {
-      planet2_index = i;
-    }
-  }
-  printf("planet1_index: %zu\n", planet1_index);
-  printf("planet2_index: %zu\n", planet2_index);
-  printf("radius1: %f\n", planet1_body_info->radius);
-  printf("radius2: %f\n", planet2_body_info->radius);
-  printf("attraction_accel: %f\n", attraction_accel);
-  printf("c1: {%f, %f}\n", body_get_centroid(planet1).x,
-         body_get_centroid(planet1).y);
-  printf("c2: {%f, %f}\n", body_get_centroid(planet2).x,
-         body_get_centroid(planet2).y);
-  printf("s: {%f, %f}\n", s.x, s.y);
-  printf("f1: {%f, %f}\n", f1.x, f1.y);
-  printf("\n");
+  // player_t *player =
+  //     list_get(((scenepp_t *)aux)->player_list, planet1_info->player_ID);
+  // list_t *planets = player->planet_list;
+  // size_t planet1_index = 99;
+  // size_t planet2_index = 99;
+  // for (size_t i = 0; i < list_size(planets); i++) {
+  //   if (list_get(planets, i) == planet1) {
+  //     planet1_index = i;
+  //   }
+  //   if (list_get(planets, i) == planet2) {
+  //     planet2_index = i;
+  //   }
+  // }
+  // printf("planet1_index: %zu\n", planet1_index);
+  // printf("planet2_index: %zu\n", planet2_index);
+  // printf("radius1: %f\n", planet1_body_info->radius);
+  // printf("radius2: %f\n", planet2_body_info->radius);
+  // printf("attraction_accel: %f\n", attraction_accel);
+  // printf("c1: {%f, %f}\n", body_get_centroid(planet1).x,
+  //        body_get_centroid(planet1).y);
+  // printf("c2: {%f, %f}\n", body_get_centroid(planet2).x,
+  //        body_get_centroid(planet2).y);
+  // printf("s: {%f, %f}\n", s.x, s.y);
+  // printf("f1: {%f, %f}\n", f1.x, f1.y);
+  // printf("\n");
 
   body_add_force(planet1, f1);
   body_add_force(planet2, f2);

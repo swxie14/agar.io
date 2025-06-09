@@ -73,7 +73,7 @@ const double TERMINAL_VELOCITY_BASE = 50;
 const double TERMINAL_VELOCITY_DROPOFF = 10;
 const double WALL_REPULSION_SCALE = 200;
 const double SPLIT_SPEED = 400;
-const double RECOMBINATION_ATTRACTION = 200; // TODO: change back to 50
+const double RECOMBINATION_ATTRACTION = 50;
 const double RECOMBINATION_REPULSION = 300;
 
 // control constants
