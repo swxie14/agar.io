@@ -230,7 +230,7 @@ void emscripten_free(state_t *state) {
   size_t leaderboard_size = NUM_PLAYERS < LEADERBOARD_MAX_PLAYERS
                                 ? NUM_PLAYERS
                                 : LEADERBOARD_MAX_PLAYERS;
-  for (size_t i = 0; i < leaderboard_size + 1; i++) {
+  for (size_t i = 0; i < leaderboard_size; i++) {
     SDL_Rect *rect = state->leaderboard[i];
     if (rect != NULL) {
       free(rect); // Free each rectangle

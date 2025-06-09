@@ -276,6 +276,8 @@ SDL_Rect sdl_get_body_bounding_box(body_t *body) {
 
   top_left = get_window_position(top_left, window_center);
 
+  list_free(body_vertices); // Another memory leak fixed
+
   return (SDL_Rect){
       .x = top_left.x, .y = top_left.y, .w = max_x - min_x, .h = max_y - min_y};
 }
