@@ -102,7 +102,6 @@ void scenepp_remove_body(scenepp_t *scenepp, body_t *body) {
   }
 
   asset_remove_body(body);
-  // TODO: remove body from collision region list, regardless of body's type
 }
 
 body_t *scenepp_get_closest_player_body(scenepp_t *scenepp, body_t *body,

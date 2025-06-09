@@ -34,9 +34,8 @@ void new_pellet_handler(scenepp_t *scenepp);
 void new_virus_handler(scenepp_t *scenepp);
 
 /**
- * Updates the player_direction of the users based onthe key_register
+ * Updates the player_direction of the users based on the key_register
  * within the scene
- * TODO: move to another file?
  */
 void user_key_updater(state_t *state);
 

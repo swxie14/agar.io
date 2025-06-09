@@ -19,8 +19,6 @@
 #include "vector.h"
 
 /*
-TODO: update this list
-
 handler.c function list:
 public functions:
   on_key
@@ -30,6 +28,7 @@ public functions:
   cover_detector
   player_respawn_if_needed
   bot_action_generator
+  update_leaderboard
 
 private functions:
   planet_update_mass (TODO: documentation)
@@ -39,6 +38,7 @@ private functions:
   consume
   infect (TODO: documentation)
   cover_handler
+  compare_players
 */
 
 // to be called on any key press
@@ -195,9 +195,7 @@ void split_handler(scenepp_t *scenepp, player_t *player) {
     }
   }
 
-  // TODO?: change order of creation (of new one) and updating (removal of old
-  // one). old must be removed before new is added
-  // update mass of all planets in player to half the original mass
+  // update mass of all planets in player to be half the original mass
   for (size_t i = 0; i < num_init_bodies; i++) {
     body_t *body = scenepp_get_body(scenepp, i);
     body_info_t *body_info = (body_info_t *)body_get_info(body);

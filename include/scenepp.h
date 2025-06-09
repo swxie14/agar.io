@@ -25,9 +25,6 @@ typedef struct scenepp {
   list_t
       *player_list; // a list of `player_t`s. The number of players (i.e the
                     // size of player_list) doesn't change throughout the game
-  list_t *collision_list; // TODO: some sort of way to store which region of the
-                          // screen each body is in Each element of this list is
-                          // a list of body_t Make into a 2D array?
 } scenepp_t;
 
 /**
