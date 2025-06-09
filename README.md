@@ -81,7 +81,7 @@ Zach: Multiplayer: 2 players on same keyboard (WASD, arrows) (DONE)
 
 ### Priority 4
 Daniel: Recombine ability (DONE) \
-Samuel: Skins/Themes \
+Samuel: Skins/Themes (DONE) \
 Zach: Viruses (DONE)
 
 
