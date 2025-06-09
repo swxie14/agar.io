@@ -109,13 +109,7 @@ const char *STAR_PATH = "assets/star.png";
 const char *VIRUS_PATH = "assets/virus.png";
 const char *BACKGROUND_PATH = "assets/agario-background.png";
 
-/**
- * Initialises the game of agario, storing all objects in the returned state_t.
- * Performs, in order: sdl_init, scenepp_init, state->time init,
- * state->key_register init, pellets init (makes various pellets
- * at random locations), player spawn (makes one planet per player at a random
- * location).
- */
+
 state_t *emscripten_init() {
   asset_cache_init();
   asset_reset_asset_list(); // this is required to make body remove work

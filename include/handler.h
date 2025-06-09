@@ -31,6 +31,9 @@ void new_virus_handler(scenepp_t *scenepp);
  * Updates the player_direction of the users based on the key_register
  * within the scene. Also, calls key activated abilities of the users upon the
  * release of the appropriate keys
+ * 
+ * NOTE: see "Documentation or notes/Player movement diagrams.pdf" for a visual
+ * explanation of all things related to player movement
  */
 void user_key_updater(state_t *state);
 
