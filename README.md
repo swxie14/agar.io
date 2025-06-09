@@ -31,12 +31,12 @@ There are no repulsive forces when planets of different players collide or overl
 Additionally, viruses are stationary objects that are spawned randomly which, when devoured by a planet, split that planet into various smaller planets. Viruses can get larger if players eject pellets into them, allowing them to split bigger planets. Tactically, viruses should be avoided by all players with planets larger than them.
 
 #### Split
-A player can choose to split (the user does so by pressing the spacebar) at which point every planet gets divided into two planets of equal mass. One of each pair of the daughter planets gets shot out in the direction of movement at a certain initial velocity, but otherwise the new planets respond to controls and forces just like the old ones. Tactically, splitting can be done to gain distance on and devour a smaller player, or to increase one’s speed and eat at a faster rate.
+A player can choose to split if it's big enough (the user does so by pressing the spacebar) at which point every planet gets divided into two planets of equal mass. One of each pair of the daughter planets gets shot out in the direction of movement at a certain initial velocity, but otherwise the new planets respond to controls and forces just like the old ones. Tactically, splitting can be done to gain distance on and devour a smaller player, or to increase one’s speed and eat at a faster rate.
 
 After a certain amount of time, the planets of a player recombine back into fewer larger planets.
 
 #### Eject
-A player can choose to press a key to shoot a pellet out of each of their planets in the direction of movement. This uses up some of the mass of each planet. Tactically, this can be done to lure smaller opponents or to reduce mass and thus run away from a larger opponent at a faster speed.
+A player, if it's big enough, can choose to press a key to shoot a pellet out of each of their planets in the direction of movement. This uses up some of the mass of each planet. Tactically, this can be done to lure smaller opponents or to reduce mass and thus run away from a larger opponent at a faster speed.
 
 
 ### Bots
@@ -60,31 +60,30 @@ All game controls will be from the keyboard. The controls will be as follows (Us
 | Movement      |  WASD        | Arrow Keys |
 | Split         |  Space       | Right Shift|
 | Eject         |  E           | Enter      |
-| Shoot         |  Q           | /          |
-| Suck          |  R           | .          |
 
 
 
 ## Section 2: Feature Set
 ### Priority 1
 Daniel: Player control (DONE), pellet generation (DONE) \
-Samuel: Points, adjust planet radius with mass (DONE)  \
+Samuel: Points (DONE), adjust planet radius with mass (DONE), leaderboard (DONE) \
 Zach:  Dumb bots (DONE)
 
 ### Priority 2
-Daniel: Eat ability (DONE)  \
-Samuel: Viruses (DONE) \
+Daniel: Eat ability (DONE) \
+Samuel: Smart bots (DONE) \
 Zach: Devour ability (DONE)
 
 ### Priority 3
 Daniel: Split ability (DONE) \
 Samuel: Eject ability (DONE) \
-Zach: Multiplayer: 2 players on same keyboard (WASD, arrows) (DONE)
+Zach: Multiplayer: 2 players on same keyboard (WASD, arrows) (DONE) 
 
 ### Priority 4
-Daniel: Recombine ability \
+Daniel: Recombine ability (DONE) \
 Samuel: Skins/Themes \
-Zach:  leaderboard, Smart bots
+Zach: Viruses (DONE)
+
 
 
 ## Section 3: Three week timeline
