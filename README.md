@@ -1,135 +1,220 @@
-# Agario
-#### Caltech CS3 SP25 Game Design Document
+# Agario - Space-Themed Multiplayer Game
+
+A space-themed multiplayer game inspired by Agar.io where players control collections of planets that compete to be the biggest. Players can devour each other, eat pellets, and use special abilities to gain an advantage.
 
 
+##  Quick Start
 
-## Section 0: Summary
-Name: Agario \
-Team: Zachary Pestrikov, Daniel Wareham, Samuel Xie \
-Concept Statement: A two player game where various collections of planets compete to be the biggest. They devour each other and eat pellets around the map, and have abilities to help them do so. This game is based off of [Agar.io](agar.io).
+### Prerequisites
 
+This game requires two main tools to build and run:
 
+1. **Emscripten SDK** - For compiling C code to WebAssembly
+2. **SDL2 Development Libraries** - For graphics and input handling
 
-## Section 1: Gameplay
-### Fundamentals
-In this space themed game, each player (either a user or bot) travels across the screen, controlling the direction of a collection of planets (circular bodies). The movements of all planets are dictated by forces. Pressing the WASD keys (or diagonal combinations such as W and D) creates thrusts to all of the player's planets in the same direction. Each planet always experiences a drag proportional to its velocity. The thrusts and drags are created such that larger planets have a slower terminal velocity than smaller planets.
+### Installation Guide
 
-When two planets of the same player overlap, they strongly repel each other with a repulsive force. When a planet collides with the wall, it experiences an even stronger repulsive force. Every other type of collision or overlap is allowed to happen and no repulsive forces are generated in those cases.
+#### macOS
 
+1. **Install Homebrew** (if not already installed):
+   ```bash
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   ```
 
-### Goal
-The game is indefinite and the only goal is to maximize your score, which is the sum of the masses of its planets. Players start as one small planet and can move around on the screen. Whenever they get devoured, they get respawned as one small planet at a random place.
+2. **Install SDL2**:
+   ```bash
+   brew install sdl2
+   ```
 
+3. **Install Emscripten**:
+   ```bash
+   # Download and extract Emscripten
+   curl -L https://github.com/emscripten-core/emsdk/releases/download/3.1.57/emsdk-3.1.57-mac.tar.gz | tar -xz
+   
+   # Navigate to the emsdk directory
+   cd emsdk-3.1.57
+   
+   # Install and activate Emscripten
+   ./emsdk install latest
+   ./emsdk activate latest
+   
+   # Add Emscripten to your PATH (add this to your ~/.zshrc or ~/.bash_profile)
+   echo 'source "'$(pwd)'/emsdk_env.sh"' >> ~/.zshrc
+   source ~/.zshrc
+   ```
 
-### Abilities
-#### Eat
-Circular pellets are initially spawned at random across the screen and continue to spawn randomly at a set rate. When a planet collides with a pellet, it eats the pellet. This adds to the mass of the planet, which also increases its radius because the radius of each planet changes based on its mass.
+#### Linux (Ubuntu/Debian)
 
-#### Devour
-There are no repulsive forces when planets of different players collide or overlap. When the planet of a player significantly covers the planet of another player, that other player’s planet gets eaten by this player’s planet, and all of the mass is transferred. Tactically, devouring other players is the best way to increase your score by a large amount.
+1. **Install SDL2**:
+   ```bash
+   sudo apt update
+   sudo apt install libsdl2-dev
+   ```
 
-Additionally, viruses are stationary objects that are spawned randomly which, when devoured by a planet, split that planet into various smaller planets. Viruses can get larger if players eject pellets into them, allowing them to split bigger planets. Tactically, viruses should be avoided by all players with planets larger than them.
+2. **Install Emscripten**:
+   ```bash
+   # Download and extract Emscripten
+   wget https://github.com/emscripten-core/emsdk/releases/download/3.1.57/emsdk-3.1.57-linux.tar.gz
+   tar -xzf emsdk-3.1.57-linux.tar.gz
+   
+   # Navigate to the emsdk directory
+   cd emsdk-3.1.57
+   
+   # Install and activate Emscripten
+   ./emsdk install latest
+   ./emsdk activate latest
+   
+   # Add Emscripten to your PATH (add this to your ~/.bashrc)
+   echo 'source "'$(pwd)'/emsdk_env.sh"' >> ~/.bashrc
+   source ~/.bashrc
+   ```
 
-#### Split
-A player can choose to split if it's big enough (the user does so by pressing the spacebar) at which point every planet gets divided into two planets of equal mass. One of each pair of the daughter planets gets shot out in the direction of movement at a certain initial velocity, but otherwise the new planets respond to controls and forces just like the old ones. Tactically, splitting can be done to gain distance on and devour a smaller player, or to increase one’s speed and eat at a faster rate.
+#### Windows (WSL recommended)
 
-After a certain amount of time, the planets of a player recombine back into fewer larger planets.
+1. **Install WSL2** and Ubuntu
+2. Follow the Linux instructions above
 
-#### Eject
-A player, if it's big enough, can choose to press a key to shoot a pellet out of each of their planets in the direction of movement. This uses up some of the mass of each planet. Tactically, this can be done to lure smaller opponents or to reduce mass and thus run away from a larger opponent at a faster speed.
+### Building the Game
 
+1. **Clone the repository**:
+   ```bash
+   git clone <repository-url>
+   cd game-maltese
+   ```
 
-### Bots
-Dumb bots move randomly, changing direction every few seconds.\
-Smart bots have the following features:
-- Go in the direction of different objects (players/food/viruses/powerups)
-- All abilities of the user
+2. **Build the game**:
+   ```bash
+   make game
+   ```
 
+3. **Start the web server**:
+   ```bash
+   make server
+   ```
 
-### User Interface
-There is no graphical user interface to configure the settings of the game. Parameters are set by constants in the code and, once the game begins, the players only have the ability to control the game using the keyboard.
+4. **Open your browser** and navigate to the URL shown in the terminal (typically `http://localhost:8000/bin/game.html`)
 
-### Theme
-The theme is simply skins for the backgrounds and sprites in the games. We will have a space theme which will have all players having space-based sprites (planets, black holes, moons, etc.), and a background that looks like space. All sprites will be circles.
+## How to Play
 
+### Game Objective
+Maximize your score by growing your planets through eating pellets and devouring other players. The goal is to become the largest collection of planets on the field.
 
 ### Controls
-All game controls will be from the keyboard. The controls will be as follows (User 2 keys will do nothing if in singleplayer mode):
-| Control       | User 1 key   | User 2 key |
-| ------------- | ------------ | ---------- |
-| Movement      |  WASD        | Arrow Keys |
-| Split         |  Space       | Right Shift|
-| Eject         |  E           | Enter      |
+
+| Action | Player 1 | Player 2 |
+|--------|----------|----------|
+| Movement | WASD | Arrow Keys |
+| Split | Space | Right Shift |
+| Eject | E | Enter |
+
+### Gameplay Mechanics
+
+#### Movement
+- Use WASD (Player 1) or Arrow Keys (Player 2) to move your planets
+- Larger planets move slower than smaller ones
+- Your planets repel each other when they overlap
+- Planets bounce off walls with strong repulsion
+
+#### Eating Pellets
+- Small circular pellets spawn randomly across the map
+- Drive your planets into pellets to eat them and grow larger
+- Larger radius = more mass = higher score
+
+#### Devouring Other Players
+- When your planet significantly overlaps another player's planet, you devour them
+- All their mass transfers to you - this is the fastest way to grow!
+- Be careful not to get devoured yourself
+
+#### Special Abilities
+
+**Split** (Space/Right Shift):
+- Divides each of your planets into two smaller planets
+- One planet shoots forward while the other stays in place
+- Useful for chasing smaller players or increasing movement speed
+- Planets automatically recombine after some time
+
+**Eject** (E/Enter):
+- Shoots pellets from each of your planets in the direction you're moving
+- Reduces your mass but can be used tactically
+- Lure smaller players or reduce mass to escape larger ones
+
+#### Viruses
+- Stationary objects that split planets when eaten
+- Can grow larger if you eject pellets into them
+- Avoid viruses if your planets are larger than them!
+
+#### Bots
+- **Dumb Bots**: Move randomly, good for practice
+- **Smart Bots**: Use all abilities and target players/food strategically
+
+## 🛠️ Development
+
+### Project Structure
+```
+game-maltese/
+├── assets/          # Game sprites and fonts
+├── demo/            # Main game code
+├── include/         # Header files
+├── library/         # Implementation files
+├── out/             # Compiled object files
+├── bin/             # Final executables
+└── ref/             # Reference implementations
+```
+
+### Building Options
+
+- **Debug build** (default): `make game` - includes address sanitizer for debugging
+- **Release build**: `make NO_ASAN=true game` - optimized for performance
+- **Clean build**: `make clean` - removes all compiled files
+
+### Troubleshooting
+
+**"sdl2-config: Command not found"**
+- Install SDL2 development libraries (see installation guide above)
+
+**"emcc: No such file or directory"**
+- Install and activate Emscripten SDK (see installation guide above)
+- Make sure to source the emsdk environment: `source emsdk_env.sh`
+
+**Game won't load in browser**
+- Ensure the web server is running (`make server`)
+- Check browser console for WebAssembly errors
+- Try a different browser (Chrome/Firefox recommended)
+
+**Build errors**
+- Run `make clean` and try building again
+- Check that all dependencies are properly installed
 
 
 
-## Section 2: Feature Set
-### Priority 1
-Daniel: Player control (DONE), pellet generation (DONE) \
-Samuel: Points (DONE), adjust planet radius with mass (DONE), leaderboard (DONE) \
-Zach:  Dumb bots (DONE)
 
-### Priority 2
-Daniel: Eat ability (DONE) \
-Samuel: Smart bots (DONE) \
-Zach: Devour ability (DONE)
+### Future Enhancements
+- Start menu and pause functionality
+- Power-ups (speed boost, radius boost)
+- Shoot ability for long-range attacks
+- Suck ability for gravitational effects
+- Enhanced GUI and game menus
 
-### Priority 3
-Daniel: Split ability (DONE) \
-Samuel: Eject ability (DONE) \
-Zach: Multiplayer: 2 players on same keyboard (WASD, arrows) (DONE) 
+## Technical Details
 
-### Priority 4
-Daniel: Recombine ability (DONE) \
-Samuel: Skins/Themes (DONE) \
-Zach: Viruses (DONE)
+This game is built using:
+- **C programming language** for game logic
+- **Emscripten** for WebAssembly compilation
+- **SDL2** for graphics, input, and audio
+- **Physics simulation** with custom force calculations
+- **Web browser** as the runtime environment
 
+The game uses a component-based architecture with separate modules for:
+- Player management
+- Collision detection
+- Force calculations
+- Asset loading and rendering
+- Scene management
 
+## Contributing
 
-## Section 3: Three week timeline
-Week 1 (May 19) - Priority 1 & Priority 2 features \
-Week 2 (May 26) - Priority 3 features \
-Week 3 (June 2) - Priority 4 features
+This is a student project for Caltech CS3. Feel free to fork and experiment with the code!
 
+## 📄 License
 
-
-## Section 4: Disaster Recovery
-### Daniel:
-I will go to office hours and ask for the help of TAs. If needed, I will reduce my amount of sleep, socialising, or exercise in order to be able to increase the amount of time spent on this project.
-
-### Zach:
-I will go to office hours and ask for the help of TAs, specifically my idol and frankly favorite TA: Maximus Chen. I will also consider consulting the great Jedi of CS3. And will NOT HESITATE to speak directly with the ILLUSTRIOUS and FANTASTIC Professor Blank. Even if it requires me to LIVE IN ANNENBERG, I will do WHAT IS NECESSARY to FINISH THIS PROJECT!!!!!!
-
-### Samuel:
-This project is very meaningful to me and the shame I'll feel by letting down my groupmates will deeply sadden me and spiral me into a disaster state. This state will entail a necessary stop at the TA office where I will draft an outline of how I'll allocate a more significant portion of my schedule to completing my part of the project.
-
-
-
-## Section 5: Possible further features
-- Start menu, pause menu, high score + half of multiplayers
-- Powerups
-- Suck ability
-- Shoot ability
-
-
-### Graphical User Interface
-At the start of the game, a start menu allows the user to, with the mouse, select single player or double player mode, and allows the user to select the number of dumb bots and smart bots. Additionally, the controls are shown, this session’s high scores are shown, various themes can be selected, and a start button can be pressed.
-
-During the game, the game can be paused, which will display a menu that includes buttons to resume, restart, or end the game. Ending the game clears all bodies in the game, updates the high score if needed, and returns the user to the start menu.
-
-
-### Powerups
-A powerup is a circle, bigger than a pellet but smaller than the spawn size of planets, which, when eaten, gives the player a special ability.
-
-#### Speed boost
-For a few seconds, all planets of the player receive extra thrust.
-
-#### Radius boost
-For a few seconds, all planets of the player have their radius increased, allowing them to devour planets larger in mass than themselves.
-
-
-#### Shoot
-A player can choose to press a key to shoot a rectangular bullet out of each of their planets in the direction of movement. This uses up some of the mass of each planet. However, if these bullets hit a planet of another player while still travelling at a sufficient speed, it causes that planet to eject multiple pellets in all directions, the number of which depends on the bullet speed upon impact. If the bullet speed falls to below that threshold, it essentially becomes a pellet and can be eaten by anyone. Tactically, this can be used to attack opponents from a distance.
-
-#### Suck
-Once in a while, a player can choose to press a key to activate the suck ability for a short amount of time, which creates a gravitational attraction between each planet of the player and each planet of other players within a certain range for that duration of time. An indicator on screen shows whether the ability is available at any given time. Tactically, this ability can be used by larger players to help chase down and devour smaller players.
+This project is part of academic coursework. Please respect the educational context.
